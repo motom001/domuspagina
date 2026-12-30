@@ -40,11 +40,17 @@ export class Runner {
   private ended = false;
   private crashes = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly tell: (what: "crashed" | "recovered", reason: string) => void;
 
-  /** `log`: lines of the site; handed on from version to version. */
-  constructor(program: Program, log: string[] = []) {
+  /** `log`: lines of the site; handed on from version to version. `tell`: hears when the site ends by itself. */
+  constructor(
+    program: Program,
+    log: string[] = [],
+    tell: (what: "crashed" | "recovered", reason: string) => void = () => {},
+  ) {
     this.program = program;
     this.log = log;
+    this.tell = tell;
   }
 
   note(line: string): void {
@@ -101,6 +107,7 @@ export class Runner {
       this.child = null;
       if (this.ended || this.state !== "running") return;
       this.note(`The site ended (${gone}) and starts again.`);
+      this.tell("crashed", gone);
       this.again();
     });
     const until = Date.now() + START_MS;
@@ -135,9 +142,14 @@ export class Runner {
     this.crashes += 1;
     const pause = Math.min(300_000, 1000 * 2 ** Math.min(this.crashes, 9));
     this.timer = setTimeout(() => {
-      this.start().catch(() => {
-        if (!this.ended) this.again();
-      });
+      this.start().then(
+        () => {
+          if (this.state === "running") this.tell("recovered", "");
+        },
+        () => {
+          if (!this.ended) this.again();
+        },
+      );
     }, pause);
     this.timer.unref();
   }

@@ -10,7 +10,7 @@ import {
   SectionTitle,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
-import type { SiteInfo } from "../shared/sites.ts";
+import type { Found, SiteInfo } from "../shared/sites.ts";
 import { send } from "./api.ts";
 
 const CHANGED = "app:sites";
@@ -76,12 +76,23 @@ export function SiteList({
   const { t } = texts;
   const { state, failed } = useSites();
   const { busy, error, run } = useChange(texts);
+  const [checking, setChecking] = useState(false);
+  const [checked, setChecked] = useState<{ found: readonly Found[]; at: number } | null>(null);
+  const check = async () => {
+    setChecking(true);
+    setChecked(null);
+    await run(async () => {
+      const { found } = await send<{ found: Found[] }>("POST", "/api/sites/_check");
+      setChecked({ found, at: Date.now() });
+    });
+    setChecking(false);
+  };
   return (
     <>
       <ColumnHead title={t("workbench.area.sites.name")} />
-      <p>
+      <p className="app-actions">
         <label className="ba-button ba-button--create ba-button--small">
-          {t(busy ? "sites.uploading" : "sites.upload")}
+          {t(busy && !checking ? "sites.uploading" : "sites.upload")}
           <input
             className="app-file"
             type="file"
@@ -94,7 +105,13 @@ export function SiteList({
             }}
           />
         </label>
+        <Button small disabled={busy} onClick={() => void check()}>
+          {t(checking ? "sites.checking" : "sites.check")}
+        </Button>
       </p>
+      <div role="status" className="app-found">
+        {checked && <Checked {...checked} texts={texts} />}
+      </div>
       {error && <Problem text={error} />}
       {failed && <Notice tone="bad">{t("sites.failed")}</Notice>}
       {!state && !failed && <p className="app-quiet">{t("sites.loading")}</p>}
@@ -133,6 +150,30 @@ export function SiteList({
       )}
     </>
   );
+}
+
+/** What the look for new versions found, one line each. */
+function Checked({
+  found,
+  at,
+  texts: { t, language },
+}: {
+  readonly found: readonly Found[];
+  readonly at: number;
+  readonly texts: Texts;
+}) {
+  if (!found.length) {
+    const time = new Intl.DateTimeFormat(language, { timeStyle: "short" }).format(at);
+    return <Notice tone="info">{t("sites.check.nothing", { time })}</Notice>;
+  }
+  return found.map((f) => (
+    <Notice
+      key={f.file}
+      tone={f.what === "published" ? "good" : f.what === "refused" ? "bad" : "info"}
+    >
+      {t(`sites.found.${f.what}`, { ...f })}
+    </Notice>
+  ));
 }
 
 function Problem({ text }: { readonly text: string }) {

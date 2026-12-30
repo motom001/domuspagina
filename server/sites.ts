@@ -26,16 +26,20 @@ import {
   ID,
   readManifest,
   safePath,
+  type Found,
   type Manifest,
   type RunState,
   type SiteInfo,
   type Version,
 } from "../shared/sites.ts";
+import { record, size as sizeOf } from "./events.ts";
 import { Runner } from "./runner.ts";
 
 const MB = 1024 * 1024;
 export const LIMITS = { files: 2000, unpacked: 100 * MB, zip: 50 * MB } as const;
 const KEEP = 10;
+/** A ZIP that did not change for this long is copied completely. */
+const SETTLE_MS = 1000;
 
 /** Something the person or the assistant can put right; the message may be shown. */
 export class SiteError extends Error {
@@ -95,11 +99,27 @@ function readFolder(folder: string): Files {
   return files;
 }
 
+/** How many files are new, different or gone. */
+function difference(before: Files, after: Files) {
+  let added = 0;
+  let changed = 0;
+  for (const [path, data] of after) {
+    const old = before.get(path);
+    if (!old) added += 1;
+    else if (Buffer.compare(old, data) !== 0) changed += 1;
+  }
+  const removed = [...before.keys()].filter((path) => !after.has(path)).length;
+  return { added, changed, removed };
+}
+const firstLine = (e: unknown) => (e instanceof Error ? e.message : String(e)).split("\n")[0] ?? "";
+
 export interface SitesOptions {
   readonly folder: string;
   readonly inbox: string;
   readonly key: ServerKey;
   readonly logger: Logger;
+  /** Runs what happens by itself later, so the log does not name the person who published the site. */
+  readonly apart?: (work: () => void) => void;
 }
 
 export class Sites {
@@ -111,6 +131,9 @@ export class Sites {
   private readonly failed = new Set<string>();
   private readonly seen = new Map<string, string>();
   private timer: ReturnType<typeof setInterval> | null = null;
+  private looking: Promise<Found[]> | null = null;
+  private checking: Promise<Found[]> | null = null;
+  private inboxProblem = "";
 
   constructor(o: SitesOptions) {
     this.o = o;
@@ -250,6 +273,10 @@ export class Sites {
         ? this.state(id)
         : { current: 0, versions: [], settings: {} };
       const number = Math.max(0, ...state.versions.map((v) => v.number)) + 1;
+      const what = difference(
+        state.current ? readFolder(this.version(id, state.current)) : new Map(),
+        files,
+      );
       const folder = this.version(id, number);
       rmSync(folder, { recursive: true, force: true }); // left over from a start that failed
       try {
@@ -259,6 +286,13 @@ export class Sites {
           writeFileSync(file, data);
         }
         mkdirSync(this.at(id, "data"), { recursive: true });
+        record(this.o.logger, "info", "unpacked", {
+          site: id,
+          name: manifest.name,
+          version: number,
+          files: files.size,
+          size: sizeOf(bytes),
+        });
         await this.change(id, manifest, state, number);
       } catch (e) {
         rmSync(folder, { recursive: true, force: true });
@@ -278,13 +312,24 @@ export class Sites {
       ];
       const keep = versions.slice(-KEEP);
       this.save(id, { ...state, current: number, versions: keep });
-      for (const old of versions.slice(0, -KEEP))
-        rmSync(this.version(id, old.number), { recursive: true, force: true });
-      this.o.logger.info("A site has a new version", {
+      record(this.o.logger, "info", state.current ? "published" : "site-new", {
         site: id,
+        name: manifest.name,
         version: number,
+        ...(state.current ? { before: state.current } : {}),
         from: about.from,
+        ...(about.note ? { note: about.note } : {}),
+        ...what,
       });
+      for (const old of versions.slice(0, -KEEP)) {
+        rmSync(this.version(id, old.number), { recursive: true, force: true });
+        record(this.o.logger, "info", "version-cleared", {
+          site: id,
+          name: manifest.name,
+          version: old.number,
+          keep: KEEP,
+        });
+      }
       return this.info(id);
     });
   }
@@ -316,7 +361,12 @@ export class Sites {
       );
       await this.change(id, manifest, state, number);
       this.save(id, { ...state, current: number });
-      this.o.logger.info("A site went back", { site: id, version: number });
+      record(this.o.logger, "info", "went-back", {
+        site: id,
+        name: manifest.name,
+        version: number,
+        before: state.current,
+      });
       return this.info(id);
     });
   }
@@ -324,7 +374,13 @@ export class Sites {
   restart(id: string): Promise<SiteInfo> {
     return this.inTurn(id, async () => {
       const state = this.state(id);
-      await this.change(id, this.manifest(id), state, state.current);
+      const manifest = this.manifest(id);
+      await this.change(id, manifest, state, state.current);
+      record(this.o.logger, "info", "restarted", {
+        site: id,
+        name: manifest.name,
+        version: state.current,
+      });
       return this.info(id);
     });
   }
@@ -333,7 +389,8 @@ export class Sites {
   async configure(id: string, values: Record<string, string | null>): Promise<SiteInfo> {
     await this.inTurn(id, async () => {
       const state = this.state(id);
-      const known = new Set(this.manifest(id).settings.map((s) => s.key));
+      const manifest = this.manifest(id);
+      const known = new Set(manifest.settings.map((s) => s.key));
       const settings = { ...state.settings };
       for (const [key, value] of Object.entries(values)) {
         if (!known.has(key)) throw new SiteError("The site has no such setting.");
@@ -342,18 +399,24 @@ export class Sites {
           settings[key] = seal(this.o.key, `site:${id}:${key}`, Buffer.from(value.slice(0, 4000)));
       }
       this.save(id, { ...state, settings });
+      // Only which ones, never a value.
+      record(this.o.logger, "info", "settings-saved", {
+        site: id,
+        name: manifest.name,
+        settings: Object.keys(values),
+      });
     });
     return this.restart(id);
   }
 
   remove(id: string): Promise<void> {
     return this.inTurn(id, async () => {
-      this.state(id);
+      const { name } = this.manifest(id);
       this.runners.get(id)?.stop();
       this.runners.delete(id);
       this.logs.delete(id);
       rmSync(this.at(id), { recursive: true, force: true });
-      this.o.logger.info("A site was removed", { site: id });
+      record(this.o.logger, "info", "site-removed", { site: id, name });
     });
   }
 
@@ -365,7 +428,14 @@ export class Sites {
   /** Starts `number` beside what runs now and switches only when it answers. */
   private async change(id: string, manifest: Manifest, state: State, number: number) {
     const before = this.runners.get(id);
-    if (!manifest.start || this.missing(manifest, state).length) {
+    const about = { site: id, name: manifest.name, version: number };
+    const missing = this.missing(manifest, state);
+    if (!manifest.start || missing.length) {
+      if (manifest.start)
+        record(this.o.logger, "warn", "settings-missing", {
+          ...about,
+          missing: missing.join(", "),
+        });
       before?.stop();
       this.runners.delete(id);
       return;
@@ -379,13 +449,28 @@ export class Sites {
         env[s.key] = this.open(id, s.key, state.settings[s.key]);
     const data = this.at(id, "data");
     mkdirSync(data, { recursive: true });
-    const next = new Runner({ folder, start: join(folder, manifest.start), data, env }, log);
+    const next = new Runner(
+      { folder, start: join(folder, manifest.start), data, env },
+      log,
+      (what, reason) =>
+        (this.o.apart ?? ((work) => work()))(() =>
+          record(this.o.logger, what === "crashed" ? "error" : "info", what, {
+            ...about,
+            ...(reason ? { reason } : {}),
+          }),
+        ),
+    );
+    const since = Date.now();
     next.note(`Version ${number} starts.`);
     try {
       await next.start();
     } catch (e) {
       next.stop();
       if (!before) this.failed.add(id);
+      record(this.o.logger, "error", before ? "start-failed-old-stays" : "start-failed", {
+        ...about,
+        reason: firstLine(e),
+      });
       const tail = log.slice(-8).join("\n");
       throw new SiteError(
         `${(e as Error).message}${before ? " The version before keeps running." : ""}\n${tail}`,
@@ -394,6 +479,7 @@ export class Sites {
     before?.stop();
     this.failed.delete(id);
     this.runners.set(id, next);
+    record(this.o.logger, "info", "answers", { ...about, ms: Date.now() - since });
   }
 
   // Start, inbox, end ------------------------------------------------------------------------------
@@ -404,14 +490,33 @@ export class Sites {
         try {
           await this.restart(id);
         } catch (e) {
-          this.o.logger.error("A site did not start", { site: id, error: String(e) });
+          // Why a site does not start is in the log already; this is for everything else.
+          if (!(e instanceof SiteError))
+            this.o.logger.error("A site did not start", { site: id, error: String(e) });
         }
       }),
     );
+    const sites = this.list();
+    const ready = sites.filter((s) => s.state === "files" || s.state === "running").length;
+    record(this.o.logger, ready < sites.length ? "warn" : "info", "started", {
+      ready,
+      sites: sites.length,
+    });
   }
   /** Looks into the inbox every few seconds. */
   watch(ms = 3000): void {
-    this.timer = setInterval(() => void this.checkInbox(), ms);
+    this.timer = setInterval(() => {
+      if (this.checking) return;
+      this.checkInbox().then(
+        () => (this.inboxProblem = ""),
+        (e: unknown) => {
+          // Once, not every few seconds.
+          if (this.inboxProblem === String(e)) return;
+          this.inboxProblem = String(e);
+          record(this.o.logger, "error", "inbox-failed", { error: String(e) });
+        },
+      );
+    }, ms);
     this.timer.unref();
   }
 
@@ -423,42 +528,120 @@ export class Sites {
   }
   takeOver(name: string): Promise<SiteInfo> {
     if (!this.waiting().includes(name)) throw new SiteError("This folder is not there.", 404);
-    return this.publish(readFolder(join(this.o.inbox, name)), { from: "inbox" });
+    record(this.o.logger, "info", "folder-taken", { file: name });
+    return this.publish(readFolder(join(this.o.inbox, name)), { from: "inbox", note: name });
   }
 
-  /** Takes over each ZIP whose size and time did not change since the last look (it is copied completely). */
-  async checkInbox(): Promise<void> {
-    for (const entry of readdirSync(this.o.inbox, { withFileTypes: true })) {
-      if (!entry.isFile() || !/\.zip$/iu.test(entry.name) || entry.name.startsWith(".")) continue;
-      const file = join(this.o.inbox, entry.name);
-      const { size, mtimeMs } = statSync(file);
+  /**
+   * What a person starts with "look for new versions": looks at once, waits for a ZIP that has just arrived
+   * and says what it found. It always leaves an entry in the log, also when there was nothing.
+   */
+  check(): Promise<Found[]> {
+    this.checking ??= this.checkNow().finally(() => (this.checking = null));
+    return this.checking;
+  }
+  private async checkNow(): Promise<Found[]> {
+    record(this.o.logger, "info", "check");
+    // What the look that runs by itself is just taking over counts too.
+    const found = this.looking ? await this.looking : [];
+    found.push(...(await this.checkInbox()));
+    if (found.some((f) => f.what === "copying")) {
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+      found.push(...(await this.checkInbox()));
+    }
+    // A file seen twice counts with what happened last.
+    const last = new Map([...found, ...this.newFolders()].map((f) => [f.file, f]));
+    const all = [...last.values()];
+    const count = (what: Found["what"]) => all.filter((f) => f.what === what).length;
+    if (all.length)
+      record(this.o.logger, "info", "check-found", {
+        published: count("published"),
+        refused: count("refused"),
+        waiting: count("folder") + count("copying"),
+      });
+    else record(this.o.logger, "info", "check-nothing", { sites: this.ids().length });
+    return all;
+  }
+
+  /** Folders in the inbox that differ from what is online. */
+  private newFolders(): Found[] {
+    const found: Found[] = [];
+    for (const file of this.waiting()) {
+      try {
+        const files = readFolder(join(this.o.inbox, file));
+        const { id } = readManifest(new TextDecoder().decode(files.get("site.json")));
+        if (this.has(id)) {
+          const online = readFolder(this.version(id, this.state(id).current));
+          const { added, changed, removed } = difference(online, files);
+          if (!added && !changed && !removed) continue;
+        }
+        record(this.o.logger, "info", "folder-found", { file });
+        found.push({ what: "folder", file });
+      } catch (e) {
+        const reason = firstLine(e);
+        record(this.o.logger, "warn", "refused", { file, reason });
+        found.push({ what: "refused", file, reason });
+      }
+    }
+    return found;
+  }
+
+  /** Takes over each ZIP whose size and time did not change since the last look (it is copied completely). One look at a time. */
+  checkInbox(): Promise<Found[]> {
+    this.looking ??= this.look().finally(() => (this.looking = null));
+    return this.looking;
+  }
+  private async look(): Promise<Found[]> {
+    const found: Found[] = [];
+    const zips = readdirSync(this.o.inbox, { withFileTypes: true })
+      .filter((e) => e.isFile() && /\.zip$/iu.test(e.name) && !e.name.startsWith("."))
+      .map((e) => e.name);
+    for (const name of this.seen.keys()) if (!zips.includes(name)) this.seen.delete(name);
+    for (const name of zips) {
+      const file = join(this.o.inbox, name);
+      const stat = statSync(file, { throwIfNoEntry: false });
+      if (!stat) continue;
+      const { size, mtimeMs } = stat;
       const mark = `${size}:${mtimeMs}`;
-      if (this.seen.get(entry.name) !== mark) {
-        this.seen.set(entry.name, mark);
+      if (this.seen.get(name) !== mark) {
+        if (!this.seen.has(name)) record(this.o.logger, "info", "zip-found", { file: name });
+        this.seen.set(name, mark);
+        found.push({ what: "copying", file: name });
         continue;
       }
-      this.seen.delete(entry.name);
+      this.seen.delete(name);
       let folder = "done";
       let problem = "";
       try {
         if (size > LIMITS.zip) throw new SiteError("The ZIP file is too large.");
-        await this.publish(unzip(readFileSync(file)), { from: "inbox", note: entry.name });
+        const files = unzip(readFileSync(file));
+        record(this.o.logger, "info", "zip-loaded", {
+          file: name,
+          size: sizeOf(size),
+          files: files.size,
+        });
+        const info = await this.publish(files, { from: "inbox", note: name });
+        found.push({ what: "published", file: name, name: info.name, version: info.current });
       } catch (e) {
         folder = "failed";
         problem = e instanceof SiteError ? e.message : "It could not be taken over.";
-        this.o.logger.error("A ZIP from the inbox was refused", {
-          file: entry.name,
-          error: String(e),
+        const reason = firstLine(problem);
+        record(this.o.logger, "error", "refused", {
+          file: name,
+          reason,
+          ...(e instanceof SiteError ? {} : { error: String(e) }),
         });
+        found.push({ what: "refused", file: name, reason });
       }
       const target = join(this.o.inbox, folder);
       mkdirSync(target, { recursive: true });
-      cpSync(file, join(target, entry.name));
+      cpSync(file, join(target, name));
       rmSync(file);
-      const why = join(target, `${entry.name}.txt`);
+      const why = join(target, `${name}.txt`);
       if (problem) writeFileSync(why, `${problem}\n`);
-      else rmSync(join(this.o.inbox, "failed", `${entry.name}.txt`), { force: true });
+      else rmSync(join(this.o.inbox, "failed", `${name}.txt`), { force: true });
     }
+    return found;
   }
 
   stop(): void {
