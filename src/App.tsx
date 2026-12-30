@@ -1,4 +1,4 @@
-/** The page: connection bar, app bar and the Workbench with the app's own area and the standard ones. */
+/** The page: connection bar, app bar, and below them the work area or the Workbench. */
 import { useEffect, useMemo } from "react";
 import {
   APP_BAR_TEXTS_DE,
@@ -14,9 +14,6 @@ import {
   CustomisePage,
   DesignEditor,
   DesignList,
-  ErrorDetail,
-  ErrorList,
-  ErrorsLead,
   HiddenNote,
   LanguagesPage,
   LogDetail,
@@ -58,11 +55,11 @@ import {
   type Router,
   type Texts,
 } from "@basis-app/workbench";
-import { repository, version } from "../package.json";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { AssistantPage } from "./Assistant.tsx";
+import { Home } from "./Home.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
 
 /** What `GET /api/account` says about the signed-in person. */
@@ -104,13 +101,81 @@ export function App({
   readonly me: Me;
 }) {
   const where = router.useLocation();
-  const location = parseLocation(areas, where.pathname, where.search);
-  const { area } = location;
+  const manages = me.adminAreas === null || me.adminAreas.length > 0;
+  // Without the right to manage anything there is only the work area, whatever the address says.
+  const atHome = where.pathname === "/" || !manages;
   const look = useLook(api.look);
   const { look: chosen, texts: packs } = useLanguage(api.language);
   const language = chosen?.language ?? (navigator.language.startsWith("de") ? "de" : "en");
   const texts = useMemo(() => createTexts(language, { ...TEXTS, ...packs }), [language, packs]);
   const german = language.startsWith("de");
+  const { area } = parseLocation(areas, where.pathname, where.search);
+
+  useEffect(() => {
+    if (!manages) router.go("/", true);
+  }, [manages, router]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    const title = atHome
+      ? "home.name"
+      : areas.get(area)
+        ? `workbench.area.${area}.name`
+        : "workbench.name";
+    document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
+  }, [area, atHome, language, look.look?.brand, texts]);
+
+  return (
+    <div className="app">
+      <ConnectionBar
+        reachability={reachability}
+        appName={APP.name}
+        texts={german ? CONNECTION_BAR_TEXTS_DE : CONNECTION_BAR_TEXTS_EN}
+      />
+      <AppBar
+        brand={<BrandMark brand={look.look?.brand} name={APP.name} />}
+        home="/"
+        appName={APP.name}
+        areas={[
+          { id: "home", label: texts.t("home.name"), href: "/" },
+          ...(manages
+            ? [{ id: "workbench", label: texts.t("workbench.name"), href: "/workbench" }]
+            : []),
+        ]}
+        current={atHome ? "home" : "workbench"}
+        account={{
+          name: me.account.name,
+          detail: me.account.email,
+          accountHref: "/account",
+          signOut: () => void signOut(),
+        }}
+        texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
+      />
+      <main className="app-main">
+        {atHome ? (
+          <Home texts={texts} />
+        ) : (
+          <WorkbenchPage router={router} me={me} texts={texts} look={look} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** The Workbench with the app's own areas and the standard ones; it loads only what admins may see. */
+function WorkbenchPage({
+  router,
+  me,
+  texts,
+  look,
+}: {
+  readonly router: Router;
+  readonly me: Me;
+  readonly texts: Texts;
+  readonly look: ReturnType<typeof useLook>;
+}) {
+  const where = router.useLocation();
+  const location = parseLocation(areas, where.pathname, where.search);
+  const { area } = location;
   const frame = useFrame(loadFrame);
   const overview = useOverview(api.overview);
   const view = useView(api.view, areas);
@@ -122,11 +187,6 @@ export function App({
   useEffect(() => {
     if (location.redirect) router.go(location.redirect, true);
   }, [location.redirect, router]);
-  useEffect(() => {
-    document.documentElement.lang = language;
-    const title = areas.get(area) ? `workbench.area.${area}.name` : "workbench.name";
-    document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
-  }, [area, language, look.look?.brand, texts]);
 
   const content = (path: string, entry: string | undefined): AreaContent | null => {
     const props: AreaProps = { texts, entry, narrow, router, me };
@@ -199,21 +259,6 @@ export function App({
           ),
           page: <LogDetail log={log} texts={texts} {...idOf(entry)} narrow={narrow} />,
         };
-      case "errors":
-        return {
-          list: <ErrorList texts={texts} {...current(entry)} hrefOf={(id) => href("errors", id)} />,
-          page: entry ? (
-            <ErrorDetail
-              texts={texts}
-              id={entry}
-              narrow={narrow}
-              app={{ name: APP.name, version, repository }}
-              onRemoved={() => router.go(href("errors"))}
-            />
-          ) : (
-            <ErrorsLead texts={texts} narrow={narrow} />
-          ),
-        };
       case "versions":
         return { page: <VersionsPage texts={texts} narrow={narrow} /> };
       default:
@@ -222,40 +267,18 @@ export function App({
   };
 
   return (
-    <div className="app">
-      <ConnectionBar
-        reachability={reachability}
-        appName={APP.name}
-        texts={german ? CONNECTION_BAR_TEXTS_DE : CONNECTION_BAR_TEXTS_EN}
-      />
-      <AppBar
-        brand={<BrandMark brand={look.look?.brand} name={APP.name} />}
-        home="/"
-        appName={APP.name}
-        areas={[]}
-        account={{
-          name: me.account.name,
-          detail: me.account.email,
-          accountHref: "/account",
-          signOut: () => void signOut(),
-        }}
-        texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
-      />
-      <main className="app-main">
-        <Workbench
-          areas={areas}
-          texts={texts}
-          location={location}
-          frame={frame}
-          notices={overview.notices}
-          shown={view.shown}
-          navNote={<HiddenNote view={view} areas={areas} texts={texts} managed={frame.managed} />}
-          content={content}
-          person={me.account.id}
-          storagePrefix={`${APP.prefix.toLowerCase()}:`}
-        />
-      </main>
-    </div>
+    <Workbench
+      areas={areas}
+      texts={texts}
+      location={location}
+      frame={frame}
+      notices={overview.notices}
+      shown={view.shown}
+      navNote={<HiddenNote view={view} areas={areas} texts={texts} managed={frame.managed} />}
+      content={content}
+      person={me.account.id}
+      storagePrefix={`${APP.prefix.toLowerCase()}:`}
+    />
   );
 }
 

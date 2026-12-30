@@ -34,6 +34,17 @@ export interface Version {
 
 export type RunState = "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings";
 
+/** What everyone who is signed in sees of a site, as a tile of the work area. */
+export interface AppTile {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly state: RunState;
+}
+
+/** Can people open the site right now? */
+export const isOpen = (state: RunState): boolean => state === "files" || state === "running";
+
 export interface SiteInfo {
   readonly id: string;
   readonly name: string;

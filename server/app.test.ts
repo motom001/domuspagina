@@ -55,11 +55,11 @@ describe("the server", () => {
       body: JSON.stringify(body),
     });
   const json = async <T>(answer: ReturnType<typeof call>) => (await answer)?.json() as Promise<T>;
-  const signIn = async () => {
+  const signIn = async (email = "admin@example.org") => {
     const response = await call("/signin", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ email: "admin@example.org", password: PASSWORD }).toString(),
+      body: new URLSearchParams({ email, password: PASSWORD }).toString(),
     });
     cookie = response?.headers.get("set-cookie")?.split(";")[0] ?? "";
     return response;
@@ -122,7 +122,7 @@ describe("the server", () => {
     const response = await signIn();
     expect(response?.status).toBe(303);
     expect(response?.headers.get("location")).toBe("/");
-    for (const path of ["frame", "overview", "designs", "region", "languages", "log", "errors"])
+    for (const path of ["frame", "overview", "designs", "region", "languages", "log"])
       expect((await call(`/api/workbench/${path}`))?.status, path).toBe(200);
     expect((await call("/api/workbench/versions"))?.status).toBe(200);
     expect((await call("/api/accounts"))?.status).toBe(200);
@@ -150,7 +150,30 @@ describe("the server", () => {
     expect(await (await call("/s/garden/"))?.text()).toBe("<h1>Garden</h1>");
     for (const path of ["secret.txt", "..%2Fsecret.txt", "%2e%2e/secret.txt", "..%5Csecret.txt"])
       expect((await call(`/s/garden/${path}`))?.status, path).toBe(404);
-    expect(await (await call("/"))?.text()).toContain('href="/s/garden/"');
+  });
+
+  it("shows the apps to everyone signed in, without their settings", async () => {
+    expect((await call("/"))?.headers.get("location")).toBe("/signin?next=%2F");
+    expect((await call("/api/apps"))?.status).toBe(401);
+    await signIn();
+    const settings = [{ key: "PLACE", name: "Place" }];
+    await upload({ "site.json": manifest({ settings }), "public/index.html": "Hi" });
+    const { link } = await json<{ link: { link: string } }>(
+      send("/api/accounts", "POST", { email: "alex@example.org", name: "Alex", role: "member" }),
+    );
+    // Alex has no rights in the Workbench, but sees the apps.
+    const { pathname, search } = new URL(link.link);
+    cookie = "";
+    await call(`${pathname}${search}`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ password: PASSWORD, repeat: PASSWORD }).toString(),
+    });
+    expect((await signIn("alex@example.org"))?.status).toBe(303);
+    expect((await call("/api/sites"))?.ok).toBe(false);
+    expect(await json(call("/api/apps"))).toEqual({
+      apps: [{ id: "garden", name: "Garden", description: "Beds and herbs", state: "files" }],
+    });
   });
 
   it("runs the server of a site on its own, and keeps its data through versions", async () => {

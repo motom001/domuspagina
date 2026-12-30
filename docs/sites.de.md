@@ -24,7 +24,7 @@ Eine Seite ist ein Ordner mit einer `site.json`. Alles im Ordner `public` wird a
 | Feld          | Was es ist                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`          | Teil der Adresse: Kleinbuchstaben, Ziffern und `-`                                                                                                           |
-| `name`        | Der Name auf der Startseite                                                                                                                                  |
+| `name`        | Der Name auf der Kachel unter „Anwendungen“                                                                                                                  |
 | `description` | Eine Zeile darunter, freiwillig                                                                                                                              |
 | `files`       | Ordner mit den Dateien, die unverändert ausgeliefert werden; Vorgabe `public`                                                                                |
 | `start`       | Die Node.js-Datei des Servers, freiwillig; ohne sie besteht die Seite nur aus Dateien                                                                        |

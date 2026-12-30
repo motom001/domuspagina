@@ -12,8 +12,6 @@ const en = {
   "workbench.area.assistant.when": "the key for CustosHome",
   "workbench.area.log.name": "Log",
   "workbench.area.log.when": "read the technical log, switch on debug mode",
-  "workbench.area.errors.name": "Errors",
-  "workbench.area.errors.when": "errors in the browser and on the server",
   "workbench.area.versions.name": "Versions",
   "workbench.area.versions.when": "the running version and the check for newer ones",
 
@@ -62,9 +60,10 @@ const en = {
   "assistant.remove": "Remove key",
   "assistant.once":
     "Copy this block into the settings of the DomusPagina package in CustosHome. It is shown only now.",
-  "home.manage": "Manage sites",
-  "home.account": "My account",
-  "home.empty": "There is no site yet.",
+  "home.name": "Apps",
+  "home.empty": "Nothing has been published yet.",
+  "home.failed": "The apps could not be loaded. They are tried again by themselves.",
+  "home.newTab": "opens in a new tab",
 } satisfies Dictionary;
 
 const de: Record<keyof typeof en, string> = {
@@ -75,8 +74,6 @@ const de: Record<keyof typeof en, string> = {
   "workbench.area.assistant.when": "der Schlüssel für CustosHome",
   "workbench.area.log.name": "Protokoll",
   "workbench.area.log.when": "das technische Protokoll lesen, Fehlersuche einschalten",
-  "workbench.area.errors.name": "Fehler",
-  "workbench.area.errors.when": "Fehler im Browser und auf dem Server",
   "workbench.area.versions.name": "Versionen",
   "workbench.area.versions.when": "die laufende Version und die Suche nach neueren",
 
@@ -126,9 +123,11 @@ const de: Record<keyof typeof en, string> = {
   "assistant.remove": "Schlüssel entfernen",
   "assistant.once":
     "Kopiere diesen Block in die Einstellungen des Pakets DomusPagina in CustosHome. Er wird nur jetzt gezeigt.",
-  "home.manage": "Seiten verwalten",
-  "home.account": "Mein Konto",
-  "home.empty": "Es gibt noch keine Seite.",
+  "home.name": "Anwendungen",
+  "home.empty": "Es ist noch nichts veröffentlicht.",
+  "home.failed":
+    "Die Anwendungen ließen sich nicht laden. Es wird von selbst noch einmal versucht.",
+  "home.newTab": "öffnet sich in einem neuen Tab",
 };
 
 export const TEXTS = { en, de };
