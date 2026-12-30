@@ -9,7 +9,7 @@ import {
 import { manualPage } from "./manual.ts";
 
 export const areas = createAreaList({
-  groups: ["own", "accounts", "settings", "maintenance"],
+  groups: ["own", "accounts", "data", "settings", "maintenance"],
   groupIcons: { own: "house" },
   areas: [
     {
@@ -32,6 +32,7 @@ export const areas = createAreaList({
       help: manualPage("roles"),
     },
     { path: "rights", group: "accounts", icon: "shield", help: manualPage("roles") },
+    { path: "backup", group: "data", icon: "archive", help: manualPage("backup") },
     { path: "inbox", group: "settings", icon: "archive", help: manualPage("publish") },
     { ...REGION_AREA, help: manualPage("customise") },
     { ...LANGUAGES_AREA, help: manualPage("customise") },

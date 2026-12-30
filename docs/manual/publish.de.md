@@ -37,7 +37,7 @@ Eine kaputte ZIP-Datei wird in beiden Fällen sofort abgelehnt. Was der Assisten
 
 Öffne die Seite in der Werkbank. Klapp den Teil **Fassungen** auf: Dort stehen die letzten zehn, mit Datum und Herkunft. Drück auf **Hierhin zurück**, und diese Fassung ist wieder online.
 
-Auf der Platte liegen sie im Datenordner unter `sites/<id>/versions`. Eine Sicherung ist das nicht, denn alles liegt im selben Datenordner: [Sichere ihn als Ganzes](setup.de.md#sichern).
+Auf der Platte liegen sie im Datenordner unter `sites/<id>/versions`. Eine Sicherung ist das nicht, denn alles liegt im selben Datenordner: [So sicherst du DomusPagina](backup.de.md).
 
 Was die Seite selbst gespeichert hat, bleibt, wie es ist: Zurückgehen ändert die Dateien, nicht die Daten. Hat eine neue Fassung ihre Datenbank umgebaut, kommt die ältere damit vielleicht nicht zurecht.
 

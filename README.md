@@ -23,19 +23,20 @@ docker compose up -d
 docker compose logs domuspagina   # shows the first sign-in, once
 ```
 
-Put your reverse proxy with https in front. The folder `data` holds everything: accounts, pages with their versions and data, and the server key. Back it up as a whole. The container finds the owner of that folder by itself and runs as that user.
+Put your reverse proxy with https in front. The folder `data` holds everything: accounts, pages with their versions and data, and the server key. DomusPagina makes encrypted backups by itself, into the folder `backup`: [Back up and restore](docs/manual/backup.md). The container finds the owner of that folder by itself and runs as that user.
 
 Every setting is optional and starts with `DOMUSPAGINA_`:
 
-| Setting       | Default                 | What it is                                         |
-| ------------- | ----------------------- | -------------------------------------------------- |
-| `PORT`        | `3000`                  | The port                                           |
-| `DATA_DIR`    | `.data`, image: `/data` | Database, server key, pages                        |
-| `SITES_DIR`   | `sites` in the data     | The pages with their versions and data             |
-| `INBOX_DIR`   | `inbox` in the data     | Where new ZIP files are dropped                    |
-| `PUBLIC_URL`  | `http://localhost:PORT` | The address people use, such as your reverse proxy |
-| `ADMIN_EMAIL` | `admin@example.org`     | The first account, made on the first start         |
-| `TRUST_PROXY` | `auto`                  | Whose `X-Forwarded-For` counts                     |
+| Setting       | Default                           | What it is                                         |
+| ------------- | --------------------------------- | -------------------------------------------------- |
+| `PORT`        | `3000`                            | The port                                           |
+| `DATA_DIR`    | `.data`, image: `/data`           | Database, server key, pages                        |
+| `SITES_DIR`   | `sites` in the data               | The pages with their versions and data             |
+| `INBOX_DIR`   | `inbox` in the data               | Where new ZIP files are dropped                    |
+| `BACKUP_DIR`  | `.data/backups`, image: `/backup` | Where the encrypted backups go                     |
+| `PUBLIC_URL`  | `http://localhost:PORT`           | The address people use, such as your reverse proxy |
+| `ADMIN_EMAIL` | `admin@example.org`               | The first account, made on the first start         |
+| `TRUST_PROXY` | `auto`                            | Whose `X-Forwarded-For` counts                     |
 
 ## Try it without Docker
 

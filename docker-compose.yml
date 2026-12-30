@@ -4,7 +4,8 @@
 #   docker compose logs domuspagina     # shows the first sign-in, once
 #
 # Put your reverse proxy with https in front of port 3000. The folder ./data holds everything: accounts, sites with
-# their versions and data (data/sites) and the inbox for new ZIP files (data/inbox). Back it up as a whole.
+# their versions and data (data/sites) and the inbox for new ZIP files (data/inbox). The encrypted backups go to
+# ./backup, best on another disk; both folders belong to the same user. Workbench → Backup switches them on.
 
 services:
   domuspagina:
@@ -19,6 +20,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ./data:/data
+      - ./backup:/backup
     read_only: true
     tmpfs: [/tmp]
     # Root is used only for the first moment of the start; the app and the sites run without capabilities.

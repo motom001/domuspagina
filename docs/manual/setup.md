@@ -7,7 +7,7 @@ For the person who runs DomusPagina. You need a computer with Docker that is alw
 ## Start it
 
 1. Make a folder for DomusPagina and put [docker-compose.yml](../../docker-compose.yml) into it.
-2. Make the folder `data` beside it. The container runs as the owner of this folder, so make it as the user who should be able to put files into it later.
+2. Make the folders `data` and `backup` beside it (`backup` best on another disk, see [Back up](backup.md)). The container runs as the owner of `data`, so make both as the user who should be able to put files into it later.
 3. In the compose file, set `DOMUSPAGINA_PUBLIC_URL` to the address people will use, such as `https://pages.example.org`, and `DOMUSPAGINA_ADMIN_EMAIL` to your own e-mail address.
 4. Start it and read the first password:
 
@@ -40,6 +40,7 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | `DATA_DIR`    | `/data`                 | Database, server key, sites                |
 | `SITES_DIR`   | `sites` in the data     | The sites with their versions and data     |
 | `INBOX_DIR`   | `inbox` in the data     | Where new ZIP files are dropped            |
+| `BACKUP_DIR`  | `/backup`               | Where the backups go                       |
 | `TRUST_PROXY` | `auto`                  | Whose `X-Forwarded-For` counts             |
 
 ## Update
@@ -53,14 +54,4 @@ Your sites and accounts stay in `data`. Sites are not reachable for a moment whi
 
 ## Back up
 
-Everything is in the folder `data`: accounts, sites with their versions and data, and the server key. **Back it up as a whole.** Without the file `server.key` the secret settings of your sites cannot be read any more.
-
-For a copy that is certain to be consistent, stop the container for that moment:
-
-```sh
-docker compose stop
-# copy the folder data
-docker compose start
-```
-
-To restore, stop the container, put the copied folder back in its place and start again.
+DomusPagina backs itself up into the folder you mount as `/backup`. How to switch it on and restore something: [Back up and restore](backup.md).

@@ -10,6 +10,58 @@ const en = {
   "workbench.area.sites.when": "publish, restart and go back to earlier versions",
   "workbench.area.assistant.name": "Assistant",
   "workbench.area.assistant.when": "the key for CustosHome",
+  "workbench.area.backup.name": "Backup",
+  "workbench.area.backup.when": "back up, check and restore accounts and sites",
+  "workbench.area.backup.also": "Restore|Emergency sheet|Schedule",
+  "workbench.log.module.backup": "Backup",
+
+  "backup.lead":
+    "A backup holds accounts, settings, rights and all sites with their versions and what they have saved. It is encrypted.",
+  "backup.key":
+    "Only the key opens a backup. It stands on the emergency sheet and never in a backup: keep the sheet away from this device.",
+  "backup.sheet.first":
+    "First download the emergency sheet. After that DomusPagina makes the first backup at once and one every night at 02:00.",
+  "backup.sheet": "Download emergency sheet",
+  "backup.sheet.again":
+    "A new sheet carries a new emergency code; the code on the sheet before stops working. The key stays the same.",
+  "backup.sheet.done": "The emergency sheet is downloaded. Print it or keep it somewhere safe.",
+  "backup.sheet.failed": "The emergency sheet could not be made. Please try again.",
+  "backup.missing":
+    "No folder for backups is mounted at {folder}. DomusPagina cannot back up until the compose file has one.",
+  "backup.not-writable":
+    "DomusPagina may not write to the folder for backups ({folder}). It has to belong to the same user as the data folder.",
+  "backup.content": "Accounts, settings, sites: {sites}",
+  "backup.accounts": "Accounts and settings",
+  "backup.place.help": "How to set up the folder",
+  "backup.restore.after":
+    "After a restore DomusPagina starts again by itself. Then sign in with the account from the time of the backup.",
+
+  "log.backup-started": "Backup {name} starts",
+  "log.backup-finished": "Backup {name} is ready ({seconds} s)",
+  "log.backup-failed": "A backup failed",
+  "log.backup-aborted": "Backup {name} was cut off by a restart",
+  "log.backup-checked": "Backup {name} was checked",
+  "log.backup-deleted": "Backups were deleted",
+  "log.backup-downloaded": "Backup {name} was downloaded",
+  "log.backup-uploaded": "A backup was uploaded",
+  "log.backup-plan-changed": "The schedule of the backup was changed",
+  "log.backup-test-plan-changed": "The schedule of the test restore was changed",
+  "log.backup-enabled-new-installation": "The nightly backup is switched on",
+  "log.backup-retention-removed": "Old backups were cleared away",
+  "log.backup-retention-failed": "Old backups could not be cleared away",
+  "log.backup-test-started": "Test restore of {name} starts",
+  "log.backup-restore-started": "Backup {name} is being restored",
+  "log.backup-restore-failed": "Backup {name} could not be restored, nothing was replaced",
+  "log.backup-restored": "Backup {name} is restored, DomusPagina starts again",
+  "log.backup-plain-copy":
+    "{site}: the database {file} could not be copied through SQLite and is in the backup as a plain file",
+  "log.backup-left-out": "{site}: not in this backup, its version in use was not complete",
+  "log.backup-missing": "No folder for backups is mounted at {folder}",
+  "log.backup-not-writable": "The folder for backups ({folder}) cannot be written",
+  "log.encryption-sheet": "The emergency sheet was downloaded",
+  "log.encryption-emergency-used": "The emergency code was used",
+  "log.encryption-emergency-wrong": "A wrong emergency code was entered",
+
   "workbench.area.inbox.name": "Inbox",
   "workbench.area.inbox.when": "choose whether new ZIP files go online by themselves",
   "workbench.area.log.name": "Log",
@@ -258,6 +310,62 @@ const de: Record<keyof typeof en, string> = {
   "workbench.area.sites.when": "veröffentlichen, neu starten, frühere Fassungen zurückholen",
   "workbench.area.assistant.name": "Assistent",
   "workbench.area.assistant.when": "der Schlüssel für CustosHome",
+  "workbench.area.backup.name": "Sicherung",
+  "workbench.area.backup.when": "Konten und Seiten sichern, prüfen und zurückspielen",
+  "workbench.area.backup.also": "Wiederherstellen|Notfallblatt|Zeitplan",
+  "workbench.log.module.backup": "Sicherung",
+
+  "backup.lead":
+    "Eine Sicherung enthält Konten, Einstellungen, Berechtigungen und alle Seiten mit ihren Fassungen und dem, was sie gespeichert haben. Sie ist verschlüsselt.",
+  "backup.key":
+    "Nur der Schlüssel öffnet eine Sicherung. Er steht auf dem Notfallblatt und nie in einer Sicherung: Bewahre das Blatt nicht auf diesem Gerät auf.",
+  "backup.sheet.first":
+    "Lade zuerst das Notfallblatt herunter. Danach macht DomusPagina gleich die erste Sicherung und dann jede Nacht um 02:00 Uhr eine.",
+  "backup.sheet": "Notfallblatt herunterladen",
+  "backup.sheet.again":
+    "Ein neues Blatt trägt einen neuen Notfallcode; der Code auf dem Blatt davor gilt dann nicht mehr. Der Schlüssel bleibt derselbe.",
+  "backup.sheet.done":
+    "Das Notfallblatt ist heruntergeladen. Druck es aus oder bewahre es an einem sicheren Ort auf.",
+  "backup.sheet.failed":
+    "Das Notfallblatt konnte nicht erstellt werden. Bitte versuch es noch einmal.",
+  "backup.missing":
+    "Unter {folder} ist kein Ordner für Sicherungen eingehängt. DomusPagina kann erst sichern, wenn die Compose-Datei einen nennt.",
+  "backup.not-writable":
+    "DomusPagina darf nicht in den Ordner für Sicherungen ({folder}) schreiben. Er muss demselben Benutzer gehören wie der Datenordner.",
+  "backup.content": "Konten, Einstellungen, Seiten: {sites}",
+  "backup.accounts": "Konten und Einstellungen",
+  "backup.place.help": "So richtest du den Ordner ein",
+  "backup.restore.after":
+    "Nach dem Wiederherstellen startet DomusPagina von selbst neu. Melde dich dann mit dem Konto aus der Zeit der Sicherung an.",
+
+  "log.backup-started": "Sicherung {name} beginnt",
+  "log.backup-finished": "Sicherung {name} ist fertig ({seconds} s)",
+  "log.backup-failed": "Eine Sicherung ist fehlgeschlagen",
+  "log.backup-aborted": "Sicherung {name} wurde durch einen Neustart abgebrochen",
+  "log.backup-checked": "Sicherung {name} wurde geprüft",
+  "log.backup-deleted": "Sicherungen wurden gelöscht",
+  "log.backup-downloaded": "Sicherung {name} wurde heruntergeladen",
+  "log.backup-uploaded": "Eine Sicherung wurde hochgeladen",
+  "log.backup-plan-changed": "Der Zeitplan der Sicherung wurde geändert",
+  "log.backup-test-plan-changed": "Der Zeitplan der Probe-Wiederherstellung wurde geändert",
+  "log.backup-enabled-new-installation": "Die nächtliche Sicherung ist eingeschaltet",
+  "log.backup-retention-removed": "Alte Sicherungen wurden aufgeräumt",
+  "log.backup-retention-failed": "Alte Sicherungen ließen sich nicht aufräumen",
+  "log.backup-test-started": "Probe-Wiederherstellung von {name} beginnt",
+  "log.backup-restore-started": "Sicherung {name} wird wiederhergestellt",
+  "log.backup-restore-failed":
+    "Sicherung {name} ließ sich nicht wiederherstellen, ersetzt wurde nichts",
+  "log.backup-restored": "Sicherung {name} ist wiederhergestellt, DomusPagina startet neu",
+  "log.backup-plain-copy":
+    "{site}: Die Datenbank {file} ließ sich nicht über SQLite kopieren und liegt als einfache Datei in der Sicherung",
+  "log.backup-left-out":
+    "{site}: nicht in dieser Sicherung, die benutzte Fassung war nicht vollständig",
+  "log.backup-missing": "Unter {folder} ist kein Ordner für Sicherungen eingehängt",
+  "log.backup-not-writable": "In den Ordner für Sicherungen ({folder}) lässt sich nicht schreiben",
+  "log.encryption-sheet": "Das Notfallblatt wurde heruntergeladen",
+  "log.encryption-emergency-used": "Der Notfallcode wurde benutzt",
+  "log.encryption-emergency-wrong": "Ein falscher Notfallcode wurde eingegeben",
+
   "workbench.area.inbox.name": "Eingang",
   "workbench.area.inbox.when": "festlegen, ob neue ZIP-Dateien von selbst online gehen",
   "workbench.area.log.name": "Protokoll",
