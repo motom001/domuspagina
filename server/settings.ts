@@ -1,0 +1,21 @@
+/** Settings from the environment. None is required; each starts with the app's prefix. */
+import { resolve } from "node:path";
+import { APP } from "../shared/app.ts";
+
+export const setting = (key: string): string | undefined =>
+  process.env[`${APP.prefix}_${key}`]?.trim() || undefined;
+
+/** PORT: default 3000. */
+export const port = Number(setting("PORT") ?? 3000);
+/** DATA_DIR: the database and the server key; default `./.data`. */
+export const dataDir = setting("DATA_DIR") ?? ".data";
+/** PUBLIC_URL: the address people use, for example your reverse proxy's. */
+export const publicUrl = (setting("PUBLIC_URL") ?? `http://localhost:${port}`).replace(/\/+$/u, "");
+/** ADMIN_EMAIL: the first account, made on the first start. */
+export const adminEmail = setting("ADMIN_EMAIL") ?? "admin@example.org";
+/** SITES_DIR: the sites with their versions and data; default `sites` in the data folder. */
+export const sitesDir = resolve(setting("SITES_DIR") ?? `${dataDir}/sites`);
+/** INBOX_DIR: where new ZIP files are dropped; default `inbox` in the data folder. */
+export const inboxDir = resolve(setting("INBOX_DIR") ?? `${dataDir}/inbox`);
+/** TRUST_PROXY: whose X-Forwarded-For counts; default `auto`. */
+export const trustProxy = setting("TRUST_PROXY");

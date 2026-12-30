@@ -1,0 +1,28 @@
+# DomusPagina with Docker: one container for all sites. Made-up example values only.
+#
+#   docker compose up -d
+#   docker compose logs domuspagina     # shows the first sign-in, once
+#
+# Put your reverse proxy with https in front of port 3000. The folder ./data holds everything: accounts, sites with
+# their versions and data (data/sites) and the inbox for new ZIP files (data/inbox). Back it up as a whole.
+
+services:
+  domuspagina:
+    image: ghcr.io/motom001/domuspagina:next
+    restart: unless-stopped
+    environment:
+      # The address people use; the links for the assistant are made from it.
+      DOMUSPAGINA_PUBLIC_URL: https://pages.example.org
+      DOMUSPAGINA_ADMIN_EMAIL: admin@example.org
+      TZ: Europe/Berlin
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    # Root is used only for the first moment of the start; the app and the sites run without capabilities.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g

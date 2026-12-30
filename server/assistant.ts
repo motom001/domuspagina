@@ -1,0 +1,228 @@
+/**
+ * The tools for the assistant (`POST /mcp`, the assistant's key as bearer token). Meant for CustosHome, which asks
+ * the person before each change. The assistant never sees a setting's value and cannot remove a site.
+ */
+import {
+  Server,
+  WebStandardStreamableHTTPServerTransport,
+  type CallToolResult,
+  type Tool,
+} from "@modelcontextprotocol/server";
+import type { Logger } from "@basis-app/workbench/server";
+import { ID, type SiteInfo } from "../shared/sites.ts";
+import type { Keys } from "./keys.ts";
+import { SiteError, type Files, type Sites } from "./sites.ts";
+
+const MANIFEST =
+  'Every site has a site.json at the top: {"id": "budget", "name": "Budget", "description": "…", "files": "public", "start": "server.mjs", "settings": [{"key": "API_TOKEN", "name": "…", "help": "…", "secret": true, "required": true}]}. "files" is the folder served as it is (index.html first). "start" is optional: one Node.js file that listens on 127.0.0.1 at process.env.SITE_PORT and answers what is no file; bundle npm packages into it, native modules do not run. It may write only to the folder process.env.SITE_DATA (node:sqlite works); settings arrive as environment variables. The page is reached at /s/<id>/, so use relative addresses.';
+const site = { type: "string", pattern: "^[a-z][a-z0-9-]{0,39}$", description: "Id of the site." };
+const note = { type: "string", maxLength: 200, description: "One line: what is new." };
+
+const object = (properties: Record<string, unknown>, required: string[] = []) =>
+  ({ type: "object", properties, required, additionalProperties: false }) as Tool["inputSchema"];
+const tool = (
+  name: string,
+  title: string,
+  description: string,
+  inputSchema: Tool["inputSchema"],
+  readOnlyHint = false,
+): Tool => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint } });
+
+export const TOOLS: readonly Tool[] = [
+  tool(
+    "list_sites",
+    "List sites",
+    "Lists the sites with state, current version and which settings are still missing.",
+    object({}),
+    true,
+  ),
+  tool(
+    "list_files",
+    "List the files of a site",
+    "Lists the files of the current version with their size.",
+    object({ site }, ["site"]),
+    true,
+  ),
+  tool(
+    "read_file",
+    "Read a file of a site",
+    "Returns a text file of the current version, in parts of 15000 characters.",
+    object(
+      {
+        site,
+        path: { type: "string", maxLength: 200 },
+        from: { type: "integer", minimum: 0, description: "Start at this character." },
+      },
+      ["site", "path"],
+    ),
+    true,
+  ),
+  tool(
+    "show_log",
+    "Show what a site wrote",
+    "Shows the last lines the site's server wrote, for finding errors.",
+    object({ site, lines: { type: "integer", minimum: 1, maximum: 300 } }, ["site"]),
+    true,
+  ),
+  tool(
+    "publish_files",
+    "Publish changed files",
+    `Adds, changes or removes files of a site and publishes the result as a new version; files not named stay. Creates the site when it does not exist. If the new version does not start, the one before keeps running. ${MANIFEST}`,
+    object(
+      {
+        site,
+        note,
+        files: {
+          type: "array",
+          maxItems: 200,
+          items: object(
+            {
+              path: { type: "string", maxLength: 200 },
+              text: { type: "string", description: "Whole content of a text file." },
+              base64: { type: "string", description: "Instead of text: content of another file." },
+            },
+            ["path"],
+          ),
+        },
+        remove: { type: "array", maxItems: 200, items: { type: "string", maxLength: 200 } },
+      },
+      ["site", "note"],
+    ),
+  ),
+  tool(
+    "upload_link",
+    "Get a link for a ZIP file",
+    `Returns an address that takes one ZIP file with a whole new version of the site, once, within ten minutes: curl --fail-with-body -T site.zip "<address>". Use it instead of publish_files for many or large files. ${MANIFEST}`,
+    object({ site, note }, ["site", "note"]),
+  ),
+  tool(
+    "restart_site",
+    "Restart a site",
+    "Starts the current version again.",
+    object({ site }, ["site"]),
+  ),
+  tool(
+    "go_back",
+    "Go back to an earlier version",
+    "Publishes an earlier version again. What the site saved itself stays as it is.",
+    object({ site, version: { type: "integer", minimum: 1 } }, ["site", "version"]),
+  ),
+];
+
+const say = (text: string, isError = false): CallToolResult => ({
+  content: [{ type: "text", text }],
+  ...(isError ? { isError: true } : {}),
+});
+const line = (s: SiteInfo) => {
+  const missing = s.settings.filter((x) => x.required && !x.set).map((x) => x.name);
+  return `${s.id} (${s.name}): ${s.state}, version ${s.current}${
+    missing.length ? `, a person must still fill in: ${missing.join(", ")}` : ""
+  }; earlier versions: ${
+    s.versions
+      .filter((v) => v.number !== s.current)
+      .map((v) => v.number)
+      .join(", ") || "none"
+  }`;
+};
+const string = (value: unknown, name: string): string => {
+  if (typeof value !== "string") throw new SiteError(`"${name}" is missing.`);
+  return value;
+};
+
+export interface AssistantOptions {
+  readonly sites: Sites;
+  readonly keys: Keys;
+  readonly publicUrl: () => string;
+  readonly version: string;
+  readonly logger: Logger;
+}
+
+export function createAssistant({ sites, keys, publicUrl, version, logger }: AssistantOptions) {
+  const run = async (name: string, input: Record<string, unknown>): Promise<string> => {
+    if (name === "list_sites") return sites.list().map(line).join("\n") || "There is no site yet.";
+    const id = string(input.site, "site");
+    if (!ID.test(id)) throw new SiteError("The id of the site is not allowed.");
+    switch (name) {
+      case "list_files":
+        return sites
+          .files(id)
+          .map((f) => `${f.path} (${f.bytes} bytes)`)
+          .join("\n");
+      case "read_file": {
+        const data = sites.read(id, string(input.path, "path"));
+        if (data.includes(0)) return `Not a text file (${data.byteLength} bytes).`;
+        const text = new TextDecoder().decode(data);
+        const from = typeof input.from === "number" ? input.from : 0;
+        const part = text.slice(from, from + 15_000);
+        const next = from + part.length;
+        return next < text.length ? `${part}\n[${text.length} characters, next: ${next}]` : part;
+      }
+      case "show_log":
+        return (
+          sites
+            .log(id)
+            .slice(-(typeof input.lines === "number" ? input.lines : 50))
+            .join("\n") || "Nothing yet."
+        );
+      case "publish_files": {
+        const files: Files = new Map();
+        for (const entry of Array.isArray(input.files) ? input.files : []) {
+          const f = (entry ?? {}) as Record<string, unknown>;
+          const path = string(f.path, "path");
+          files.set(
+            path,
+            typeof f.base64 === "string"
+              ? Buffer.from(f.base64, "base64")
+              : Buffer.from(string(f.text, `text of ${path}`)),
+          );
+        }
+        const remove = Array.isArray(input.remove) ? input.remove.map(String) : [];
+        if (!files.size && !remove.length) throw new SiteError("There is nothing to change.");
+        const info = await sites.patch(id, files, remove, {
+          from: "assistant",
+          note: string(input.note, "note"),
+        });
+        return `Published. ${line(info)}\n${publicUrl()}/s/${id}/`;
+      }
+      case "upload_link": {
+        const { token, until } = keys.link(id, string(input.note, "note"));
+        return `${publicUrl()}/upload/${token}\nTakes one ZIP for "${id}" until ${new Date(until).toISOString()}.`;
+      }
+      case "restart_site":
+        return line(await sites.restart(id));
+      case "go_back":
+        return line(await sites.goBack(id, Number(input.version)));
+      default:
+        throw new SiteError("There is no such tool.");
+    }
+  };
+
+  return async (request: Request): Promise<Response | null> => {
+    if (new URL(request.url).pathname !== "/mcp") return null;
+    if (!(await keys.fits(request)))
+      return new Response("The key does not fit.", {
+        status: 401,
+        headers: { "www-authenticate": "Bearer" },
+      });
+    const server = new Server({ name: "domuspagina", version }, { capabilities: { tools: {} } });
+    server.setRequestHandler("tools/list", async () => ({ tools: [...TOOLS] }));
+    server.setRequestHandler("tools/call", async ({ params }) => {
+      try {
+        const answer = await run(params.name, params.arguments ?? {});
+        logger.info("The assistant used a tool", {
+          tool: params.name,
+          site: params.arguments?.site,
+        });
+        return say(answer);
+      } catch (e) {
+        if (e instanceof SiteError) return say(e.message, true);
+        logger.error("A tool failed", { tool: params.name, error: String(e) });
+        return say("That did not work. The log of DomusPagina says why.", true);
+      }
+    });
+    // Each request stands on its own; nothing is kept between two.
+    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+    await server.connect(transport);
+    return transport.handleRequest(request);
+  };
+}

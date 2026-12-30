@@ -1,0 +1,76 @@
+# How a page is built
+
+**English** · [Deutsch](sites.de.md)
+
+A page is a folder with a `site.json`. Everything in the folder `public` is served as it is, under `/s/<id>/`. Link inside the page with relative addresses (`api/list`, not `/api/list`).
+
+```json
+{
+  "id": "plants",
+  "name": "Plants",
+  "description": "Who watered what, and when",
+  "start": "server.mjs",
+  "settings": [
+    {
+      "key": "WEATHER_URL",
+      "name": "Weather service",
+      "help": "For example http://192.168.1.20:8080"
+    },
+    { "key": "WEATHER_KEY", "name": "Key", "secret": true, "required": true }
+  ]
+}
+```
+
+| Field         | What it is                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`          | Part of the address: lower-case letters, digits and `-`                                                                                    |
+| `name`        | The name on the start page                                                                                                                 |
+| `description` | One line below it, optional                                                                                                                |
+| `files`       | Folder with the files served as they are; default `public`                                                                                 |
+| `start`       | The Node.js file of the server, optional; without it the page is only files                                                                |
+| `settings`    | What a person fills in in the Workbench; the server finds each one in its environment. Secret ones are stored sealed and never shown again |
+
+## With a server
+
+Requests that match no file go to the server of the page.
+
+```js
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+
+const db = new DatabaseSync(`${process.env.SITE_DATA}/plants.db`);
+db.exec("CREATE TABLE IF NOT EXISTS watered (plant TEXT, person TEXT, at INTEGER)");
+
+createServer((request, response) => {
+  if (request.method === "POST")
+    db.prepare("INSERT INTO watered VALUES (?, ?, ?)").run(
+      "Monstera",
+      decodeURIComponent(request.headers["x-site-user"] ?? ""),
+      Date.now(),
+    );
+  response.setHeader("content-type", "application/json");
+  response.end(JSON.stringify(db.prepare("SELECT * FROM watered").all()));
+}).listen(Number(process.env.SITE_PORT), "127.0.0.1");
+```
+
+- **`SITE_PORT`**: listen here. The server must answer within 20 seconds, then the new version takes over.
+- **`SITE_DATA`**: the only folder it may write to. It stays when a new version comes.
+- **`x-site-user`**: the name of the person who is signed in, encoded with `encodeURIComponent`. **`x-site-base`**: the address of the page, such as `/s/plants/`.
+- No packages are installed: put what you need into the ZIP file. Native code and other programs do not run. Each server has 256 MB of memory.
+
+## Publish
+
+All ways lead to the same place, and each makes a new version:
+
+1. **Workbench → Sites → Upload ZIP file.**
+2. **Inbox:** put the ZIP file into `data/inbox`, for example over a network drive. DomusPagina takes it as soon as it is complete.
+3. **Inbox folder:** put the folder itself there and press "Take over" in the Workbench.
+4. **Assistant:** `publish_files` sends only the changed files; `upload_link` gives an address for a whole ZIP file, good once and for ten minutes: `curl -T plants.zip "<link>"`.
+
+A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files.
+
+## What keeps the pages apart
+
+The server of a page runs as a process of its own behind Node's permission model: it reads only its own version and its data, starts no other programs and does not see the settings of other pages or DomusPagina's database. It may use the network, because most pages fetch something.
+
+This protects against mistakes, not against hostile code: all pages share one address, so the script of one page could call another page, or DomusPagina itself, in the name of the person who looks at it. **Publish only pages whose code you trust.**

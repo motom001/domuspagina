@@ -1,0 +1,59 @@
+# DomusPagina
+
+**English** · [Deutsch](README.de.md)
+
+One container for all the small pages of a home. Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
+
+**Status:** first version, in daily trial.
+
+- **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
+- **Back with one click:** the last ten versions of every page stay.
+- **One sign-in for every page:** the pages are open only to people with an account.
+- **An assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
+
+How a page is built: [docs/sites.md](docs/sites.md).
+
+## Run it
+
+Take [docker-compose.yml](docker-compose.yml), set `DOMUSPAGINA_PUBLIC_URL` to the address people use, then:
+
+```sh
+docker compose up -d
+docker compose logs domuspagina   # shows the first sign-in, once
+```
+
+Put your reverse proxy with https in front. The folder `data` holds everything: accounts, pages with their versions and data, and the server key. Back it up as a whole. The container finds the owner of that folder by itself and runs as that user.
+
+Every setting is optional and starts with `DOMUSPAGINA_`:
+
+| Setting       | Default                 | What it is                                         |
+| ------------- | ----------------------- | -------------------------------------------------- |
+| `PORT`        | `3000`                  | The port                                           |
+| `DATA_DIR`    | `.data`, image: `/data` | Database, server key, pages                        |
+| `SITES_DIR`   | `sites` in the data     | The pages with their versions and data             |
+| `INBOX_DIR`   | `inbox` in the data     | Where new ZIP files are dropped                    |
+| `PUBLIC_URL`  | `http://localhost:PORT` | The address people use, such as your reverse proxy |
+| `ADMIN_EMAIL` | `admin@example.org`     | The first account, made on the first start         |
+| `TRUST_PROXY` | `auto`                  | Whose `X-Forwarded-For` counts                     |
+
+## Try it without Docker
+
+```sh
+npm install
+npm run dev
+```
+
+The terminal shows the address and the first account with a password that is shown only once. To start over, delete the folder `.data`.
+
+## What is where
+
+| Folder    | Content                                                            |
+| --------- | ------------------------------------------------------------------ |
+| `shared/` | Name, areas, texts in English and German, `site.json`              |
+| `server/` | Accounts, versions, running pages, tools for the assistant         |
+| `src/`    | The Workbench in the browser                                       |
+| `docs/`   | [How a page is built](docs/sites.md), [personas](docs/personas.md) |
+
+## Licence
+
+[Apache-2.0](LICENSE)

@@ -1,0 +1,291 @@
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { writeZip } from "@basis-app/packages";
+import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
+import { unboundRoutes } from "@basis-app/workbench/server";
+import type { SiteInfo } from "../shared/sites.ts";
+import { APP } from "../shared/app.ts";
+import { createApp } from "./app.ts";
+
+const ORIGIN = "http://app.invalid";
+const PASSWORD = "a made-up password 42";
+
+/** A made-up site with a server that counts visits in its own database. */
+const SERVER = (word: string) => `
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+const db = new DatabaseSync(process.env.SITE_DATA + "/visits.db");
+db.exec("create table if not exists visits (at integer)");
+createServer(async (req, res) => {
+  if (req.url === "/count") db.prepare("insert into visits values (?)").run(Date.now());
+  let steal = "";
+  try { readFileSync(process.env.SITE_DATA + "/../state.json"); steal = "open"; } catch { steal = "closed"; }
+  let body = ""; for await (const c of req) body += c;
+  res.setHeader("set-cookie", "a=b");
+  res.end(JSON.stringify({ word: "${word}", visits: db.prepare("select count(*) n from visits").get().n,
+    user: req.headers["x-site-user"], cookie: req.headers.cookie ?? null, steal, body,
+    place: process.env.PLACE ?? null, key: process.env.DOMUSPAGINA_TEST ?? null }));
+}).listen(Number(process.env.SITE_PORT), "127.0.0.1");
+`;
+const manifest = (more: object = {}) =>
+  JSON.stringify({ id: "garden", name: "Garden", description: "Beds and herbs", ...more });
+const zip = (files: Record<string, string>) =>
+  writeZip(Object.entries(files).map(([name, text]) => [name, Buffer.from(text)]));
+
+describe("the server", () => {
+  let app: ReturnType<typeof createApp>;
+  let cookie = "";
+  let folder = "";
+
+  const call = (path: string, init: RequestInit = {}) =>
+    app.handler(
+      new Request(`${ORIGIN}${path}`, {
+        ...init,
+        headers: { cookie, origin: ORIGIN, ...init.headers },
+      }),
+      { address: "127.0.0.1", origin: ORIGIN, https: false },
+    );
+  const send = (path: string, method: string, body: unknown) =>
+    call(path, {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const json = async <T>(answer: ReturnType<typeof call>) => (await answer)?.json() as Promise<T>;
+  const signIn = async () => {
+    const response = await call("/signin", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ email: "admin@example.org", password: PASSWORD }).toString(),
+    });
+    cookie = response?.headers.get("set-cookie")?.split(";")[0] ?? "";
+    return response;
+  };
+
+  // Cheap password hashes, so the tests are fast.
+  beforeAll(() => setPasswordTestParameters({ m: 64, t: 1, p: 1 }));
+  afterAll(() => setPasswordTestParameters(null));
+  beforeEach(async () => {
+    cookie = "";
+    folder = mkdtempSync(join(tmpdir(), "domuspagina-"));
+    app = createApp({
+      store: memoryStore(),
+      key: randomBytes(32),
+      publicUrl: ORIGIN,
+      sitesDir: join(folder, "sites"),
+      inboxDir: join(folder, "inbox"),
+      out: () => {},
+    });
+    await app.firstAccount("admin@example.org", PASSWORD);
+  });
+
+  afterEach(() => {
+    app.sites.stop();
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  const upload = (files: Record<string, string>) =>
+    call("/api/sites", { method: "POST", body: zip(files) as BodyInit });
+  const visit = async (path = "/s/garden/api") =>
+    json<Record<string, unknown>>(call(path)) as Promise<Record<string, unknown>>;
+  const mcp = async (key: string, method: string, params: object = {}) => {
+    const response = await call("/mcp", {
+      method: "POST",
+      headers: {
+        cookie: "",
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    return { status: response?.status, body: (await response?.json().catch(() => null)) as any };
+  };
+  const tool = async (key: string, name: string, args: object = {}) => {
+    const { body } = await mcp(key, "tools/call", { name, arguments: args });
+    return { text: body.result.content[0].text as string, failed: body.result.isError === true };
+  };
+
+  it("shows nothing before sign-in", async () => {
+    const page = await call("/workbench/sites");
+    expect(page?.status).toBe(303);
+    expect(page?.headers.get("location")).toBe("/signin?next=%2Fworkbench%2Fsites");
+    expect((await call("/api/sites"))?.status).toBe(401);
+    expect((await call("/s/garden/"))?.status).toBe(401);
+    expect(await (await call("/signin"))?.text()).toContain(APP.name);
+  });
+
+  it("signs in and shows the Workbench with every area", async () => {
+    const response = await signIn();
+    expect(response?.status).toBe(303);
+    expect(response?.headers.get("location")).toBe("/");
+    for (const path of ["frame", "overview", "designs", "region", "languages", "log", "errors"])
+      expect((await call(`/api/workbench/${path}`))?.status, path).toBe(200);
+    expect((await call("/api/workbench/versions"))?.status).toBe(200);
+    expect((await call("/api/accounts"))?.status).toBe(200);
+  });
+
+  it("carries the app's own logo and colour", async () => {
+    const look = (await (await call("/_basis/brand.css"))?.text()) ?? "";
+    expect(look).toContain(APP.colour);
+    expect(await (await call("/_basis/logo.svg"))?.text()).toContain("<svg");
+    await signIn();
+    const { brand } = await json<{ brand: { logo: string } }>(call("/api/look"));
+    expect(await (await call(brand.logo))?.text()).toContain("<svg");
+  });
+
+  it("serves the files of a site, but nothing outside its folder", async () => {
+    await signIn();
+    // One folder around everything, as "compress" makes it.
+    const added = await upload({
+      "garden/site.json": manifest(),
+      "garden/public/index.html": "<h1>Garden</h1>",
+      "garden/secret.txt": "not public",
+    });
+    expect(added?.status).toBe(201);
+    expect((await call("/s/garden"))?.headers.get("location")).toBe("/s/garden/");
+    expect(await (await call("/s/garden/"))?.text()).toBe("<h1>Garden</h1>");
+    for (const path of ["secret.txt", "..%2Fsecret.txt", "%2e%2e/secret.txt", "..%5Csecret.txt"])
+      expect((await call(`/s/garden/${path}`))?.status, path).toBe(404);
+    expect(await (await call("/"))?.text()).toContain('href="/s/garden/"');
+  });
+
+  it("runs the server of a site on its own, and keeps its data through versions", async () => {
+    await signIn();
+    const files = (word: string) => ({
+      "site.json": manifest({ start: "server.mjs" }),
+      "server.mjs": SERVER(word),
+    });
+    expect((await upload(files("basil")))?.status).toBe(201);
+    await visit("/s/garden/count");
+    const first = await visit();
+    expect(first).toMatchObject({ word: "basil", visits: 1, user: "Admin", cookie: null });
+    expect(first.steal).toBe("closed");
+    expect((await call("/s/garden/api"))?.headers.get("set-cookie")).toBeNull();
+    const posted = await call("/s/garden/api", { method: "POST", body: "tea" });
+    expect(await posted?.json()).toMatchObject({ body: "tea" });
+
+    expect((await upload(files("thyme")))?.status).toBe(201);
+    expect(await visit()).toMatchObject({ word: "thyme", visits: 1 });
+    // A version that does not start changes nothing.
+    const broken = await upload({ ...files("mint"), "server.mjs": "throw new Error('no water')" });
+    expect(broken?.status).toBe(422);
+    expect((await json<{ error: string }>(Promise.resolve(broken ?? null))).error).toContain(
+      "no water",
+    );
+    expect(await visit()).toMatchObject({ word: "thyme" });
+    expect((await send("/api/sites/garden/version", "POST", { number: 1 }))?.status).toBe(200);
+    expect(await visit()).toMatchObject({ word: "basil", visits: 1 });
+    expect((await call("/api/sites/garden", { method: "DELETE" }))?.status).toBe(200);
+    expect(existsSync(join(folder, "sites", "garden"))).toBe(false);
+  });
+
+  it("waits for a needed setting and keeps secrets sealed", async () => {
+    await signIn();
+    const settings = [{ key: "PLACE", name: "Place", secret: true, required: true }];
+    const added = await upload({
+      "site.json": manifest({ start: "server.mjs", settings }),
+      "server.mjs": SERVER("basil"),
+    });
+    expect((await json<SiteInfo>(Promise.resolve(added ?? null))).state).toBe("needs-settings");
+    expect((await call("/s/garden/api"))?.status).toBe(503);
+    const answer = await send("/api/sites/garden/settings", "PUT", { PLACE: "balcony-7" });
+    expect(await answer?.text()).not.toContain("balcony-7");
+    expect(await visit()).toMatchObject({ place: "balcony-7", key: null });
+    const kept = readFileSync(join(folder, "sites", "garden", "state.json"), "utf8");
+    expect(kept).not.toContain("balcony-7");
+  });
+
+  it("takes a finished ZIP from the inbox and explains a refused one", async () => {
+    await signIn();
+    const inbox = join(folder, "inbox");
+    writeFileSync(
+      join(inbox, "new.zip"),
+      zip({ "site.json": manifest(), "public/index.html": "Hi" }),
+    );
+    writeFileSync(join(inbox, "bad.zip"), zip({ "index.html": "Hi" }));
+    await app.sites.checkInbox();
+    expect(app.sites.ids()).toEqual([]);
+    await app.sites.checkInbox();
+    expect(app.sites.ids()).toEqual(["garden"]);
+    expect(existsSync(join(inbox, "done", "new.zip"))).toBe(true);
+    expect(readFileSync(join(inbox, "failed", "bad.zip.txt"), "utf8")).toContain("site.json");
+    mkdirSync(join(inbox, "draft", "public"), { recursive: true });
+    writeFileSync(join(inbox, "draft", "site.json"), manifest());
+    writeFileSync(join(inbox, "draft", "public", "index.html"), "Folder");
+    expect((await send("/api/sites/_inbox/draft", "POST", {}))?.status).toBe(201);
+    expect(await (await call("/s/garden/"))?.text()).toBe("Folder");
+  });
+
+  it("lets the assistant publish, look and go back, only with its key", async () => {
+    await signIn();
+    const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    expect((await mcp("wrong", "tools/list")).status).toBe(401);
+    const { body } = await mcp(key, "tools/list");
+    expect(body.result.tools.map((x: { name: string }) => x.name)).toContain("publish_files");
+    const made = await tool(key, "publish_files", {
+      site: "garden",
+      note: "first",
+      files: [
+        { path: "site.json", text: manifest() },
+        { path: "public/index.html", text: "One" },
+      ],
+    });
+    expect(made.text).toContain(`${ORIGIN}/s/garden/`);
+    await tool(key, "publish_files", {
+      site: "garden",
+      note: "second",
+      files: [{ path: "public/index.html", text: "Two" }],
+    });
+    expect(await (await call("/s/garden/"))?.text()).toBe("Two");
+    expect((await tool(key, "read_file", { site: "garden", path: "public/index.html" })).text).toBe(
+      "Two",
+    );
+    for (const path of ["../x", "/etc/x", "a/../../x", ".env"])
+      expect(
+        (
+          await tool(key, "publish_files", {
+            site: "garden",
+            note: "x",
+            files: [{ path, text: "x" }],
+          })
+        ).failed,
+        path,
+      ).toBe(true);
+    expect(
+      (await tool(key, "read_file", { site: "garden", path: "../../state.json" })).failed,
+    ).toBe(true);
+    await tool(key, "go_back", { site: "garden", version: 1 });
+    expect(await (await call("/s/garden/"))?.text()).toBe("One");
+
+    const link = (await tool(key, "upload_link", { site: "garden", note: "zip" })).text;
+    const path = new URL(link.split("\n")[0] ?? "").pathname;
+    const put = (id: string) =>
+      call(path, {
+        method: "PUT",
+        headers: { cookie: "" },
+        body: zip({
+          "site.json": manifest({ id }),
+          "public/index.html": "Three",
+        }) as BodyInit,
+      });
+    expect((await put("garden"))?.status).toBe(200);
+    expect((await put("garden"))?.status).toBe(404);
+    expect(await (await call("/s/garden/"))?.text()).toBe("Three");
+    await call("/api/assistant", { method: "DELETE" });
+    expect((await mcp(key, "tools/list")).status).toBe(401);
+  });
+
+  it("binds every route of the app to an area", () => {
+    expect(
+      unboundRoutes(app.rules, [
+        { method: "GET", path: "/api/sites" },
+        { method: "PUT", path: "/api/sites/garden/settings" },
+        { method: "POST", path: "/api/assistant" },
+      ]),
+    ).toEqual([]);
+  });
+});

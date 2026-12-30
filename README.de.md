@@ -1,0 +1,59 @@
+# DomusPagina
+
+[English](README.md) · **Deutsch**
+
+Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen Node.js-Server mit eigener SQLite-Datenbank. Neue Fassungen gehen online, ohne dass ein Image gebaut oder der Container neu gestartet wird.
+
+**Stand:** erste Fassung, im täglichen Versuch.
+
+- **Eine neue Fassung in Sekunden:** eine ZIP-Datei schicken oder nur die geänderten Dateien. Die neue Fassung übernimmt, sobald sie antwortet; startet sie nicht, bleibt die alte.
+- **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
+- **Eine Anmeldung für alle Seiten:** Die Seiten sind nur für Menschen mit Konto offen.
+- **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
+
+So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
+
+## Betreiben
+
+Nimm [docker-compose.yml](docker-compose.yml), trage bei `DOMUSPAGINA_PUBLIC_URL` die Adresse für die Menschen ein, dann:
+
+```sh
+docker compose up -d
+docker compose logs domuspagina   # zeigt einmal die erste Anmeldung
+```
+
+Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. Sichere ihn als Ganzes. Der Container findet selbst heraus, wem der Ordner gehört, und läuft als dieser Benutzer.
+
+Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
+
+| Einstellung   | Vorgabe                 | Was es ist                                                  |
+| ------------- | ----------------------- | ----------------------------------------------------------- |
+| `PORT`        | `3000`                  | Der Port                                                    |
+| `DATA_DIR`    | `.data`, Image: `/data` | Datenbank, Server-Schlüssel, Seiten                         |
+| `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten                    |
+| `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt                       |
+| `PUBLIC_URL`  | `http://localhost:PORT` | Die Adresse für die Menschen, etwa die deines Reverse Proxy |
+| `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt                 |
+| `TRUST_PROXY` | `auto`                  | Wessen `X-Forwarded-For` zählt                              |
+
+## Ohne Docker ausprobieren
+
+```sh
+npm install
+npm run dev
+```
+
+Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur einmal gezeigt wird. Um neu anzufangen, lösche den Ordner `.data`.
+
+## Was ist wo
+
+| Ordner    | Inhalt                                                                           |
+| --------- | -------------------------------------------------------------------------------- |
+| `shared/` | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                      |
+| `server/` | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                |
+| `src/`    | Die Werkbank im Browser                                                          |
+| `docs/`   | [So ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
+
+## Lizenz
+
+[Apache-2.0](LICENSE)

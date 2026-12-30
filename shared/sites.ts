@@ -1,0 +1,99 @@
+/** What browser and server both know about sites. */
+
+export const ID = /^[a-z][a-z0-9-]{0,39}$/u;
+
+export interface SettingInfo {
+  readonly key: string;
+  readonly name: string;
+  readonly help: string;
+  readonly secret: boolean;
+  readonly required: boolean;
+}
+
+/** `site.json` in the folder of a site. */
+export interface Manifest {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  /** The Node.js file to start; without it the site is only files. */
+  readonly start: string | null;
+  /** The folder with files served as they are; default `public`. */
+  readonly files: string;
+  readonly settings: readonly SettingInfo[];
+}
+
+export interface Version {
+  readonly number: number;
+  readonly at: number;
+  /** Where it came from: `assistant`, `link`, `inbox`, `restored`. */
+  readonly from: string;
+  readonly note: string;
+  readonly files: number;
+  readonly bytes: number;
+}
+
+export type RunState = "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings";
+
+export interface SiteInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly state: RunState;
+  readonly current: number;
+  readonly versions: readonly Version[];
+  readonly settings: readonly (SettingInfo & {
+    readonly value: string;
+    readonly set: boolean;
+  })[];
+}
+
+const text = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+/** A path inside the site: no way out, no hidden files, plain characters. */
+export const safePath = (path: string): boolean =>
+  path.length > 0 &&
+  path.length <= 200 &&
+  !path.includes("\\") &&
+  !path.includes("\0") &&
+  path.split("/").every((part) => part !== "" && !part.startsWith(".") && !/[:*?"<>|]/u.test(part));
+
+/** Reads `site.json`; throws an `Error` whose message says what is wrong. */
+export function readManifest(source: string): Manifest {
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(source) as Record<string, unknown>;
+  } catch {
+    throw new Error("site.json is not valid JSON.");
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw))
+    throw new Error("site.json must be an object.");
+  const id = text(raw.id, 80);
+  if (!ID.test(id))
+    throw new Error('site.json: "id" needs lower-case letters, digits and "-", at most 40.');
+  const name = text(raw.name, 80);
+  if (!name) throw new Error('site.json: "name" is missing.');
+  const start = raw.start === undefined || raw.start === null ? null : text(raw.start, 200);
+  if (start !== null && !(safePath(start) && /\.m?js$/u.test(start)))
+    throw new Error('site.json: "start" must name a .js or .mjs file of the site.');
+  const files = text(raw.files, 200) || "public";
+  if (!safePath(files)) throw new Error('site.json: "files" must name a folder of the site.');
+  const settings = (Array.isArray(raw.settings) ? raw.settings : []).map((entry: unknown) => {
+    const s = (entry ?? {}) as Record<string, unknown>;
+    const key = text(s.key, 60);
+    if (!/^[A-Z][A-Z0-9_]{0,59}$/u.test(key) || key.startsWith("SITE_") || key.startsWith("NODE_"))
+      throw new Error(
+        'site.json: each setting needs a "key" in capitals that does not start with SITE_ or NODE_.',
+      );
+    return {
+      key,
+      name: text(s.name, 80) || key,
+      help: text(s.help, 400),
+      secret: s.secret === true,
+      required: s.required === true,
+    };
+  });
+  if (settings.length > 30) throw new Error("site.json: at most 30 settings.");
+  if (new Set(settings.map((s) => s.key)).size !== settings.length)
+    throw new Error("site.json: a setting is there twice.");
+  return { id, name, description: text(raw.description, 300), start, files, settings };
+}
