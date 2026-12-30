@@ -1,5 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
@@ -476,11 +484,14 @@ describe("the server", () => {
       zip({ "site.json": manifest(), "public/index.html": "Hi" }),
     );
     writeFileSync(join(inbox, "bad.zip"), zip({ "index.html": "Hi" }));
+    // The oldest comes first; written one after the other they may or may not carry the same time.
+    utimesSync(join(inbox, "new.zip"), 1000, 1000);
+    utimesSync(join(inbox, "bad.zip"), 2000, 2000);
     mkdirSync(join(inbox, "draft"));
     writeFileSync(join(inbox, "draft", "site.json"), manifest({ id: "attic" }));
     expect(await check()).toEqual([
-      { what: "refused", file: "bad.zip", reason: expect.stringContaining("site.json") },
       { what: "published", file: "new.zip", name: "Garden", version: 1 },
+      { what: "refused", file: "bad.zip", reason: expect.stringContaining("site.json") },
       { what: "folder", file: "draft" },
     ]);
     const texts = (await log("de")).map((e) => e.text);
