@@ -1,0 +1,19 @@
+# Changelog
+
+## [0.2.0](https://github.com/motom001/domuspagina/compare/v0.1.0...v0.2.0) (2026-12-30)
+
+
+### Features
+
+* a small manual on the web, linked from the app ([#7](https://github.com/motom001/domuspagina/issues/7)) ([b0d767e](https://github.com/motom001/domuspagina/commit/b0d767e989620e07d1efebdb761e212bea3f75b4))
+* a work area with every published app beside the Workbench ([#4](https://github.com/motom001/domuspagina/issues/4)) ([57e8dbf](https://github.com/motom001/domuspagina/commit/57e8dbf1d0e6ad5cc9b0e322cb9965f5088d609c))
+* look for new versions on request and log every step ([#3](https://github.com/motom001/domuspagina/issues/3)) ([2a9641b](https://github.com/motom001/domuspagina/commit/2a9641bc8513994eb2f635a78e2f250295a8e7b3)), refs [#2](https://github.com/motom001/domuspagina/issues/2)
+* one container for all the small pages of a home ([38fe584](https://github.com/motom001/domuspagina/commit/38fe5848b875a21615b9f2fd29217a51376adf82))
+* plain version numbers and a release for every change ([#15](https://github.com/motom001/domuspagina/issues/15)) ([dac253e](https://github.com/motom001/domuspagina/commit/dac253e30365b0e497da842191b26bf13fb97b75)), refs [#14](https://github.com/motom001/domuspagina/issues/14)
+
+
+### Bug Fixes
+
+* a way back in for an admin without a password ([#11](https://github.com/motom001/domuspagina/issues/11)) ([8a36505](https://github.com/motom001/domuspagina/commit/8a36505f3dadb8456e27c2b71e3a16a1217aa788))
+* give every image its own version, so open pages notice an update ([#9](https://github.com/motom001/domuspagina/issues/9)) ([03c98ee](https://github.com/motom001/domuspagina/commit/03c98ee2eaa8a7c14074d3c15ff954420fae08c8)), refs [#8](https://github.com/motom001/domuspagina/issues/8)
+* show My account in three columns like every app of the family ([#5](https://github.com/motom001/domuspagina/issues/5)) ([2c397f0](https://github.com/motom001/domuspagina/commit/2c397f00e1ec3519ab99dab3ff803a97b535c245))
