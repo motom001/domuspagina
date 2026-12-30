@@ -15,7 +15,7 @@ DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: 
 | eine eigene Seite bauen                           | [Deine erste Seite](first-site.de.md)            |
 | eine neue Fassung online stellen oder zurückgehen | [Veröffentlichen und zurückgehen](publish.de.md) |
 | jemanden hereinlassen                             | [Benutzer](people.de.md)                         |
-| festlegen, wer welche Seite öffnen darf           | [Rollen und Zugriff](roles.de.md)                |
+| festlegen, wer welche Seite öffnen darf           | [Rollen und Berechtigungen](roles.de.md)         |
 | einen KI-Assistenten veröffentlichen lassen       | [Der Assistent](assistant.de.md)                 |
 | Aussehen, Sprache oder Region ändern              | [Aussehen, Sprache und Region](customise.de.md)  |
 | herausfinden, warum etwas nicht klappt            | [Wenn etwas nicht klappt](problems.de.md)        |

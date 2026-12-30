@@ -147,7 +147,7 @@ export function SiteList({
                   )}
                   {site.access.public && (
                     <Tag tone="warn" small>
-                      {t("roles.public")}
+                      {t("rights.public")}
                     </Tag>
                   )}
                 </>
@@ -321,7 +321,7 @@ export function SitePage({
       </p>
       <p>
         {t("sites.access")}: <b>{whoMayOpen(site, state, texts)}</b>{" "}
-        <a href="/workbench/roles/access">{t("sites.access.change")}</a>
+        <a href="/workbench/rights">{t("sites.access.change")}</a>
       </p>
       {waiting.map((w) => (
         <div key={w.file} className="app-new">

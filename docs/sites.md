@@ -60,7 +60,7 @@ createServer((request, response) => {
 
 ## Who is there
 
-A person decides in the Workbench who may open a page ([roles and access](manual/roles.md)). DomusPagina checks that before every request, for files and server alike, so the page needs no sign-in of its own. If it wants to show or allow different things to different people, it can learn who is there.
+A person decides in the Workbench who may open a page ([roles and rights](manual/roles.md)). DomusPagina checks that before every request, for files and server alike, so the page needs no sign-in of its own. If it wants to show or allow different things to different people, it can learn who is there.
 
 **The server** finds it in the headers of each request. DomusPagina removes headers with these names that come from outside.
 

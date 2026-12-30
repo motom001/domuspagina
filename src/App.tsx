@@ -64,7 +64,7 @@ import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
 import { Home } from "./Home.tsx";
 import { InboxPage } from "./Inbox.tsx";
-import { PersonRoles, RoleList, RolePage } from "./Roles.tsx";
+import { PersonRoles, RightsPage, RoleList, RolePage } from "./Roles.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
 
 /** What `GET /api/account` says about the signed-in person. */
@@ -281,6 +281,10 @@ function WorkbenchPage({
             />
           ),
         };
+      case "rights":
+        return {
+          page: <RightsPage texts={texts} narrow={narrow} hrefOf={(id) => href("roles", id)} />,
+        };
       case "region":
         return { page: <RegionArea {...props} /> };
       case "languages":
@@ -373,12 +377,7 @@ function UsersPage({
           onRemoved={() => router.go(href("users"))}
         />
         {(me.adminAreas === null || me.adminAreas.includes("roles")) && (
-          <PersonRoles
-            key={entry}
-            texts={texts}
-            person={entry}
-            hrefOf={(id) => href("roles", id)}
-          />
+          <PersonRoles key={entry} texts={texts} person={entry} rightsHref={href("rights")} />
         )}
       </>
     );
