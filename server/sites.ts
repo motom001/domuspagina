@@ -2,6 +2,7 @@
  * The sites on disk and what runs of them:
  *
  *     sites/<id>/state.json          current version, list of versions, settings (secrets sealed)
+ *     sites/<id>/access.json         who may open it; missing: everyone who is signed in
  *     sites/<id>/versions/<n>/…      the files of a version, never changed afterwards
  *     sites/<id>/data/…              what the site writes itself; stays through every version
  *     inbox/                         a ZIP dropped here goes online or waits, as chosen; a folder always waits
@@ -22,6 +23,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { readZip } from "@basis-app/packages";
 import { seal, unseal, type ServerKey } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
+import { USUAL, type Access } from "../shared/access.ts";
 import {
   ID,
   KEEP,
@@ -188,6 +190,36 @@ export class Sites {
     return ID.test(id) && existsSync(this.at(id, "state.json"));
   }
 
+  /**
+   * Who may open the site. In a file of its own, so a change holds at once, also while a new version starts, and
+   * ends with the site. A file that cannot be read opens the site to nobody.
+   */
+  access(id: string): Access {
+    const path = this.at(id, "access.json");
+    if (!existsSync(path)) return USUAL;
+    try {
+      const kept = JSON.parse(readFileSync(path, "utf8")) as Partial<Access>;
+      return {
+        public: kept.public === true,
+        roles: Array.isArray(kept.roles) ? kept.roles.filter((r) => typeof r === "string") : [],
+      };
+    } catch {
+      return { public: false, roles: [] };
+    }
+  }
+  setAccess(id: string, change: (access: Access) => Access): void {
+    this.state(id);
+    const path = this.at(id, "access.json");
+    writeFileSync(`${path}.new`, JSON.stringify(change(this.access(id)), null, 2), { mode: 0o600 });
+    renameSync(`${path}.new`, path);
+  }
+  /** A role is gone: no site names it any more. */
+  forgetRole(role: string): void {
+    for (const id of this.ids())
+      if (this.access(id).roles.includes(role))
+        this.setAccess(id, (a) => ({ ...a, roles: a.roles.filter((r) => r !== role) }));
+  }
+
   // Reading ------------------------------------------------------------------------------------------
 
   info(id: string): SiteInfo {
@@ -200,6 +232,7 @@ export class Sites {
       state: this.runState(id, manifest, state),
       current: state.current,
       inbox: state.inbox ?? null,
+      access: this.access(id),
       versions: [...state.versions].sort((a, b) => b.number - a.number),
       settings: manifest.settings.map((s) => ({
         ...s,

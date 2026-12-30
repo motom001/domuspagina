@@ -4,6 +4,7 @@ import { isInboxMode, type SitesAnswer } from "../shared/sites.ts";
 import { record, size } from "./events.ts";
 import type { InboxChoice } from "./inbox.ts";
 import type { Keys } from "./keys.ts";
+import type { Roles } from "./roles.ts";
 import { LIMITS, SiteError, unzip, type Files, type Sites } from "./sites.ts";
 
 export const json = (body: unknown, status = 200) =>
@@ -11,6 +12,23 @@ export const json = (body: unknown, status = 200) =>
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
+
+type Route = (request: Request) => Promise<Response | null>;
+/** A problem the person can solve comes back in words. */
+export const inWords =
+  (logger: Logger, route: Route): Route =>
+  async (request) => {
+    try {
+      return await route(request);
+    } catch (e) {
+      if (e instanceof SiteError) {
+        if (request.method !== "GET")
+          record(logger, "warn", "change-refused", { reason: e.message.split("\n")[0] });
+        return json({ error: e.message }, e.status);
+      }
+      throw e;
+    }
+  };
 
 /** The body as bytes, refused as soon as it is too long. */
 export async function readZipBody(request: Request): Promise<Uint8Array> {
@@ -37,16 +55,18 @@ export function createSiteRoutes({
   sites,
   keys,
   inbox,
+  roles,
   publicUrl,
   logger,
 }: {
   readonly sites: Sites;
   readonly keys: Keys;
   readonly inbox: InboxChoice;
+  readonly roles: Roles;
   readonly publicUrl: string;
   readonly logger: Logger;
 }) {
-  const route = async (request: Request): Promise<Response | null> => {
+  return inWords(logger, async (request) => {
     const { pathname } = new URL(request.url);
     const method = request.method;
     const body = async () => (await request.json()) as Record<string, unknown>;
@@ -80,6 +100,7 @@ export function createSiteRoutes({
       return json({
         sites: sites.list(),
         waiting: sites.waiting(),
+        roles: (await roles.list()).map(({ id, name }) => ({ id, name })),
         inbox: await inbox.get(),
       } satisfies SitesAnswer);
     if (pathname === "/api/sites" && method === "POST")
@@ -115,18 +136,5 @@ export function createSiteRoutes({
       return json(await sites.configure(id, values));
     }
     return null;
-  };
-  /** A problem the person can solve comes back in words. */
-  return async (request: Request): Promise<Response | null> => {
-    try {
-      return await route(request);
-    } catch (e) {
-      if (e instanceof SiteError) {
-        if (request.method !== "GET")
-          record(logger, "warn", "change-refused", { reason: e.message.split("\n")[0] });
-        return json({ error: e.message }, e.status);
-      }
-      throw e;
-    }
-  };
+  });
 }

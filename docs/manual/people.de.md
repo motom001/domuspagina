@@ -2,7 +2,7 @@
 
 [English](people.md) · **Deutsch**
 
-Alle mit einem Konto sehen alle Anwendungen. Nur wer verwalten darf, sieht die Werkbank. Eine Anwendung nur bestimmten Menschen zu zeigen, geht noch nicht.
+Alle mit einem Konto sehen die Anwendungen, die für sie offen sind, zuerst also alle. Wie du eine Anwendung nur bestimmten Menschen zeigst oder jedem ohne Anmeldung, steht unter [Rollen und Zugriff](roles.de.md). Nur wer verwalten darf, sieht die Werkbank.
 
 ![Der Bereich „Benutzer“ in der Werkbank](images/people-de.png)
 

@@ -8,7 +8,7 @@ One container for all the small pages of a home. Each page is a folder with file
 
 - **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
 - **Back with one click:** the last ten versions of every page stay.
-- **One sign-in for every page:** the pages are open only to people with an account.
+- **One sign-in for every page, and you choose who sees what:** roles decide who may open which page. A page is open without sign-in only if you say so.
 - **All apps on one page:** after sign-in, everyone sees the published pages as tiles under “Apps”; each opens in a new tab. Admins find the Workbench beside it.
 - **An assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
 
