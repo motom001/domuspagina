@@ -4,7 +4,7 @@
 
 One container for all the small pages of a home. Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
 
-**Status:** first version, not yet in daily use.
+**Status:** first version, in daily trial.
 
 - **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
 - **Back with one click:** the last ten versions of every page stay.
