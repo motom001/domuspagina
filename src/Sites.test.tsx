@@ -7,7 +7,7 @@ import { SiteList, SitePage } from "./Sites.tsx";
 
 // The frame around the area is not part of this test.
 vi.mock("@basis-app/workbench", async (original) => ({
-  ...(await original<typeof import("@basis-app/workbench")>()),
+  ...(await original<object>()),
   useWorkbench: () => ({ reloadCounts: async () => {} }),
 }));
 
