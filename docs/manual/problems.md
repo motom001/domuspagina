@@ -46,6 +46,10 @@ The reverse proxy lets only small files through. Raise its limit to 50 MB: [Set 
 
 `DOMUSPAGINA_PUBLIC_URL` is not the address people use. Correct it, restart the container and make a new link.
 
+## I forgot my password
+
+Somebody who manages can give you a password link. If that is you, a file in the folder `data` helps: [how to get back in](people.md#i-manage-domuspagina-and-forgot-my-password).
+
 ## I still do not get any further
 
 Look through the [reported problems](https://github.com/motom001/domuspagina/issues) or report a new one. Everything there is public: leave out names, addresses, passwords and keys. For a security hole, use the way described in [SECURITY.md](../../SECURITY.md).
