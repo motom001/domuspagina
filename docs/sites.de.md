@@ -24,7 +24,7 @@ Eine Seite ist ein Ordner mit einer `site.json`. Alles im Ordner `public` wird a
 | Feld          | Was es ist                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`          | Teil der Adresse: Kleinbuchstaben, Ziffern und `-`                                                                                                           |
-| `name`        | Der Name auf der Startseite                                                                                                                                  |
+| `name`        | Der Name auf der Kachel unter „Anwendungen“                                                                                                                  |
 | `description` | Eine Zeile darunter, freiwillig                                                                                                                              |
 | `files`       | Ordner mit den Dateien, die unverändert ausgeliefert werden; Vorgabe `public`                                                                                |
 | `start`       | Die Node.js-Datei des Servers, freiwillig; ohne sie besteht die Seite nur aus Dateien                                                                        |
@@ -63,9 +63,11 @@ createServer((request, response) => {
 Alle Wege führen an dieselbe Stelle, und jeder legt eine neue Fassung an:
 
 1. **Werkbank → Seiten → ZIP-Datei hochladen.**
-2. **Eingangsordner:** Leg die ZIP-Datei in `data/inbox`, zum Beispiel über ein Netzlaufwerk. DomusPagina übernimmt sie, sobald sie vollständig ist.
+2. **Eingangsordner:** Leg die ZIP-Datei in `data/inbox`, zum Beispiel über ein Netzlaufwerk. DomusPagina übernimmt sie, sobald sie vollständig ist. **Werkbank → Seiten → Nach neuen Fassungen suchen** schaut sofort nach und sagt, was gefunden wurde.
 3. **Ordner im Eingang:** Leg den Ordner selbst dort ab und drück in der Werkbank auf „Übernehmen“.
 4. **Assistent:** `publish_files` schickt nur die geänderten Dateien; `upload_link` gibt eine Adresse für eine ganze ZIP-Datei, die einmal und zehn Minuten lang gilt: `curl -T plants.zip "<Link>"`.
+
+Jeder Schritt steht unter **Werkbank → Protokoll**: gesucht, gefunden, geladen, online oder abgelehnt, mit dem Grund in den Details.
 
 Eine ZIP-Datei darf 50 MB groß sein, entpackt 100 MB und 2.000 Dateien.
 

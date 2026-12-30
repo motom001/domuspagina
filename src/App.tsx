@@ -1,4 +1,4 @@
-/** The page: connection bar, app bar and the Workbench with the app's own area and the standard ones. */
+/** The page: connection bar, app bar, and below them the work area or the Workbench. */
 import { useEffect, useMemo } from "react";
 import {
   APP_BAR_TEXTS_DE,
@@ -14,9 +14,6 @@ import {
   CustomisePage,
   DesignEditor,
   DesignList,
-  ErrorDetail,
-  ErrorList,
-  ErrorsLead,
   HiddenNote,
   LanguagesPage,
   LogDetail,
@@ -58,13 +55,13 @@ import {
   type Router,
   type Texts,
 } from "@basis-app/workbench";
-import { repository, version } from "../package.json";
 import { isAccountPage } from "../shared/account.ts";
 import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
+import { Home } from "./Home.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
 
 /** What `GET /api/account` says about the signed-in person. */
@@ -105,20 +102,33 @@ export function App({
   readonly reachability: Reachability;
   readonly me: Me;
 }) {
-  const { pathname } = router.useLocation();
+  const where = router.useLocation();
+  const manages = me.adminAreas === null || me.adminAreas.length > 0;
+  const account = isAccountPage(where.pathname);
+  // Without the right to manage anything there are only the work area and My account.
+  const atHome = !account && (where.pathname === "/" || !manages);
   const look = useLook(api.look);
   const own = useLanguage(api.language);
   const { look: chosen, texts: packs } = own;
   const language = chosen?.language ?? (navigator.language.startsWith("de") ? "de" : "en");
   const texts = useMemo(() => createTexts(language, { ...TEXTS, ...packs }), [language, packs]);
   const german = language.startsWith("de");
-  const account = isAccountPage(pathname);
-  const brand = look.look?.brand;
+  const { area } = parseLocation(areas, where.pathname, where.search);
 
   useEffect(() => {
+    if (!manages && !account) router.go("/", true);
+  }, [account, manages, router]);
+  useEffect(() => {
     document.documentElement.lang = language;
-    if (account) document.title = brandTitle(brand, APP.name, texts.t("workbench.account.title"));
-  }, [account, brand, language, texts]);
+    const title = account
+      ? "workbench.account.title"
+      : atHome
+        ? "home.name"
+        : areas.get(area)
+          ? `workbench.area.${area}.name`
+          : "workbench.name";
+    document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
+  }, [account, area, atHome, language, look.look?.brand, texts]);
 
   return (
     <div className="app">
@@ -128,10 +138,16 @@ export function App({
         texts={german ? CONNECTION_BAR_TEXTS_DE : CONNECTION_BAR_TEXTS_EN}
       />
       <AppBar
-        brand={<BrandMark brand={brand} name={APP.name} />}
+        brand={<BrandMark brand={look.look?.brand} name={APP.name} />}
         home="/"
         appName={APP.name}
-        areas={[]}
+        areas={[
+          { id: "home", label: texts.t("home.name"), href: "/" },
+          ...(manages
+            ? [{ id: "workbench", label: texts.t("workbench.name"), href: "/workbench" }]
+            : []),
+        ]}
+        {...(account ? {} : { current: atHome ? "home" : "workbench" })}
         account={{
           name: me.account.name,
           detail: me.account.email,
@@ -149,6 +165,8 @@ export function App({
             look={look}
             language={own}
           />
+        ) : atHome ? (
+          <Home texts={texts} />
         ) : (
           <WorkbenchPage router={router} me={me} texts={texts} look={look} />
         )}
@@ -157,7 +175,7 @@ export function App({
   );
 }
 
-/** The Workbench with the content of its areas. */
+/** The Workbench with the app's own areas and the standard ones; it loads only what admins may see. */
 function WorkbenchPage({
   router,
   me,
@@ -183,10 +201,6 @@ function WorkbenchPage({
   useEffect(() => {
     if (location.redirect) router.go(location.redirect, true);
   }, [location.redirect, router]);
-  useEffect(() => {
-    const title = areas.get(area) ? `workbench.area.${area}.name` : "workbench.name";
-    document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
-  }, [area, look.look?.brand, texts]);
 
   const content = (path: string, entry: string | undefined): AreaContent | null => {
     const props: AreaProps = { texts, entry, narrow, router, me };
@@ -258,21 +272,6 @@ function WorkbenchPage({
             <LogList log={log} texts={texts} {...current(entry)} hrefOf={(id) => href("log", id)} />
           ),
           page: <LogDetail log={log} texts={texts} {...idOf(entry)} narrow={narrow} />,
-        };
-      case "errors":
-        return {
-          list: <ErrorList texts={texts} {...current(entry)} hrefOf={(id) => href("errors", id)} />,
-          page: entry ? (
-            <ErrorDetail
-              texts={texts}
-              id={entry}
-              narrow={narrow}
-              app={{ name: APP.name, version, repository }}
-              onRemoved={() => router.go(href("errors"))}
-            />
-          ) : (
-            <ErrorsLead texts={texts} narrow={narrow} />
-          ),
         };
       case "versions":
         return { page: <VersionsPage texts={texts} narrow={narrow} /> };

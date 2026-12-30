@@ -2,6 +2,7 @@
  * The app's server, put together from the packages: accounts and sign-in pages, the Workbench, and the
  * sites (`sites.ts`, `serve.ts`) with the tools for the assistant (`assistant.ts`). It knows no port and no folder, so tests run it as a function.
  */
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   AdminAreas,
@@ -25,7 +26,6 @@ import {
   type Store,
 } from "@basis-app/server";
 import {
-  createErrorsServer,
   createLog,
   createLogServer,
   createVersionsServer,
@@ -36,13 +36,14 @@ import {
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
+import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
-import { homePage } from "./home.ts";
+import { germanLog, record } from "./events.ts";
 import { createKeys } from "./keys.ts";
 import { serveSite } from "./serve.ts";
-import { createSiteRoutes, readZipBody } from "./site-routes.ts";
-import { SiteError, Sites, unzip } from "./sites.ts";
+import { createSiteRoutes, readUpload } from "./site-routes.ts";
+import { SiteError, Sites } from "./sites.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const { version, repository } = JSON.parse(read("../package.json")) as {
@@ -90,6 +91,8 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
   const person = async (request: Request) => (await session(request))?.account.id ?? null;
   const actor = async (request: Request) => (await session(request))?.account.name ?? "unknown";
 
+  const signedIn = async (request: Request) => (await session(request))?.account.name ?? "";
+
   const pages = pageRoutes({
     site: APP.name,
     flow,
@@ -123,9 +126,10 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     inbox: inboxDir,
     key,
     logger: log.module("sites"),
+    apart: (work) => log.withContext({}, work),
   });
   const keys = createKeys(settings, clock);
-  const siteRoutes = createSiteRoutes({ sites, keys, publicUrl });
+  const siteRoutes = createSiteRoutes({ sites, keys, publicUrl, logger: log.module("sites") });
   const assistant = createAssistant({
     sites,
     keys,
@@ -133,7 +137,6 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     version,
     logger: log.module("assistant"),
   });
-  const errors = createErrorsServer({ version, actor, logger: log.module("workbench") });
   const versions = createVersionsServer({
     build: { name: APP.name, version, built: null, commit: null, repository },
     libraries: Object.fromEntries(
@@ -145,6 +148,7 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     logger: log.module("workbench"),
   });
   const logServer = createLogServer({ log, store: settings, actor });
+  const germanLogServer = createLogServer({ log: germanLog(log), store: settings, actor });
   const workbench = createWorkbenchServer({
     areas,
     store: settings,
@@ -162,7 +166,6 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
       sites: async () => sites.ids().length,
-      errors: () => errors.counter(),
       users: async () => (await store.accounts.list()).filter((a) => !a.locked).length,
     },
     overview: [
@@ -178,13 +181,11 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
           },
         ],
       },
-      errors.overview,
     ],
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
       rule("*", "/api/sites*", "sites"),
       rule("*", "/api/assistant", "assistant"),
-      ...errors.rules,
       ...versions.rules,
       ...logServer.rules,
     ],
@@ -197,6 +198,10 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
       headers: { "content-type": "application/json; charset=utf-8", ...signInHeaders(status) },
     });
 
+  /** The tiles of the work area: for everyone who is signed in, so without settings and versions. */
+  const apps = (): AppTile[] =>
+    sites.list().map(({ id, name, description, state }) => ({ id, name, description, state }));
+
   /** The JSON routes, for signed-in people only. */
   const api: Handler = async (request) => {
     const url = new URL(request.url);
@@ -207,17 +212,19 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
       return (
         (await accountApi(request)) ??
         (await workbench.handle(request)) ??
-        (url.pathname === "/api/client-errors" ? await errors.handle(request) : null) ??
+        (url.pathname === "/api/apps" && request.method === "GET"
+          ? json({ apps: apps() })
+          : null) ??
         (await workbench.guard(request)) ??
         (await siteRoutes(request)) ??
-        (await logServer.handle(request)) ??
-        (await errors.handle(request)) ??
+        (await (
+          (await workbench.language(request)).startsWith("de") ? germanLogServer : logServer
+        ).handle(request)) ??
         (await versions.handle(request)) ??
         json({ error: "not-found" }, 404)
       );
     } catch (error) {
       log.module("system").error("A request failed", { path: url.pathname, error: String(error) });
-      await errors.capture(error);
       return json({ error: "failed" }, 500);
     }
   };
@@ -227,13 +234,7 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     const { pathname } = new URL(request.url);
     if (pathname !== "/" && !/^\/workbench(\/|$)/u.test(pathname) && !isAccountPage(pathname))
       return null;
-    if (!(await session(request))) return signInRedirect(request);
-    if (pathname !== "/") return null;
-    const who = await authenticate(request);
-    const managed = who ? await adminAreas.managedAreas(who) : false;
-    const language = (await workbench.language(request)).startsWith("de") ? "de" : "en";
-    const texts: Record<string, string> = TEXTS[language];
-    return homePage(sites.list(), (k) => texts[k] ?? k, language, managed === null || !!managed);
+    return (await session(request)) ? null : signInRedirect(request);
   };
 
   /** The sites themselves, for signed-in people. */
@@ -257,11 +258,14 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     const link = keys.useLink(token);
     if (!link) return new Response("This link was used already or is too old.\n", { status: 404 });
     try {
-      const files = unzip(await readZipBody(request));
+      const files = await readUpload(request, log.module("sites"));
       const info = await sites.publish(files, { from: "link", note: link.note, expect: link.site });
       return json({ site: info.id, version: info.current, state: info.state });
     } catch (e) {
-      if (e instanceof SiteError) return json({ error: e.message }, e.status);
+      if (e instanceof SiteError) {
+        record(log.module("sites"), "warn", "change-refused", { reason: e.message.split("\n")[0] });
+        return json({ error: e.message }, e.status);
+      }
       log.module("sites").error("An upload failed", { error: String(e) });
       return json({ error: "That did not work." }, 500);
     }
@@ -274,7 +278,13 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     if (path.startsWith("/s/")) return pagesOfSites(request, info);
     // "My account" is a page in the browser; `pages` would answer with its plain one.
     if (request.method === "GET" && isAccountPage(path)) return start(request, info);
-    return chain(assistant, upload, pages, api, start)(request, info);
+    // Every entry in the log names the request and who asked.
+    const account =
+      path === "/mcp" ? "CustosHome" : path.startsWith("/upload/") ? "" : await signedIn(request);
+    return log.withContext(
+      { request: randomUUID().slice(0, 8), ...(account ? { account } : {}) },
+      () => chain(assistant, upload, pages, api, start)(request, info),
+    );
   };
 
   return {

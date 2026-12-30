@@ -24,7 +24,7 @@ A page is a folder with a `site.json`. Everything in the folder `public` is serv
 | Field         | What it is                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`          | Part of the address: lower-case letters, digits and `-`                                                                                    |
-| `name`        | The name on the start page                                                                                                                 |
+| `name`        | The name on the tile under Apps                                                                                                            |
 | `description` | One line below it, optional                                                                                                                |
 | `files`       | Folder with the files served as they are; default `public`                                                                                 |
 | `start`       | The Node.js file of the server, optional; without it the page is only files                                                                |
@@ -63,9 +63,11 @@ createServer((request, response) => {
 All ways lead to the same place, and each makes a new version:
 
 1. **Workbench → Sites → Upload ZIP file.**
-2. **Inbox:** put the ZIP file into `data/inbox`, for example over a network drive. DomusPagina takes it as soon as it is complete.
+2. **Inbox:** put the ZIP file into `data/inbox`, for example over a network drive. DomusPagina takes it as soon as it is complete. **Workbench → Sites → Look for new versions** looks at once and says what it found.
 3. **Inbox folder:** put the folder itself there and press "Take over" in the Workbench.
 4. **Assistant:** `publish_files` sends only the changed files; `upload_link` gives an address for a whole ZIP file, good once and for ten minutes: `curl -T plants.zip "<link>"`.
+
+Every step is in **Workbench → Log**: looked, found, loaded, online or refused, with the reason in the details.
 
 A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files.
 

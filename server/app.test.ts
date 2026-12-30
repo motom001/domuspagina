@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
-import { unboundRoutes } from "@basis-app/workbench/server";
-import type { SiteInfo } from "../shared/sites.ts";
+import { unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
+import type { Found, SiteInfo } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { createApp } from "./app.ts";
 
@@ -55,11 +55,11 @@ describe("the server", () => {
       body: JSON.stringify(body),
     });
   const json = async <T>(answer: ReturnType<typeof call>) => (await answer)?.json() as Promise<T>;
-  const signIn = async () => {
+  const signIn = async (email = "admin@example.org") => {
     const response = await call("/signin", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ email: "admin@example.org", password: PASSWORD }).toString(),
+      body: new URLSearchParams({ email, password: PASSWORD }).toString(),
     });
     cookie = response?.headers.get("set-cookie")?.split(";")[0] ?? "";
     return response;
@@ -122,7 +122,7 @@ describe("the server", () => {
     const response = await signIn();
     expect(response?.status).toBe(303);
     expect(response?.headers.get("location")).toBe("/");
-    for (const path of ["frame", "overview", "designs", "region", "languages", "log", "errors"])
+    for (const path of ["frame", "overview", "designs", "region", "languages", "log"])
       expect((await call(`/api/workbench/${path}`))?.status, path).toBe(200);
     expect((await call("/api/workbench/versions"))?.status).toBe(200);
     expect((await call("/api/accounts"))?.status).toBe(200);
@@ -161,7 +161,30 @@ describe("the server", () => {
     expect(await (await call("/s/garden/"))?.text()).toBe("<h1>Garden</h1>");
     for (const path of ["secret.txt", "..%2Fsecret.txt", "%2e%2e/secret.txt", "..%5Csecret.txt"])
       expect((await call(`/s/garden/${path}`))?.status, path).toBe(404);
-    expect(await (await call("/"))?.text()).toContain('href="/s/garden/"');
+  });
+
+  it("shows the apps to everyone signed in, without their settings", async () => {
+    expect((await call("/"))?.headers.get("location")).toBe("/signin?next=%2F");
+    expect((await call("/api/apps"))?.status).toBe(401);
+    await signIn();
+    const settings = [{ key: "PLACE", name: "Place" }];
+    await upload({ "site.json": manifest({ settings }), "public/index.html": "Hi" });
+    const { link } = await json<{ link: { link: string } }>(
+      send("/api/accounts", "POST", { email: "alex@example.org", name: "Alex", role: "member" }),
+    );
+    // Alex has no rights in the Workbench, but sees the apps.
+    const { pathname, search } = new URL(link.link);
+    cookie = "";
+    await call(`${pathname}${search}`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ password: PASSWORD, repeat: PASSWORD }).toString(),
+    });
+    expect((await signIn("alex@example.org"))?.status).toBe(303);
+    expect((await call("/api/sites"))?.ok).toBe(false);
+    expect(await json(call("/api/apps"))).toEqual({
+      apps: [{ id: "garden", name: "Garden", description: "Beds and herbs", state: "files" }],
+    });
   });
 
   it("runs the server of a site on its own, and keeps its data through versions", async () => {
@@ -208,6 +231,9 @@ describe("the server", () => {
     expect(await visit()).toMatchObject({ place: "balcony-7", key: null });
     const kept = readFileSync(join(folder, "sites", "garden", "state.json"), "utf8");
     expect(kept).not.toContain("balcony-7");
+    const log = (await (await call("/api/workbench/log"))?.text()) ?? "";
+    expect(log).toContain("settings-saved");
+    expect(log).not.toContain("balcony-7");
   });
 
   it("takes a finished ZIP from the inbox and explains a refused one", async () => {
@@ -229,6 +255,66 @@ describe("the server", () => {
     writeFileSync(join(inbox, "draft", "public", "index.html"), "Folder");
     expect((await send("/api/sites/_inbox/draft", "POST", {}))?.status).toBe(201);
     expect(await (await call("/s/garden/"))?.text()).toBe("Folder");
+  });
+
+  it("looks for new versions when asked and says so in the log", async () => {
+    await signIn();
+    const inbox = join(folder, "inbox");
+    const check = async () =>
+      (await json<{ found: Found[] }>(call("/api/sites/_check", { method: "POST" }))).found;
+    const log = async (language: string, search = "") => {
+      const { entries } = await json<{ entries: LogEntry[] }>(
+        call(`/api/workbench/log?search=${encodeURIComponent(search)}`, {
+          headers: { "accept-language": language },
+        }),
+      );
+      return entries;
+    };
+    expect(await check()).toEqual([]);
+    expect((await log("en"))[0]).toMatchObject({
+      text: "Looked for new versions, found nothing new",
+      account: "Admin",
+    });
+    expect((await log("de", "nichts neues")).map((e) => e.text)).toEqual([
+      "Nach neuen Fassungen gesucht, nichts Neues gefunden",
+    ]);
+
+    writeFileSync(
+      join(inbox, "new.zip"),
+      zip({ "site.json": manifest(), "public/index.html": "Hi" }),
+    );
+    writeFileSync(join(inbox, "bad.zip"), zip({ "index.html": "Hi" }));
+    mkdirSync(join(inbox, "draft"));
+    writeFileSync(join(inbox, "draft", "site.json"), manifest({ id: "attic" }));
+    expect(await check()).toEqual([
+      { what: "refused", file: "bad.zip", reason: expect.stringContaining("site.json") },
+      { what: "published", file: "new.zip", name: "Garden", version: 1 },
+      { what: "folder", file: "draft" },
+    ]);
+    const texts = (await log("de")).map((e) => e.text);
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        "Neues Paket im Eingang gefunden: new.zip",
+        "Paket new.zip geladen (1 KB, Dateien: 2)",
+        "Neue Seite Garden: Fassung 1 ist online",
+        "bad.zip aus dem Eingang wurde abgelehnt",
+        "Nach neuen Fassungen gesucht: 1 veröffentlicht, 1 abgelehnt, 1 noch offen",
+      ]),
+    );
+    // A folder that is online already is nothing new.
+    await send("/api/sites/_inbox/draft", "POST", {});
+    expect(await check()).toEqual([]);
+  });
+
+  it("takes a ZIP over once, also when two looks meet", async () => {
+    await signIn();
+    writeFileSync(
+      join(folder, "inbox", "slow.zip"),
+      zip({ "site.json": manifest({ start: "server.mjs" }), "server.mjs": SERVER("basil") }),
+    );
+    await app.sites.checkInbox();
+    await Promise.all([app.sites.checkInbox(), app.sites.checkInbox(), app.sites.checkInbox()]);
+    expect(app.sites.info("garden").versions).toHaveLength(1);
   });
 
   it("lets the assistant publish, look and go back, only with its key", async () => {
@@ -295,6 +381,7 @@ describe("the server", () => {
       unboundRoutes(app.rules, [
         { method: "GET", path: "/api/sites" },
         { method: "PUT", path: "/api/sites/garden/settings" },
+        { method: "POST", path: "/api/sites/_check" },
         { method: "POST", path: "/api/assistant" },
       ]),
     ).toEqual([]);

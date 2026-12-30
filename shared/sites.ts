@@ -34,6 +34,17 @@ export interface Version {
 
 export type RunState = "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings";
 
+/** What everyone who is signed in sees of a site, as a tile of the work area. */
+export interface AppTile {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly state: RunState;
+}
+
+/** Can people open the site right now? */
+export const isOpen = (state: RunState): boolean => state === "files" || state === "running";
+
 export interface SiteInfo {
   readonly id: string;
   readonly name: string;
@@ -46,6 +57,20 @@ export interface SiteInfo {
     readonly set: boolean;
   })[];
 }
+
+/** What a look into the inbox found. */
+export type Found =
+  | {
+      readonly what: "published";
+      readonly file: string;
+      readonly name: string;
+      readonly version: number;
+    }
+  | { readonly what: "refused"; readonly file: string; readonly reason: string }
+  /** Still being copied; it is taken over once it is complete. */
+  | { readonly what: "copying"; readonly file: string }
+  /** A folder that differs from what is online and waits for "take over". */
+  | { readonly what: "folder"; readonly file: string };
 
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
