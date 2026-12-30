@@ -18,6 +18,7 @@ describe("the version of the build", () => {
       publicUrl: "http://app.invalid",
       sitesDir: join(folder, "sites"),
       inboxDir: join(folder, "inbox"),
+      rescueDir: join(folder, "rescue"),
       out: () => {},
     });
     const answer = await app.handler(new Request("http://app.invalid/api/status"), {
