@@ -55,11 +55,11 @@ describe("the server", () => {
       body: JSON.stringify(body),
     });
   const json = async <T>(answer: ReturnType<typeof call>) => (await answer)?.json() as Promise<T>;
-  const signIn = async (email = "admin@example.org") => {
+  const signIn = async (email = "admin@example.org", password = PASSWORD) => {
     const response = await call("/signin", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ email, password: PASSWORD }).toString(),
+      body: new URLSearchParams({ email, password }).toString(),
     });
     cookie = response?.headers.get("set-cookie")?.split(";")[0] ?? "";
     return response;
@@ -77,6 +77,7 @@ describe("the server", () => {
       publicUrl: ORIGIN,
       sitesDir: join(folder, "sites"),
       inboxDir: join(folder, "inbox"),
+      rescueDir: folder,
       out: () => {},
     });
     await app.firstAccount("admin@example.org", PASSWORD);
@@ -137,6 +138,41 @@ describe("the server", () => {
       expect(await call(path), path).toBeNull();
     // The server's own pages below it stay.
     expect((await call("/account/second-factor"))?.status).toBe(200);
+  });
+
+  // As Notepad on Windows writes it: with a byte order mark, Windows line ends and often an unseen ".txt".
+  for (const name of ["RESCUE", "RESCUE.txt"])
+    it(`gives an admin without a password a way in through the file ${name}`, async () => {
+      const file = join(folder, name);
+      writeFileSync(file, "\uFEFFEMERGENCY_ACCESS admin@example.org\r\n");
+      await app.rescue.check();
+      const link = /^http\S+$/mu.exec(readFileSync(file, "utf8"))?.[0] ?? "";
+      expect(link).toMatch(/^http:\/\/app\.invalid\/rescue\/\S+$/u);
+      const path = new URL(link).pathname;
+      expect(await (await call(path))?.text()).toContain("admin@example.org");
+
+      const fresh = "another made-up password 7";
+      const set = () =>
+        call(path, {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ password: fresh, repeat: fresh }).toString(),
+        });
+      expect((await set())?.status).toBe(200);
+      expect((await signIn())?.status).not.toBe(303);
+      expect((await signIn("admin@example.org", fresh))?.headers.get("location")).toBe("/");
+      // The link works once.
+      expect((await set())?.status).toBe(410);
+    });
+
+  it("opens no emergency access without the word or for an unknown address", async () => {
+    const file = join(folder, "RESCUE");
+    for (const text of ["please let me in", "EMERGENCY_ACCESS nobody@example.org"]) {
+      writeFileSync(file, text);
+      await app.rescue.check();
+      expect(readFileSync(file, "utf8")).not.toContain("/rescue/");
+    }
+    expect((await call("/rescue/bas_rs_madeup"))?.status).toBe(410);
   });
 
   it("carries the app's own logo and colour", async () => {
