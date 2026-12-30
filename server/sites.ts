@@ -214,10 +214,11 @@ export class Sites {
       const kept = JSON.parse(readFileSync(path, "utf8")) as Partial<Access>;
       return {
         public: kept.public === true,
+        home: kept.home === true,
         roles: Array.isArray(kept.roles) ? kept.roles.filter((r) => typeof r === "string") : [],
       };
     } catch {
-      return { public: false, roles: [] };
+      return { public: false, home: false, roles: [] };
     }
   }
   setAccess(id: string, change: (access: Access) => Access): void {

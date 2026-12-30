@@ -38,8 +38,9 @@ ARG APP_BUILT=""
 ENV DOMUSPAGINA_VERSION=$APP_VERSION DOMUSPAGINA_COMMIT=$APP_COMMIT DOMUSPAGINA_BUILT=$APP_BUILT
 # /backup is no volume on purpose: an anonymous one would be lost, and the Workbench says when none is mounted.
 VOLUME /data
-EXPOSE 3000
+# 3001 is only for the home network: sites that are open there without sign-in. Never forward it to the internet.
+EXPOSE 3000 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \
-  CMD ["sh", "-c", "wget -q -O /dev/null http://127.0.0.1:3000/api/status || exit 1"]
+  CMD ["sh", "-c", "wget -q -O /dev/null http://127.0.0.1:$DOMUSPAGINA_PORT/api/status || exit 1"]
 # Starts as root only to find the user of the data folder, then drops root before the app runs.
 CMD ["node", "server/launch.ts"]

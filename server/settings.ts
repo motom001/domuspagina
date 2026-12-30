@@ -5,8 +5,33 @@ import { APP } from "../shared/app.ts";
 export const setting = (key: string): string | undefined =>
   process.env[`${APP.prefix}_${key}`]?.trim() || undefined;
 
-/** PORT: default 3000. */
+/** A value that is no port, or the port of the app itself, opens nothing. */
+export function readHomePort(value: string | undefined, taken: number): number | null {
+  const wanted = Number(value ?? 3001);
+  return Number.isInteger(wanted) && wanted > 0 && wanted < 65536 && wanted !== taken
+    ? wanted
+    : null;
+}
+
+/** PORT: default 3000. The one the reverse proxy forwards to. */
 export const port = Number(setting("PORT") ?? 3000);
+/**
+ * HOME_PORT: the port for the home network, default 3001; `off` for none. It serves only the sites that are open
+ * without sign-in at home. Never forward it to the internet.
+ */
+export const homePort = readHomePort(setting("HOME_PORT"), port);
+/** HOME_CERT, HOME_KEY: files with a certificate and its key; with them the port for the home speaks only https. */
+const homeFiles = { cert: setting("HOME_CERT"), key: setting("HOME_KEY") };
+export const homeCertificate = homeFiles.cert || homeFiles.key ? homeFiles : null;
+/** HOME_URL: the address of that port, only to show it, for example `https://hall.example.org`. */
+export const home =
+  homePort === null
+    ? null
+    : {
+        port: homePort,
+        https: homeCertificate !== null,
+        url: setting("HOME_URL")?.replace(/\/+$/u, "") ?? null,
+      };
 /** DATA_DIR: the database and the server key; default `./.data`. */
 export const dataDir = setting("DATA_DIR") ?? ".data";
 /** PUBLIC_URL: the address people use, for example your reverse proxy's. */

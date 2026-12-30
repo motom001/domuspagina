@@ -240,6 +240,8 @@ const en = {
   "workbench.area.roles.when": "put users into roles, such as parents or kids",
   "workbench.area.rights.name": "Rights",
   "workbench.area.rights.when": "choose which role may open which site",
+  "rights.home": "Without sign-in, at home only",
+  "rights.home.sub": "everybody in the home network",
   "rights.public": "Without sign-in",
   "rights.public.sub": "everybody with the address",
   "roles.everyone": "All users",
@@ -272,6 +274,14 @@ const en = {
   "roles.matrix.implied": "already allowed through All users or Without sign-in",
   "roles.matrix.field": "{site}: {role}",
   "roles.matrix.nobody": "nobody may open it",
+  "roles.home.ask": "Open {name} at home without sign-in?",
+  "roles.home.who":
+    "Everybody in your home network can then open the site, guests in the same network too. From the internet it still asks for a sign-in.",
+  "roles.home.address":
+    "It has an address of its own there, with the address of DomusPagina in your home network:",
+  "roles.home.port":
+    "Never forward port {port} to the internet, neither in the router nor in the reverse proxy.",
+  "roles.home.sure": "Open at home",
   "roles.public.ask": "Open {name} without sign-in?",
   "roles.public.who":
     "Everybody who can reach the address of DomusPagina can then open the site, also strangers if it is on the internet.",
@@ -286,11 +296,15 @@ const en = {
   "roles.person.manage": "Go to the rights",
   "sites.access": "May open it",
   "sites.access.public": "everybody, without sign-in",
+  "sites.access.home": "everybody at home without sign-in",
+  "sites.home": "Address at home",
+  "sites.home.host": "address-of-domuspagina",
   "sites.access.nobody": "nobody",
   "sites.access.change": "Change",
   "refused.title": "Not open to you",
   "refused.text":
     "This page is not there, or it is not open to your account. The person who runs DomusPagina can change that.",
+  "refused.home": "This page is not there, or it is not open here without sign-in.",
   "log.role-new": "New role {role}",
   "log.role-renamed": "The role {before} is now called {role}",
   "log.role-joined": "The role {role} has one more user",
@@ -300,6 +314,20 @@ const en = {
   "log.access-not-role": "{name}: no longer open to the role {role}",
   "log.access-everyone": "{name}: open to all users",
   "log.access-not-everyone": "{name}: no longer open to all users",
+  "log.access-home": "{name}: open without sign-in in the home network",
+  "log.access-not-home": "{name}: no longer open without sign-in in the home network",
+  "log.home-port-failed": "The port {port} for the home network cannot be opened: {error}",
+  "log.home-cert": "The port for the home network uses the certificate that is valid until {until}",
+  "log.home-cert-over":
+    "The certificate for the home network ran out on {until}; browsers will refuse it",
+  "log.home-cert-failed":
+    "The certificate for the home network cannot be used, its port stays closed: {error}",
+  "log.home-cert-kept":
+    "The new certificate for the home network cannot be used, the one before stays: {error}",
+  "log.home-refused-proxy":
+    "Refused on the port for the home network: the request came through a proxy. This port must not be forwarded",
+  "log.home-refused-address":
+    "Refused on the port for the home network: the request came from outside. Is the port forwarded in the router?",
   "log.access-public": "{name}: open to everybody, without sign-in",
   "log.access-not-public": "{name}: open only after sign-in again",
 } satisfies Dictionary;
@@ -547,6 +575,8 @@ const de: Record<keyof typeof en, string> = {
   "workbench.area.roles.when": "Benutzer in Rollen einteilen, etwa Eltern oder Kinder",
   "workbench.area.rights.name": "Berechtigungen",
   "workbench.area.rights.when": "festlegen, welche Rolle welche Seite öffnen darf",
+  "rights.home": "Ohne Anmeldung, nur im Heimnetz",
+  "rights.home.sub": "jeder im Heimnetz",
   "rights.public": "Ohne Anmeldung",
   "rights.public.sub": "jeder mit der Adresse",
   "roles.everyone": "Alle Nutzer",
@@ -579,6 +609,14 @@ const de: Record<keyof typeof en, string> = {
   "roles.matrix.implied": "durch „Alle Nutzer“ oder „Ohne Anmeldung“ schon erlaubt",
   "roles.matrix.field": "{site}: {role}",
   "roles.matrix.nobody": "niemand darf sie öffnen",
+  "roles.home.ask": "{name} im Heimnetz ohne Anmeldung öffnen?",
+  "roles.home.who":
+    "Dann kann jeder in deinem Heimnetz die Seite öffnen, auch Gäste im selben Netz. Aus dem Internet verlangt sie weiterhin eine Anmeldung.",
+  "roles.home.address":
+    "Sie hat dort eine eigene Adresse, mit der Adresse von DomusPagina in deinem Heimnetz:",
+  "roles.home.port":
+    "Leite Port {port} nie ins Internet weiter, weder im Router noch im Reverse Proxy.",
+  "roles.home.sure": "Im Heimnetz öffnen",
   "roles.public.ask": "{name} ohne Anmeldung öffnen?",
   "roles.public.who":
     "Dann kann jeder die Seite öffnen, der die Adresse von DomusPagina erreicht, auch Fremde, wenn sie im Internet steht.",
@@ -593,11 +631,15 @@ const de: Record<keyof typeof en, string> = {
   "roles.person.manage": "Zu den Berechtigungen",
   "sites.access": "Darf sie öffnen",
   "sites.access.public": "jeder, ohne Anmeldung",
+  "sites.access.home": "im Heimnetz jeder ohne Anmeldung",
+  "sites.home": "Adresse im Heimnetz",
+  "sites.home.host": "adresse-von-domuspagina",
   "sites.access.nobody": "niemand",
   "sites.access.change": "Ändern",
   "refused.title": "Für dich nicht offen",
   "refused.text":
     "Diese Seite gibt es nicht, oder sie ist für dein Konto nicht freigegeben. Ändern kann das der Mensch, der DomusPagina betreibt.",
+  "refused.home": "Diese Seite gibt es nicht, oder sie ist hier nicht ohne Anmeldung offen.",
   "log.role-new": "Neue Rolle {role}",
   "log.role-renamed": "Die Rolle {before} heißt jetzt {role}",
   "log.role-joined": "Die Rolle {role} hat einen Benutzer mehr",
@@ -607,6 +649,20 @@ const de: Record<keyof typeof en, string> = {
   "log.access-not-role": "{name}: nicht mehr offen für die Rolle {role}",
   "log.access-everyone": "{name}: offen für alle Nutzer",
   "log.access-not-everyone": "{name}: nicht mehr offen für alle Nutzer",
+  "log.access-home": "{name}: im Heimnetz ohne Anmeldung offen",
+  "log.access-not-home": "{name}: im Heimnetz nicht mehr ohne Anmeldung offen",
+  "log.home-port-failed": "Der Port {port} für das Heimnetz lässt sich nicht öffnen: {error}",
+  "log.home-cert": "Der Port für das Heimnetz nutzt das Zertifikat, das bis {until} gilt",
+  "log.home-cert-over":
+    "Das Zertifikat für das Heimnetz ist am {until} abgelaufen, Browser lehnen es ab",
+  "log.home-cert-failed":
+    "Das Zertifikat für das Heimnetz ist nicht nutzbar, sein Port bleibt zu: {error}",
+  "log.home-cert-kept":
+    "Das neue Zertifikat für das Heimnetz ist nicht nutzbar, das bisherige bleibt: {error}",
+  "log.home-refused-proxy":
+    "Am Port für das Heimnetz abgewiesen: Der Zugriff kam über einen Proxy. Dieser Port darf nicht weitergeleitet werden",
+  "log.home-refused-address":
+    "Am Port für das Heimnetz abgewiesen: Der Zugriff kam von außen. Ist der Port im Router weitergeleitet?",
   "log.access-public": "{name}: offen für jeden, ohne Anmeldung",
   "log.access-not-public": "{name}: wieder nur nach Anmeldung offen",
 };

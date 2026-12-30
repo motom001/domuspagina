@@ -10,11 +10,16 @@ import {
 import { fileURLToPath } from "node:url";
 import { APP } from "../shared/app.ts";
 import { version } from "./app.ts";
-import { port, publicUrl, trustProxy } from "./settings.ts";
+import { listenHome } from "./home.ts";
+import { homeCertificate, homePort, port, publicUrl, setting, trustProxy } from "./settings.ts";
 import { startApp } from "./start.ts";
 
 const { trust, error } = parseTrust(trustProxy);
 if (error) console.warn(error);
+if (homePort === null && setting("HOME_PORT") !== "off")
+  console.warn(
+    `${APP.prefix}_HOME_PORT is no port of its own: there is no port for the home network.`,
+  );
 
 // The port is open at once and shows "… is starting" until the app is ready.
 const startup = new Startup({
@@ -31,9 +36,19 @@ try {
   const { app, signIn } = await startApp({ trust, restart });
   const page = siteFiles({ folder: fileURLToPath(new URL("../dist", import.meta.url)) });
   early.serve(nodeListener(chain(app.handler, page), { trust, onError: (e) => console.error(e) }));
+  const closeHome =
+    homePort === null
+      ? null
+      : listenHome({
+          handler: app.home,
+          port: homePort,
+          certificate: homeCertificate,
+          logger: app.log.module("sites"),
+        });
   // The container stops: the sites end with it.
   for (const signal of ["SIGTERM", "SIGINT"] as const)
     process.once(signal, () => {
+      closeHome?.();
       app.rescue.stop();
       app.backup?.stop();
       app.sites.stop();

@@ -23,17 +23,29 @@ Roles have nothing to do with managing: who may open the Workbench is still deci
 
 ![The page Rights: sites as rows, roles as columns](images/rights-en.png)
 
-| Field           | What it means                                   |
-| --------------- | ----------------------------------------------- |
-| green, **Yes**  | This role may open the site.                    |
-| framed, **No**  | It may not, unless another role allows it.      |
-| dashed, **Yes** | All users or Without sign-in already allows it. |
-| yellow, **Yes** | The site is open without sign-in.               |
+| Field           | What it means                                              |
+| --------------- | ---------------------------------------------------------- |
+| green, **Yes**  | This role may open the site.                               |
+| framed, **No**  | It may not, unless another role allows it.                 |
+| dashed, **Yes** | All users or Without sign-in already allows it.            |
+| yellow, **Yes** | The site is open without sign-in, at home or to everybody. |
 
 - **For some people only:** switch **All users** off for the site, then switch the roles on.
 - **It holds for everyone, for you too.** If you may manage, you can always change the table.
 - A **new site** starts open to all users, and never without sign-in. After that your choice stays, also when a new version comes. If you remove a site and publish it again later, it starts from the beginning.
 - Whoever may not open a site does not see its tile, and its address answers as if there were no such site.
+
+## Open a site at home only
+
+For a tablet in the hallway there is the column **Without sign-in, at home only**. It is off for every site until you switch it on. The site then has a second address, which works only in your home network:
+
+`http://<address of DomusPagina at home>:3001/s/<site>/`
+
+- **At home** everybody opens the site there without sign-in, guests in the same network too.
+- **From the internet** nothing changes: the usual address still asks for a sign-in, also when you use it at home. So enter the address with `3001` on the tablet.
+- **Nobody is signed in there.** The site learns no name, and nothing else of DomusPagina can be reached.
+
+Another port, https and a name instead of the number: [Another port, and https at home](setup.md#another-port-and-https-at-home). If the address does not answer, port `3001` is not open yet: [The port for your home network](setup.md#the-port-for-your-home-network).
 
 ## Open a site without sign-in
 

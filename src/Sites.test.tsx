@@ -45,6 +45,7 @@ const answer: SitesAnswer = {
     },
   ],
   roles: [],
+  home: { port: 3001, https: false, url: null },
   inbox: "publish",
 };
 
