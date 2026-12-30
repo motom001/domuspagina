@@ -10,6 +10,7 @@ import {
 } from "@modelcontextprotocol/server";
 import type { Logger } from "@basis-app/workbench/server";
 import { ID, type SiteInfo } from "../shared/sites.ts";
+import { record } from "./events.ts";
 import type { Keys } from "./keys.ts";
 import { SiteError, type Files, type Sites } from "./sites.ts";
 
@@ -186,6 +187,7 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
       }
       case "upload_link": {
         const { token, until } = keys.link(id, string(input.note, "note"));
+        record(logger, "info", "link-made", { site: id, until: new Date(until).toISOString() });
         return `${publicUrl()}/upload/${token}\nTakes one ZIP for "${id}" until ${new Date(until).toISOString()}.`;
       }
       case "restart_site":
@@ -209,13 +211,19 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
     server.setRequestHandler("tools/call", async ({ params }) => {
       try {
         const answer = await run(params.name, params.arguments ?? {});
-        logger.info("The assistant used a tool", {
+        record(logger, "info", "tool-used", {
           tool: params.name,
-          site: params.arguments?.site,
+          ...(params.arguments?.site === undefined ? {} : { site: params.arguments.site }),
         });
         return say(answer);
       } catch (e) {
-        if (e instanceof SiteError) return say(e.message, true);
+        if (e instanceof SiteError) {
+          record(logger, "warn", "tool-refused", {
+            tool: params.name,
+            reason: e.message.split("\n")[0],
+          });
+          return say(e.message, true);
+        }
         logger.error("A tool failed", { tool: params.name, error: String(e) });
         return say("That did not work. The log of DomusPagina says why.", true);
       }

@@ -66,6 +66,12 @@ body {
   opacity: 0;
 }
 
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .app-line {
   display: flex;
   justify-content: space-between;
@@ -101,4 +107,9 @@ body {
   font-size: 0.8125rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.app-found {
+  display: grid;
+  gap: 8px;
 }
