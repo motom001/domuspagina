@@ -120,6 +120,10 @@ const line = (s: SiteInfo) => {
     missing.length ? `, a person must still fill in: ${missing.join(", ")}` : ""
   }${s.state === "offline" ? "; a person took it offline, nobody can open it until a person puts it online again" : ""}${
     s.access.public && s.state !== "offline" ? "; open to everybody without sign-in" : ""
+  }${
+    s.access.home && !s.access.public && s.state !== "offline"
+      ? "; open without sign-in to everybody in the home network"
+      : ""
   }; earlier versions: ${
     s.versions
       .filter((v) => v.number !== s.current)

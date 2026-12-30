@@ -1,5 +1,5 @@
 /** What browser and server both know about sites. */
-import type { Access } from "./access.ts";
+import type { Access, HomePort } from "./access.ts";
 
 /** So many versions of a site stay. */
 export const KEEP = 10;
@@ -76,6 +76,8 @@ export interface SitesAnswer {
   readonly waiting: readonly Waiting[];
   /** The names of the roles, to say who may open a site. */
   readonly roles: readonly { readonly id: string; readonly name: string }[];
+  /** The port for the home network; `null`: there is none. */
+  readonly home: HomePort | null;
   /** The choice for sites without one of their own. */
   readonly inbox: InboxMode;
 }

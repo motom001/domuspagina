@@ -17,6 +17,7 @@ import type { Role, RolesAnswer } from "../shared/access.ts";
 import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { createApp } from "./app.ts";
+import { readHomePort } from "./settings.ts";
 
 const ORIGIN = "http://app.invalid";
 const PASSWORD = "a made-up password 42";
@@ -340,7 +341,7 @@ describe("the server", () => {
     // Without the role the door is closed again.
     await signIn();
     expect((await call(`/api/roles/${parents.id}`, { method: "DELETE" }))?.status).toBe(200);
-    expect(app.sites.access("garden")).toEqual({ public: false, roles: [] });
+    expect(app.sites.access("garden")).toEqual({ public: false, home: false, roles: [] });
     await signIn("alex@example.org");
     expect(await status("/s/garden/")).toBe(404);
   });
@@ -385,6 +386,62 @@ describe("the server", () => {
     writeFileSync(join(folder, "sites", "attic", "access.json"), "{");
     cookie = admin;
     expect(await status("/s/attic/")).toBe(404);
+  });
+
+  it("opens a site at home without sign-in, and only through the port for the home", async () => {
+    await signIn();
+    const server = { start: "server.mjs" };
+    await upload({
+      "site.json": manifest(server),
+      "server.mjs": SERVER("basil"),
+      "public/index.html": "Hi",
+    });
+    await upload({ "site.json": manifest({ id: "attic" }), "public/index.html": "Private" });
+    const admin = cookie;
+    const at = (path: string, address = "192.168.1.20", headers: Record<string, string> = {}) =>
+      app.home(new Request(`http://192.168.1.5:3001${path}`, { headers }), {
+        address,
+        origin: "http://192.168.1.5:3001",
+        https: false,
+      });
+    expect((await at("/s/garden/"))?.status).toBe(404);
+    await allow("garden", "home", true);
+    expect(app.sites.access("garden")).toMatchObject({ home: true, public: false });
+
+    expect(await (await at("/s/garden/"))?.text()).toBe("Hi");
+    // Even with the cookie of an admin nobody is signed in here.
+    const visitor = await json(at("/s/garden/api", "192.168.1.20", { cookie: admin }));
+    expect(visitor).toMatchObject({ signedIn: "no", email: null, cookie: null });
+    for (const path of ["/", "/signin", "/workbench", "/api/status", "/api/sites", "/mcp"])
+      expect((await at(path, "192.168.1.20", { cookie: admin }))?.status, path).toBe(404);
+    expect((await at("/s/attic/", "192.168.1.20", { cookie: admin }))?.status).toBe(404);
+    expect((await at("/s/garden/../../api/sites"))?.status).toBe(404);
+
+    // From outside, or through a proxy, whatever address it claims.
+    expect((await at("/s/garden/", "203.0.113.7"))?.status).toBe(403);
+    for (const name of ["x-forwarded-for", "x-real-ip", "forwarded", "via"])
+      expect(
+        (await at("/s/garden/", "192.168.1.20", { [name]: "192.168.1.20" }))?.status,
+        name,
+      ).toBe(403);
+    // Refusals are named once, not once per request.
+    expect(app.log.entries({ search: "home network: the request" })).toHaveLength(1);
+
+    // Through the usual address nothing changed, also from home.
+    cookie = "";
+    expect((await call("/s/garden/"))?.status).toBe(401);
+
+    cookie = admin;
+    await call("/api/sites/garden/offline", { method: "POST" });
+    await allow("garden", "home", false);
+    expect((await at("/s/garden/"))?.status).toBe(404);
+  });
+
+  it("opens no port for the home when the setting is off or wrong", () => {
+    expect(readHomePort(undefined, 3000)).toBe(3001);
+    expect(readHomePort("8080", 3000)).toBe(8080);
+    for (const value of ["off", "3000", "0", "70000"])
+      expect(readHomePort(value, 3000), value).toBeNull();
   });
 
   it("refuses roles that would confuse, and keeps changes made at the same time", async () => {

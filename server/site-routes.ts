@@ -1,5 +1,6 @@
 /** The JSON routes of the areas "sites", "inbox" and "assistant". The Workbench's guard has checked the right before. */
 import type { Logger } from "@basis-app/workbench/server";
+import type { HomePort } from "../shared/access.ts";
 import { isInboxMode, type SitesAnswer } from "../shared/sites.ts";
 import { record, size } from "./events.ts";
 import type { InboxChoice } from "./inbox.ts";
@@ -56,6 +57,7 @@ export function createSiteRoutes({
   keys,
   inbox,
   roles,
+  home,
   publicUrl,
   logger,
 }: {
@@ -63,6 +65,7 @@ export function createSiteRoutes({
   readonly keys: Keys;
   readonly inbox: InboxChoice;
   readonly roles: Roles;
+  readonly home: HomePort | null;
   readonly publicUrl: string;
   readonly logger: Logger;
 }) {
@@ -101,6 +104,7 @@ export function createSiteRoutes({
         sites: sites.list(),
         waiting: sites.waiting(),
         roles: (await roles.list()).map(({ id, name }) => ({ id, name })),
+        home,
         inbox: await inbox.get(),
       } satisfies SitesAnswer);
     if (pathname === "/api/sites" && method === "POST")

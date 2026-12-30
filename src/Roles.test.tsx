@@ -12,11 +12,12 @@ vi.mock("@basis-app/workbench", async (original) => ({
 }));
 
 const answer: RolesAnswer = {
+  home: { port: 3001, https: false, url: null },
   roles: [{ id: "r1", name: "Parents", people: ["alex"] }],
   people: [{ id: "alex", name: "Alex", email: "alex@example.org", locked: false }],
   sites: [
     { id: "garden", name: "Garden", access: USUAL },
-    { id: "attic", name: "Attic", access: { public: false, roles: [] } },
+    { id: "attic", name: "Attic", access: { public: false, home: false, roles: [] } },
   ],
 };
 
@@ -60,6 +61,16 @@ describe("the matrix of sites and roles", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open without sign-in" }));
     await vi.waitFor(() =>
       expect(sent).toEqual(['PUT /api/rights/garden {"column":"public","on":true}']),
+    );
+  });
+
+  it("asks before a site is open at home, and says its address there", async () => {
+    fireEvent.click(await field("Garden: Without sign-in, at home only"));
+    expect(sent).toEqual([]);
+    expect(screen.getByText("http://address-of-domuspagina:3001/s/garden/")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open at home" }));
+    await vi.waitFor(() =>
+      expect(sent).toEqual(['PUT /api/rights/garden {"column":"home","on":true}']),
     );
   });
 });

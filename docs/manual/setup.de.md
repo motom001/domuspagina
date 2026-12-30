@@ -28,20 +28,53 @@ Leite die Adresse mit https auf Port `3000` des Containers. Achte auf drei Dinge
 
 Die Compose-Datei im Beispiel öffnet den Port nur für den Rechner selbst (`127.0.0.1`). Läuft dein Proxy auf einem anderen Rechner oder in einem Container, nimm beide in dasselbe Docker-Netz oder ändere diese Zeile.
 
+## Der Port für dein Heimnetz
+
+Port `3001` ist für Seiten, die [nur im Heimnetz ohne Anmeldung](roles.de.md#eine-seite-nur-im-heimnetz-öffnen) offen sein sollen, etwa auf einem Tablet im Flur. Er liefert diese Seiten und sonst nichts: keine Anmeldung, keine Werkbank. Solange du dort keine Seite geöffnet hast, zeigt er keine.
+
+- **Im Heimnetz öffnen:** Entferne in der Compose-Datei das `#` vor `"3001:3001"`. Hat der Container eine eigene Adresse in deinem Netz, ist nichts zu tun.
+- **Leite ihn nie ins Internet weiter,** weder im Router noch im Reverse Proxy. Der Proxy bekommt nur Port `3000`.
+
+DomusPagina richtet sich danach, an welchem Port ein Zugriff ankommt, nicht danach, was er über sich selbst sagt. Als zweites Schloss weist es an Port `3001` alles ab, was von einer Adresse außerhalb des Heimnetzes kommt oder Spuren eines Proxys trägt, und nennt es im Protokoll. Eine Weiterleitung, die beides verbirgt, etwa ein Stream im Nginx Proxy Manager, lässt sich nicht erkennen.
+
+### Ein anderer Port und https im Heimnetz
+
+Beide Ports sind Einstellungen: `DOMUSPAGINA_PORT` für den Reverse Proxy, `DOMUSPAGINA_HOME_PORT` für das Heimnetz. Mit `80`, oder mit `443` und einem Zertifikat, muss niemand einen Port eintippen. Für https häng einen Ordner mit deinem Zertifikat ein, auch ein Wildcard-Zertifikat geht:
+
+```yaml
+environment:
+  DOMUSPAGINA_HOME_PORT: 443
+  DOMUSPAGINA_HOME_CERT: /certs/fullchain.pem
+  DOMUSPAGINA_HOME_KEY: /certs/privkey.pem
+  DOMUSPAGINA_HOME_URL: https://home.example.org
+volumes:
+  - ./certs:/certs:ro
+```
+
+- **Häng den Ordner ein, nicht die einzelnen Dateien,** sonst kommt eine erneuerte Datei nicht im Container an. DomusPagina schaut jede Minute nach und übernimmt ein erneuertes Zertifikat ohne Neustart.
+- **Der Besitzer von `data` muss beide Dateien lesen können,** denn als dieser Benutzer läuft der Container.
+- **Ein Zertifikat gilt für Namen, nicht für eine IP-Adresse.** Gib DomusPagina im DNS deines Heimnetzes einen Namen, der auf seine Adresse im Heimnetz zeigt, und nimm diesen Namen auf dem Tablet.
+- **Nie ohne Verschlüsselung:** Ist das Zertifikat beim Start nicht nutzbar, bleibt der Heimnetz-Port zu. Ist ein erneuertes fehlerhaft, bleibt das bisherige. Den Grund nennt das Protokoll, und Port `3000` läuft in beiden Fällen weiter.
+- **Port nicht erlaubt?** Docker lässt Container mit eigenem Netz `80` und `443` ohne Root nutzen. Steht `EACCES` im Protokoll, ergänze beim Dienst `sysctls: ["net.ipv4.ip_unprivileged_port_start=0"]`.
+
 ## Einstellungen
 
 Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 
-| Einstellung   | Vorgabe                 | Was es ist                                  |
-| ------------- | ----------------------- | ------------------------------------------- |
-| `PUBLIC_URL`  | `http://localhost:3000` | Die Adresse für die Menschen                |
-| `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt |
-| `PORT`        | `3000`                  | Der Port                                    |
-| `DATA_DIR`    | `/data`                 | Datenbank, Server-Schlüssel, Seiten         |
-| `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten    |
-| `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt       |
-| `BACKUP_DIR`  | `/backup`               | Hierhin kommen die Sicherungen              |
-| `TRUST_PROXY` | `auto`                  | Wessen `X-Forwarded-For` zählt              |
+| Einstellung   | Vorgabe                 | Was es ist                                                             |
+| ------------- | ----------------------- | ---------------------------------------------------------------------- |
+| `PUBLIC_URL`  | `http://localhost:3000` | Die Adresse für die Menschen                                           |
+| `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt                            |
+| `PORT`        | `3000`                  | Der Port für den Reverse Proxy                                         |
+| `HOME_PORT`   | `3001`                  | Der Port für Seiten, die nur im Heimnetz offen sind; `off` für keinen  |
+| `HOME_CERT`   | keine                   | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |
+| `HOME_KEY`    | keine                   | Datei mit dem privaten Schlüssel dazu                                  |
+| `HOME_URL`    | keine                   | Die Adresse dieses Ports, nur zum Anzeigen                             |
+| `DATA_DIR`    | `/data`                 | Datenbank, Server-Schlüssel, Seiten                                    |
+| `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten                               |
+| `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt                                  |
+| `BACKUP_DIR`  | `/backup`               | Hierhin kommen die Sicherungen                                         |
+| `TRUST_PROXY` | `auto`                  | Wessen `X-Forwarded-For` zählt                                         |
 
 ## Aktualisieren
 

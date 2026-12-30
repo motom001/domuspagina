@@ -12,7 +12,7 @@ import {
   Tag,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
-import { EVERYONE } from "../shared/access.ts";
+import { EVERYONE, homeAddress } from "../shared/access.ts";
 import {
   INBOX_MODES,
   KEEP,
@@ -236,10 +236,12 @@ function Problem({ text }: { readonly text: string }) {
 }
 
 /** Who may open the site, in a few words. */
-function whoMayOpen({ access }: SiteInfo, { roles }: SitesAnswer, { t }: Texts): string {
+function whoMayOpen({ access }: SiteInfo, { roles, home }: SitesAnswer, { t }: Texts): string {
   if (access.public) return t("sites.access.public");
-  if (access.roles.includes(EVERYONE)) return t("roles.everyone");
-  const names = roles.filter((r) => access.roles.includes(r.id)).map((r) => r.name);
+  const names = access.roles.includes(EVERYONE)
+    ? [t("roles.everyone")]
+    : roles.filter((r) => access.roles.includes(r.id)).map((r) => r.name);
+  if (access.home && home) names.push(t("sites.access.home"));
   return names.join(", ") || t("sites.access.nobody");
 }
 
@@ -332,6 +334,11 @@ export function SitePage({
         {t("sites.access")}: <b>{whoMayOpen(site, state, texts)}</b>{" "}
         <a href="/workbench/rights">{t("sites.access.change")}</a>
       </p>
+      {site.access.home && state.home && !offline && (
+        <p>
+          {t("sites.home")}: <code>{homeAddress(state.home, t("sites.home.host"), site.id)}</code>
+        </p>
+      )}
       {waiting.map((w) => (
         <div key={w.file} className="app-new">
           <span>

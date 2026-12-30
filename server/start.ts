@@ -10,6 +10,7 @@ import {
   backupDir,
   backupMounted,
   dataDir,
+  home,
   inboxDir,
   publicUrl,
   sitesDir,
@@ -30,6 +31,7 @@ export async function startApp({
     sitesDir,
     inboxDir,
     rescueDir: dataDir,
+    homePort: home,
     backup: { folder: backupDir, mounted: backupMounted, dataDir, database, restart },
     ...(trust === undefined ? {} : { trust }),
   });

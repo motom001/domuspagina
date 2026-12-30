@@ -1,7 +1,7 @@
 /** The JSON routes of the areas "roles" and "rights" (the matrix). The Workbench's guard has checked the right before. */
 import type { Store } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
-import { EVERYONE, PUBLIC, type RolesAnswer } from "../shared/access.ts";
+import { EVERYONE, HOME, PUBLIC, type HomePort, type RolesAnswer } from "../shared/access.ts";
 import { record } from "./events.ts";
 import type { Roles } from "./roles.ts";
 import { inWords, json } from "./site-routes.ts";
@@ -11,11 +11,13 @@ export function createRoleRoutes({
   roles,
   sites,
   accounts,
+  home,
   logger,
 }: {
   readonly roles: Roles;
   readonly sites: Sites;
   readonly accounts: Store["accounts"];
+  readonly home: HomePort | null;
   readonly logger: Logger;
 }) {
   /** One field of the matrix. */
@@ -25,6 +27,11 @@ export function createRoleRoutes({
     if (column === PUBLIC) {
       sites.setAccess(site, (access) => ({ ...access, public: on }));
       record(logger, on ? "warn" : "info", on ? "access-public" : "access-not-public", about);
+      return;
+    }
+    if (column === HOME) {
+      sites.setAccess(site, (access) => ({ ...access, home: on }));
+      record(logger, on ? "warn" : "info", on ? "access-home" : "access-not-home", about);
       return;
     }
     const role = (await roles.list()).find((r) => r.id === column);
@@ -51,6 +58,7 @@ export function createRoleRoutes({
 
     if (method === "GET" && (pathname === "/api/roles" || pathname === "/api/rights"))
       return json({
+        home,
         roles: await roles.list(),
         people: (await accounts.list()).map(({ id, name, email, locked }) => ({
           id,

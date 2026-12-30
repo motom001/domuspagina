@@ -37,7 +37,7 @@ import {
   installedVersion,
   rule,
 } from "@basis-app/workbench/server";
-import { NOBODY, mayOpen } from "../shared/access.ts";
+import { NOBODY, mayOpen, openAtHome, type HomePort } from "../shared/access.ts";
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
@@ -47,6 +47,7 @@ import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { createBackup, type BackupSetup } from "./backup.ts";
 import { germanLog, record } from "./events.ts";
+import { notFromHome } from "./home.ts";
 import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
 import { createRescue } from "./rescue.ts";
@@ -75,6 +76,8 @@ export interface AppOptions {
   readonly rescueDir: string;
   /** The folder for new ZIP files. */
   readonly inboxDir: string;
+  /** The port for the home network, to show its address; without it there is none. */
+  readonly homePort?: HomePort | null;
   /** What the backup needs; without it (in tests) there is none. */
   readonly backup?: BackupSetup;
   /** Whose word counts for the address of a request, as the server has it. */
@@ -92,6 +95,7 @@ export function createApp({
   sitesDir,
   inboxDir,
   rescueDir,
+  homePort = null,
   backup: backupSetup,
   trust,
   out,
@@ -172,6 +176,7 @@ export function createApp({
     roles,
     sites,
     accounts: store.accounts,
+    home: homePort,
     logger: log.module("sites"),
   });
   const siteRoutes = createSiteRoutes({
@@ -179,6 +184,7 @@ export function createApp({
     keys,
     inbox,
     roles,
+    home: homePort,
     publicUrl,
     logger: log.module("sites"),
   });
@@ -337,12 +343,12 @@ export function createApp({
   };
 
   /** The same answer for a site that is not there and one that is not for this person. */
-  const notForYou = async (request: Request): Promise<Response> => {
+  const notForYou = async (request: Request, atHome = false): Promise<Response> => {
     const locale = (await workbench.language(request)).startsWith("de") ? "de" : "en";
     const t = TEXTS[locale];
     const body = html`<h1>${t["refused.title"]}</h1>
-      <p>${t["refused.text"]}</p>
-      <p><a class="ba-button" href="/">${t["account.back"]}</a></p>`;
+      <p>${t[atHome ? "refused.home" : "refused.text"]}</p>
+      ${atHome ? "" : html`<p><a class="ba-button" href="/">${t["account.back"]}</a></p>`}`;
     return htmlPage(
       404,
       layout(locale, t["refused.title"], APP.name, body, { logo: true, brand: true }),
@@ -401,6 +407,29 @@ export function createApp({
     }
   };
 
+  /** Said at most once an hour, so that nobody can fill the log. */
+  let lastRefused = -Infinity;
+  /**
+   * The port for the home network: the sites that are open there, and nothing else. Nobody is signed in here, and
+   * `info.address` must be the address of the connection itself (`listenHome`).
+   */
+  const home: Handler = async (request, info: RequestInfo) => {
+    const reason = notFromHome(request.headers, info.address);
+    if (reason) {
+      if (clock() - lastRefused >= 3_600_000) {
+        lastRefused = clock();
+        record(log.module("sites"), "warn", `home-refused-${reason}`);
+      }
+      return new Response("Only for the home network.\n", { status: 403 });
+    }
+    if (backup?.busy())
+      return json({ error: "A backup is being restored. Please try again in a moment." }, 503);
+    const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
+    if (!sites.has(id) || sites.offline(id) || !openAtHome(sites.access(id)))
+      return notForYou(request, true);
+    return serveSite(sites, request, NOBODY);
+  };
+
   const handler: Handler = async (request, info: RequestInfo) => {
     people.set(request, sessionOf(sessions, request, info));
     const path = new URL(request.url).pathname;
@@ -434,6 +463,7 @@ export function createApp({
 
   return {
     handler,
+    home,
     rules: workbench.rules,
     log,
     sites,

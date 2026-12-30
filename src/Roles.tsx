@@ -15,8 +15,10 @@ import {
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
 import {
   EVERYONE,
+  HOME,
   PUBLIC,
   ROLE_LIMITS,
+  homeAddress,
   sameName,
   type Role,
   type RolesAnswer,
@@ -135,15 +137,21 @@ type Loaded = PageProps &
 export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
   const { t } = texts;
   const { state, error, busy, run } = useRoles(texts, "rights");
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useState<{ site: string; column: string } | null>(null);
   if (!state) return <p className="app-quiet">{error ?? t("sites.loading")}</p>;
-  const asked = state.sites.find((s) => s.id === asking);
+  const asked = state.sites.find((s) => s.id === asking?.site);
+  const home = asking?.column === HOME;
+  const sure = t(home ? "roles.home.sure" : "roles.public.sure");
   const set = (site: string, column: string, on: boolean) =>
     run(() => send("PUT", `/api/rights/${site}`, { column, on }));
   const count = (n: number) => t("roles.count", { count: n });
   const columns = [
     { id: EVERYONE, name: t("roles.everyone"), sub: count(state.people.length) },
     ...state.roles.map((r) => ({ id: r.id, name: r.name, sub: count(inRole(state, r).length) })),
+    // Without the port for the home network the choice would do nothing.
+    ...(state.home === null
+      ? []
+      : [{ id: HOME, name: t("rights.home"), sub: t("rights.home.sub") }]),
     { id: PUBLIC, name: t("rights.public"), sub: t("rights.public.sub") },
   ];
   return (
@@ -153,22 +161,35 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
       </PageHead>
       {error && <Notice tone="bad">{error}</Notice>}
       {asked && (
-        <div className="app-sure" role="group" aria-label={t("roles.public.sure")}>
+        <div className="app-sure" role="group" aria-label={sure}>
           <p>
-            <b>{t("roles.public.ask", { name: asked.name })}</b>
+            <b>{t(home ? "roles.home.ask" : "roles.public.ask", { name: asked.name })}</b>
           </p>
-          <ul>
-            <li>{t("roles.public.who")}</li>
-            <li>{t("roles.public.data")}</li>
-            <li>{t("roles.public.code")}</li>
-          </ul>
+          {home && state.home ? (
+            <ul>
+              <li>{t("roles.home.who")}</li>
+              <li>
+                {t("roles.home.address")}{" "}
+                <code>{homeAddress(state.home, t("sites.home.host"), asked.id)}</code>
+              </li>
+              <li>{t("roles.home.port", { port: String(state.home.port) })}</li>
+            </ul>
+          ) : (
+            <ul>
+              <li>{t("roles.public.who")}</li>
+              <li>{t("roles.public.data")}</li>
+              <li>{t("roles.public.code")}</li>
+            </ul>
+          )}
           <div className="app-buttons">
             <Button
               kind="danger"
               disabled={busy}
-              onClick={() => void set(asked.id, PUBLIC, true).then(() => setAsking(null))}
+              onClick={() =>
+                void set(asked.id, home ? HOME : PUBLIC, true).then(() => setAsking(null))
+              }
             >
-              {t("roles.public.sure")}
+              {sure}
             </Button>
             <Button autoFocus onClick={() => setAsking(null)}>
               {t("sites.cancel")}
@@ -191,7 +212,11 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
                 <th scope="col">{t("roles.matrix.site")}</th>
                 {columns.map((c) => (
                   <th key={c.id} scope="col">
-                    {c.id === PUBLIC ? c.name : <a href={hrefOf(c.id)}>{c.name}</a>}
+                    {c.id === PUBLIC || c.id === HOME ? (
+                      c.name
+                    ) : (
+                      <a href={hrefOf(c.id)}>{c.name}</a>
+                    )}
                     <small>{c.sub}</small>
                   </th>
                 ))}
@@ -202,6 +227,7 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
                 const everyone = access.roles.includes(EVERYONE);
                 const nobody =
                   !access.public &&
+                  !access.home &&
                   !everyone &&
                   !state.roles.some((r) => access.roles.includes(r.id));
                 return (
@@ -215,16 +241,17 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
                     {columns.map((c) => {
                       // A wider column already lets these people in; their own field stays kept.
                       const implied =
-                        c.id !== PUBLIC && (access.public || (c.id !== EVERYONE && everyone));
-                      const on =
-                        implied || (c.id === PUBLIC ? access.public : access.roles.includes(c.id));
-                      const look = implied
-                        ? "implied"
-                        : !on
-                          ? "off"
-                          : c.id === PUBLIC
-                            ? "open"
-                            : "on";
+                        c.id !== PUBLIC &&
+                        (access.public || (c.id !== EVERYONE && c.id !== HOME && everyone));
+                      const open = c.id === PUBLIC || c.id === HOME;
+                      const own =
+                        c.id === PUBLIC
+                          ? access.public
+                          : c.id === HOME
+                            ? access.home
+                            : access.roles.includes(c.id);
+                      const on = implied || own;
+                      const look = implied ? "implied" : !on ? "off" : open ? "open" : "on";
                       return (
                         <td key={c.id}>
                           <button
@@ -236,7 +263,9 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
                             disabled={busy || implied}
                             {...(implied ? { title: t("roles.matrix.implied") } : {})}
                             onClick={() =>
-                              c.id === PUBLIC && !on ? setAsking(id) : void set(id, c.id, !on)
+                              open && !on
+                                ? setAsking({ site: id, column: c.id })
+                                : void set(id, c.id, !on)
                             }
                           >
                             {t(on ? "roles.matrix.yes" : "roles.matrix.no")}

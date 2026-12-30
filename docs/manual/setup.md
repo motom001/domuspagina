@@ -28,20 +28,53 @@ Forward the address to port `3000` of the container, with https. Three things to
 
 The example compose file opens the port only for the machine itself (`127.0.0.1`). If your proxy runs on another machine or in a container, put both into the same Docker network or change that line.
 
+## The port for your home network
+
+Port `3001` is for sites that should open [without sign-in at home only](roles.md#open-a-site-at-home-only), for example on a tablet in the hallway. It serves these sites and nothing else: no sign-in, no Workbench. As long as you have not opened a site there, it shows none.
+
+- **Open it at home:** remove the `#` in front of `"3001:3001"` in the compose file. If the container has an address of its own in your network, there is nothing to do.
+- **Never forward it to the internet,** neither in the router nor in the reverse proxy. The proxy only gets port `3000`.
+
+DomusPagina goes by the port a request arrives at, not by what the request says about itself. As a second lock it refuses on port `3001` whatever comes from an address outside the home network, or carries the marks of a proxy, and names it in the log. A forward that hides both, such as a stream in Nginx Proxy Manager, cannot be noticed.
+
+### Another port, and https at home
+
+Both ports are settings: `DOMUSPAGINA_PORT` for the reverse proxy, `DOMUSPAGINA_HOME_PORT` for the home network. With `80`, or `443` and a certificate, nobody has to type a port. For https, mount a folder with your certificate, a wildcard one works too:
+
+```yaml
+environment:
+  DOMUSPAGINA_HOME_PORT: 443
+  DOMUSPAGINA_HOME_CERT: /certs/fullchain.pem
+  DOMUSPAGINA_HOME_KEY: /certs/privkey.pem
+  DOMUSPAGINA_HOME_URL: https://home.example.org
+volumes:
+  - ./certs:/certs:ro
+```
+
+- **Mount the folder, not the single files,** or a renewed file is not seen in the container. DomusPagina looks every minute and takes a renewed certificate over without a restart.
+- **The owner of `data` must be able to read both files,** because the container runs as that user.
+- **A certificate holds for names, not for an IP address.** Give DomusPagina a name in the DNS of your home network that points to its address at home, and use that name on the tablet.
+- **Never without encryption:** if the certificate cannot be used at the start, the home port stays closed. If a renewed one is broken, the one before stays. The log says why, and port `3000` goes on in both cases.
+- **Port not allowed?** Docker lets containers with a network of their own use `80` and `443` without root. If the log says `EACCES`, add `sysctls: ["net.ipv4.ip_unprivileged_port_start=0"]` to the service.
+
 ## Settings
 
 Every setting is optional and starts with `DOMUSPAGINA_`:
 
-| Setting       | Default                 | What it is                                 |
-| ------------- | ----------------------- | ------------------------------------------ |
-| `PUBLIC_URL`  | `http://localhost:3000` | The address people use                     |
-| `ADMIN_EMAIL` | `admin@example.org`     | The first account, made on the first start |
-| `PORT`        | `3000`                  | The port                                   |
-| `DATA_DIR`    | `/data`                 | Database, server key, sites                |
-| `SITES_DIR`   | `sites` in the data     | The sites with their versions and data     |
-| `INBOX_DIR`   | `inbox` in the data     | Where new ZIP files are dropped            |
-| `BACKUP_DIR`  | `/backup`               | Where the backups go                       |
-| `TRUST_PROXY` | `auto`                  | Whose `X-Forwarded-For` counts             |
+| Setting       | Default                 | What it is                                                   |
+| ------------- | ----------------------- | ------------------------------------------------------------ |
+| `PUBLIC_URL`  | `http://localhost:3000` | The address people use                                       |
+| `ADMIN_EMAIL` | `admin@example.org`     | The first account, made on the first start                   |
+| `PORT`        | `3000`                  | The port for the reverse proxy                               |
+| `HOME_PORT`   | `3001`                  | The port for sites open at home only, `off` for none         |
+| `HOME_CERT`   | none                    | File with the certificate for that port; with it, https only |
+| `HOME_KEY`    | none                    | File with its private key                                    |
+| `HOME_URL`    | none                    | The address of that port, only to show it                    |
+| `DATA_DIR`    | `/data`                 | Database, server key, sites                                  |
+| `SITES_DIR`   | `sites` in the data     | The sites with their versions and data                       |
+| `INBOX_DIR`   | `inbox` in the data     | Where new ZIP files are dropped                              |
+| `BACKUP_DIR`  | `/backup`               | Where the backups go                                         |
+| `TRUST_PROXY` | `auto`                  | Whose `X-Forwarded-For` counts                               |
 
 ## Update
 

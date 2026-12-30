@@ -23,17 +23,29 @@ Mit dem Verwalten haben Rollen nichts zu tun: Wer die Werkbank öffnen darf, leg
 
 ![Die Seite Berechtigungen: Seiten als Zeilen, Rollen als Spalten](images/rights-de.png)
 
-| Feld                | Was es heißt                                           |
-| ------------------- | ------------------------------------------------------ |
-| grün, **Ja**        | Diese Rolle darf die Seite öffnen.                     |
-| Rahmen, **Nein**    | Sie darf es nicht, außer eine andere Rolle erlaubt es. |
-| gestrichelt, **Ja** | Alle Nutzer oder Ohne Anmeldung erlaubt es schon.      |
-| gelb, **Ja**        | Die Seite ist ohne Anmeldung offen.                    |
+| Feld                | Was es heißt                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| grün, **Ja**        | Diese Rolle darf die Seite öffnen.                              |
+| Rahmen, **Nein**    | Sie darf es nicht, außer eine andere Rolle erlaubt es.          |
+| gestrichelt, **Ja** | Alle Nutzer oder Ohne Anmeldung erlaubt es schon.               |
+| gelb, **Ja**        | Die Seite ist ohne Anmeldung offen, im Heimnetz oder für jeden. |
 
 - **Nur für bestimmte Menschen:** Schalte bei der Seite **Alle Nutzer** aus, dann die Rollen ein.
 - **Es gilt für alle, auch für dich.** Wer verwalten darf, kann die Tabelle immer ändern.
 - Eine **neue Seite** ist zuerst für alle Nutzer offen, aber nie ohne Anmeldung. Danach bleibt deine Wahl, auch wenn eine neue Fassung kommt. Entfernst du eine Seite und veröffentlichst sie später wieder, fängt sie von vorn an.
 - Wer eine Seite nicht öffnen darf, sieht ihre Kachel nicht, und ihre Adresse antwortet, als gäbe es die Seite nicht.
+
+## Eine Seite nur im Heimnetz öffnen
+
+Für ein Tablet im Flur gibt es die Spalte **Ohne Anmeldung, nur im Heimnetz**. Sie ist bei jeder Seite aus, bis du sie einschaltest. Die Seite hat dann eine zweite Adresse, die nur in deinem Heimnetz funktioniert:
+
+`http://<Adresse von DomusPagina im Heimnetz>:3001/s/<Seite>/`
+
+- **Im Heimnetz** öffnet dort jeder die Seite ohne Anmeldung, auch Gäste im selben Netz.
+- **Aus dem Internet** ändert sich nichts: Die gewohnte Adresse verlangt weiterhin eine Anmeldung, auch wenn du sie zu Hause benutzt. Trage auf dem Tablet deshalb die Adresse mit `3001` ein.
+- **Angemeldet ist dort niemand.** Die Seite erfährt keinen Namen, und nichts anderes von DomusPagina ist erreichbar.
+
+Ein anderer Port, https und ein Name statt der Zahl: [Ein anderer Port und https im Heimnetz](setup.de.md#ein-anderer-port-und-https-im-heimnetz). Antwortet die Adresse nicht, ist Port `3001` noch nicht offen: [Der Port für dein Heimnetz](setup.de.md#der-port-für-dein-heimnetz).
 
 ## Eine Seite ohne Anmeldung öffnen
 
