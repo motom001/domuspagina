@@ -1,6 +1,8 @@
 /** The JSON routes of the areas "sites" and "assistant". The Workbench's guard has checked the right before. */
+import type { Logger } from "@basis-app/workbench/server";
+import { record, size } from "./events.ts";
 import type { Keys } from "./keys.ts";
-import { LIMITS, SiteError, unzip, type Sites } from "./sites.ts";
+import { LIMITS, SiteError, unzip, type Files, type Sites } from "./sites.ts";
 
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -21,14 +23,24 @@ export async function readZipBody(request: Request): Promise<Uint8Array> {
   return Buffer.concat(parts);
 }
 
+/** The files of an uploaded ZIP, with an entry in the log. */
+export async function readUpload(request: Request, logger: Logger): Promise<Files> {
+  const data = await readZipBody(request);
+  const files = unzip(data);
+  record(logger, "info", "uploaded", { size: size(data.byteLength), files: files.size });
+  return files;
+}
+
 export function createSiteRoutes({
   sites,
   keys,
   publicUrl,
+  logger,
 }: {
   readonly sites: Sites;
   readonly keys: Keys;
   readonly publicUrl: string;
+  readonly logger: Logger;
 }) {
   const route = async (request: Request): Promise<Response | null> => {
     const { pathname } = new URL(request.url);
@@ -37,9 +49,14 @@ export function createSiteRoutes({
 
     if (pathname === "/api/assistant") {
       if (method === "GET") return json({ made: await keys.made(), address: publicUrl });
-      if (method === "POST") return json({ key: await keys.create(), made: await keys.made() });
+      if (method === "POST") {
+        const key = await keys.create();
+        record(logger, "info", "key-made");
+        return json({ key, made: await keys.made() });
+      }
       if (method === "DELETE") {
         await keys.remove();
+        record(logger, "info", "key-removed");
         return json({ made: null });
       }
       return null;
@@ -47,7 +64,9 @@ export function createSiteRoutes({
     if (pathname === "/api/sites" && method === "GET")
       return json({ sites: sites.list(), waiting: sites.waiting() });
     if (pathname === "/api/sites" && method === "POST")
-      return json(await sites.publish(unzip(await readZipBody(request)), { from: "person" }), 201);
+      return json(await sites.publish(await readUpload(request, logger), { from: "person" }), 201);
+    if (pathname === "/api/sites/_check" && method === "POST")
+      return json({ found: await sites.check() });
     const inbox = /^\/api\/sites\/_inbox\/([^/]+)$/u.exec(pathname);
     if (inbox && method === "POST")
       return json(await sites.takeOver(decodeURIComponent(inbox[1] ?? "")), 201);
@@ -77,7 +96,11 @@ export function createSiteRoutes({
     try {
       return await route(request);
     } catch (e) {
-      if (e instanceof SiteError) return json({ error: e.message }, e.status);
+      if (e instanceof SiteError) {
+        if (request.method !== "GET")
+          record(logger, "warn", "change-refused", { reason: e.message.split("\n")[0] });
+        return json({ error: e.message }, e.status);
+      }
       throw e;
     }
   };

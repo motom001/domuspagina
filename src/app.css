@@ -66,6 +66,12 @@ body {
   opacity: 0;
 }
 
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .app-line {
   display: flex;
   justify-content: space-between;
@@ -158,4 +164,9 @@ a.app-tile:hover {
 .app-tile--off {
   border-style: dashed;
   background: transparent;
+}
+
+.app-found {
+  display: grid;
+  gap: 8px;
 }

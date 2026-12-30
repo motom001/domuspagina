@@ -58,6 +58,20 @@ export interface SiteInfo {
   })[];
 }
 
+/** What a look into the inbox found. */
+export type Found =
+  | {
+      readonly what: "published";
+      readonly file: string;
+      readonly name: string;
+      readonly version: number;
+    }
+  | { readonly what: "refused"; readonly file: string; readonly reason: string }
+  /** Still being copied; it is taken over once it is complete. */
+  | { readonly what: "copying"; readonly file: string }
+  /** A folder that differs from what is online and waits for "take over". */
+  | { readonly what: "folder"; readonly file: string };
+
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 /** A path inside the site: no way out, no hidden files, plain characters. */
