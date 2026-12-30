@@ -64,6 +64,7 @@ const en = {
     "Copy this block into the settings of the DomusPagina package in CustosHome. It is shown only now.",
   "home.manage": "Manage sites",
   "home.account": "My account",
+  "account.back": "Back to the start page",
   "home.empty": "There is no site yet.",
 } satisfies Dictionary;
 
@@ -128,6 +129,7 @@ const de: Record<keyof typeof en, string> = {
     "Kopiere diesen Block in die Einstellungen des Pakets DomusPagina in CustosHome. Er wird nur jetzt gezeigt.",
   "home.manage": "Seiten verwalten",
   "home.account": "Mein Konto",
+  "account.back": "Zurück zur Startseite",
   "home.empty": "Es gibt noch keine Seite.",
 };
 
