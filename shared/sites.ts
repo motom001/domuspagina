@@ -62,6 +62,7 @@ export type Waiting =
       /** The id and name of the site it belongs to; the site itself may be new. */
       readonly site: string;
       readonly name: string;
+      readonly description: string;
       readonly at: number;
     }
   | { readonly kind: "folder"; readonly file: string };

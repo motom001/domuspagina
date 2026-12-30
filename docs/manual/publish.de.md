@@ -21,7 +21,7 @@ Ein Assistent hat zwei weitere Wege: [Der Assistent](assistant.de.md).
 **Werkbank → Einstellungen → Eingang** legt fest, was mit einer neuen ZIP-Datei im Eingangsordner passiert:
 
 - **Sofort online stellen** ist die Voreinstellung.
-- **Erst anzeigen und warten:** Die Seite bekommt in der Liste die Marke **Neue Fassung**, und auf der Übersicht steht ein Hinweis. Drück auf **Online stellen**, wenn es dir passt. Bis dahin bleibt die ZIP-Datei in `data/inbox`; willst du sie nicht, lösch sie dort.
+- **Erst anzeigen und warten:** Die Seite bekommt in der Liste die Marke **Neue Fassung**, und auf der Übersicht steht ein Hinweis. Drück auf **Online stellen**, wenn es dir passt. Eine neue Seite steht unter **Wartet im Eingang**; klick sie an, um zu sehen, was es ist. Bis dahin bleibt die ZIP-Datei in `data/inbox`; willst du sie nicht, lösch sie dort.
 
 ![Die Seite „Eingang“ in der Werkbank](images/inbox-de.png)
 

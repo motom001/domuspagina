@@ -66,6 +66,11 @@ const en = {
     "The last {keep} versions stay in the data folder under sites/{id}/versions. Going back changes the files of the site, not what it has saved.",
   "sites.new": "New version",
   "sites.new.site": "New site",
+  "sites.new.site.text": "It is ready in the inbox: {file}, from {time}.",
+  "sites.new.site.help":
+    "Nobody can open the site yet. Once it is online, it stands among the apps, and here you can open, restart and remove it.",
+  "sites.state.waiting": "not online yet",
+  "sites.publishing": "Going online …",
   "sites.new.text": "A new version is ready in the inbox: {file}, from {time}.",
   "sites.publish": "Put online",
   "sites.inbox": "New versions from the inbox",
@@ -230,6 +235,11 @@ const de: Record<keyof typeof en, string> = {
     "Die letzten {keep} Fassungen bleiben im Datenordner unter sites/{id}/versions. Zurückgehen ändert die Dateien der Seite, nicht das, was sie gespeichert hat.",
   "sites.new": "Neue Fassung",
   "sites.new.site": "Neue Seite",
+  "sites.new.site.text": "Sie liegt im Eingang bereit: {file}, vom {time}.",
+  "sites.new.site.help":
+    "Noch kann niemand die Seite öffnen. Sobald sie online ist, steht sie unter den Anwendungen, und hier kannst du sie öffnen, neu starten und entfernen.",
+  "sites.state.waiting": "noch nicht online",
+  "sites.publishing": "Wird online gestellt …",
   "sites.new.text": "Im Eingang liegt eine neue Fassung bereit: {file}, vom {time}.",
   "sites.publish": "Online stellen",
   "sites.inbox": "Neue Fassungen aus dem Eingang",

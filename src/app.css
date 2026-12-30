@@ -175,6 +175,14 @@ body {
   padding: 8px 0;
 }
 
+.app-wait {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 4px 0;
+}
+
 .app-versions {
   list-style: none;
   margin: 0;

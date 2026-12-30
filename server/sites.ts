@@ -137,7 +137,10 @@ export class Sites {
   private readonly failed = new Set<string>();
   private readonly seen = new Map<string, string>();
   /** Complete ZIP files that wait for a person, by file name. */
-  private readonly ready = new Map<string, { site: string; name: string; at: number }>();
+  private readonly ready = new Map<
+    string,
+    { site: string; name: string; description: string; at: number }
+  >();
   /** ZIP files that go online right now. */
   private readonly taking = new Set<string>();
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -674,7 +677,12 @@ export class Sites {
         try {
           files = this.load(name);
           const { manifest } = this.inspect(files);
-          about = { site: manifest.id, name: manifest.name, at: now.at };
+          about = {
+            site: manifest.id,
+            name: manifest.name,
+            description: manifest.description,
+            at: now.at,
+          };
         } catch (e) {
           found.push(this.refuse(name, e).found);
           continue;
