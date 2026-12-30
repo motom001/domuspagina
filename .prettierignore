@@ -1,4 +1,5 @@
 dist/
+site/
 .data/
 .github/labels.yml
 CHANGELOG.md

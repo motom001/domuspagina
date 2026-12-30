@@ -1,0 +1,35 @@
+# Open the apps
+
+**English** · [Deutsch](apps.de.md)
+
+For everyone who uses the pages of the home. You need the address of your DomusPagina and an account; both come from the person who runs it.
+
+## The first time
+
+1. Open the **invitation link** you were given. It works once and for seven days.
+2. Choose a password. From then on you sign in with your e-mail address and this password.
+
+## Every day
+
+After you sign in, all apps are there as tiles. Tap one: it opens in a new tab, and the tiles stay open behind it. New apps show up by themselves, you do not have to reload.
+
+<img src="images/apps-phone-en.png" width="300" alt="The apps on the phone, one below the other">
+
+A tile without a link says why it cannot be opened right now:
+
+| On the tile          | What it means                                              |
+| -------------------- | ---------------------------------------------------------- |
+| **starting**         | One moment, it is about to be ready.                       |
+| **settings missing** | An admin still has to fill something in.                   |
+| **does not start**   | Something is broken. Tell the person who runs DomusPagina. |
+| **stopped**          | It is not running right now. An admin can start it again.  |
+
+## My account
+
+At the top right, behind your name, is **My account**:
+
+- **Account:** your name, your language and your e-mail address.
+- **Security:** change the password, add a **second factor** (a code from an authenticator app), and see the devices you are signed in on. Lost a phone? Sign it out here.
+- **Display:** font size and look, for this device.
+
+Forgotten your password? Ask an admin for a new link.

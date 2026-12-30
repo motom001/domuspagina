@@ -58,6 +58,7 @@ import {
 import { isAccountPage } from "../shared/account.ts";
 import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
+import { MANUAL_URL } from "../shared/manual.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
@@ -152,6 +153,19 @@ export function App({
           name: me.account.name,
           detail: me.account.email,
           accountHref: "/account",
+          items: [
+            {
+              id: "manual",
+              label: texts.t("manual.name"),
+              // A tab of its own, like the apps: nobody loses their place.
+              onSelect: () =>
+                window.open(
+                  MANUAL_URL.replace("{lang}", german ? "de" : "en"),
+                  "_blank",
+                  "noopener",
+                ),
+            },
+          ],
           signOut: () => void signOut(),
         }}
         texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}

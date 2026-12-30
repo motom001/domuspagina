@@ -1,0 +1,51 @@
+# Wenn etwas nicht klappt
+
+[English](problems.md) · **Deutsch**
+
+Zwei Stellen verraten das meiste: Unter **Werkbank → Protokoll** steht jeder Schritt von DomusPagina, mit dem Grund in den Details eines Eintrags. Unter **Was die Seite geschrieben hat**, ganz unten bei einer Seite, steht, was ihr eigener Server gemeldet hat.
+
+![Das Protokoll in der Werkbank mit einem geöffneten Eintrag](images/log-de.png)
+
+## Meine ZIP-Datei wurde abgelehnt
+
+Die Meldung nennt den Grund, bisher nur auf Englisch. Die üblichen:
+
+| Meldung                                           | Was du tun kannst                                                                                    |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `site.json is missing at the top …`               | Die `site.json` muss ganz oben in der ZIP-Datei liegen oder in dem einen Ordner darin, nicht tiefer. |
+| `site.json is not valid JSON.`                    | Oft ein Komma zu viel oder ein fehlendes Anführungszeichen.                                          |
+| `"id" needs lower-case letters …`                 | Nur `a` bis `z`, Ziffern und `-`, am Anfang ein Buchstabe, höchstens 40 Zeichen.                     |
+| `site.json starts "…", but that file is missing.` | Die unter `start` genannte Datei ist nicht in der ZIP-Datei oder anders geschrieben.                 |
+| `The file name "…" is not allowed.`               | Keine versteckten Dateien (mit Punkt am Anfang) und keins dieser Zeichen: `: * ? " < > \|`           |
+| `The ZIP file is too large.`                      | Höchstens 50 MB, entpackt 100 MB und 2.000 Dateien.                                                  |
+
+## Mit meiner Datei im Eingangsordner passiert nichts
+
+- Drück auf **Nach neuen Fassungen suchen**; dann siehst du, was da ist.
+- Endet der Name auf `.zip`? Liegt die Datei direkt in `inbox`, nicht in einem Ordner darunter?
+- Schau in `inbox/failed`: Eine Textdatei neben der ZIP-Datei sagt, warum sie abgelehnt wurde.
+- Ein Ordner wartet, bis du auf **Übernehmen** drückst.
+
+## Die Seite startet nicht
+
+Gab es schon eine Fassung davor, bleibt sie solange online. Öffne **Was die Seite geschrieben hat**.
+
+- **Sie antwortet nicht rechtzeitig:** Der Server muss binnen 20 Sekunden unter `127.0.0.1` auf dem Port aus `SITE_PORT` zuhören.
+- **Sie darf etwas nicht lesen oder schreiben:** Eine Seite liest nur ihre eigenen Dateien und schreibt nur in den Ordner aus `SITE_DATA`.
+- **Ein Paket fehlt:** Es wird nichts installiert. Was der Server braucht, gehört in die ZIP-Datei.
+
+## Die Seite geht auf, aber ohne Bilder oder Gestaltung
+
+Die Verweise beginnen mit `/`. Schreib sie relativ: `style.css` statt `/style.css`.
+
+## Das Hochladen bricht mit Fehler 413 ab
+
+Der Reverse Proxy lässt nur kleine Dateien durch. Setz seine Grenze auf 50 MB: [Einrichten](setup.de.md#den-reverse-proxy-davorstellen).
+
+## Ein Einladungslink führt ins Leere
+
+`DOMUSPAGINA_PUBLIC_URL` ist nicht die Adresse, die die Menschen benutzen. Korrigiere sie, starte den Container neu und erzeuge einen neuen Link.
+
+## Ich komme trotzdem nicht weiter
+
+Schau in die [gemeldeten Probleme](https://github.com/motom001/domuspagina/issues) oder melde ein neues. Dort ist alles öffentlich: Lass Namen, Adressen, Passwörter und Schlüssel weg. Für eine Sicherheitslücke gilt der Weg in [SECURITY.de.md](../../SECURITY.de.md).

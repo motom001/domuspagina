@@ -12,7 +12,7 @@ Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner
 - **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
 - **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 
-So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
+**Handbuch:** <https://motom001.github.io/domuspagina/de/>, auch als Dateien in [docs/manual](docs/manual/README.de.md). So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
 
 ## Betreiben
 
@@ -48,12 +48,13 @@ Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur e
 
 ## Was ist wo
 
-| Ordner    | Inhalt                                                                           |
-| --------- | -------------------------------------------------------------------------------- |
-| `shared/` | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                      |
-| `server/` | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                |
-| `src/`    | Die Arbeitsfläche „Anwendungen“ und die Werkbank im Browser                      |
-| `docs/`   | [So ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
+| Ordner     | Inhalt                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `shared/`  | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                                                            |
+| `server/`  | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                                                      |
+| `src/`     | Die Arbeitsfläche „Anwendungen“ und die Werkbank im Browser                                                            |
+| `scripts/` | Baut das Handbuch für GitHub Pages (`npm run manual`)                                                                  |
+| `docs/`    | [Handbuch](docs/manual/README.de.md), [so ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
 
 ## Regeln
 
