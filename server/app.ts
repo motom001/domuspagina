@@ -271,7 +271,7 @@ export function createApp({
     const known = await roles.list();
     return sites
       .list()
-      .filter(({ access }) => mayOpen(access, account, known))
+      .filter(({ access, state }) => state !== "offline" && mayOpen(access, account, known))
       .map(({ id, name, description, state }) => ({ id, name, description, state }));
   };
 
@@ -328,7 +328,8 @@ export function createApp({
   /** The sites themselves, for people who may open them. */
   const pagesOfSites: Handler = async (request) => {
     const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
-    const access = sites.has(id) ? sites.access(id) : null;
+    // A site that is offline is not there, for anybody.
+    const access = sites.has(id) && !sites.offline(id) ? sites.access(id) : null;
     const who = await session(request);
     if (!who && !access?.public) {
       // Without sign-in nobody learns which sites there are.

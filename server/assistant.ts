@@ -68,7 +68,7 @@ export const TOOLS: readonly Tool[] = [
   tool(
     "publish_files",
     "Publish changed files",
-    `Adds, changes or removes files of a site and publishes the result as a new version; files not named stay. Creates the site when it does not exist. If the new version does not start, the one before keeps running. ${MANIFEST}`,
+    `Adds, changes or removes files of a site and publishes the result as a new version; files not named stay. Creates the site when it does not exist. If the new version does not start, the one before keeps running. A site that a person took offline stays offline: the version is only stored. ${MANIFEST}`,
     object(
       {
         site,
@@ -99,7 +99,7 @@ export const TOOLS: readonly Tool[] = [
   tool(
     "restart_site",
     "Restart a site",
-    "Starts the current version again.",
+    "Starts the current version again. Does not work for a site that a person took offline.",
     object({ site }, ["site"]),
   ),
   tool(
@@ -118,7 +118,9 @@ const line = (s: SiteInfo) => {
   const missing = s.settings.filter((x) => x.required && !x.set).map((x) => x.name);
   return `${s.id} (${s.name}): ${s.state}, version ${s.current}${
     missing.length ? `, a person must still fill in: ${missing.join(", ")}` : ""
-  }${s.access.public ? "; open to everybody without sign-in" : ""}; earlier versions: ${
+  }${s.state === "offline" ? "; a person took it offline, nobody can open it until a person puts it online again" : ""}${
+    s.access.public && s.state !== "offline" ? "; open to everybody without sign-in" : ""
+  }; earlier versions: ${
     s.versions
       .filter((v) => v.number !== s.current)
       .map((v) => v.number)
@@ -183,6 +185,8 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
           from: "assistant",
           note: string(input.note, "note"),
         });
+        if (info.state === "offline")
+          return `Stored as a new version, not online. It was not started, so it is not known whether it runs. ${line(info)}`;
         return `Published. ${line(info)}\n${publicUrl()}/s/${id}/`;
       }
       case "upload_link": {
