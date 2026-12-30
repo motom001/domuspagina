@@ -20,12 +20,13 @@ Behandle den Schlüssel wie ein Passwort: Füge ihn nie in einen Chat ein. Ist e
 
 ## Was er kann und was nicht
 
-| Er kann                                                       | Er kann nicht               |
-| ------------------------------------------------------------- | --------------------------- |
-| Seiten auflisten, ihre Dateien und Ausgaben lesen             | geheime Einstellungen lesen |
-| geänderte Dateien als neue Fassung veröffentlichen            | Einstellungen ändern        |
-| einen Link für eine ganze ZIP-Datei holen                     | eine Seite entfernen        |
-| eine Seite neu starten, zu einer früheren Fassung zurückgehen | Konten sehen oder ändern    |
+| Er kann                                                       | Er kann nicht                                 |
+| ------------------------------------------------------------- | --------------------------------------------- |
+| Seiten auflisten, ihre Dateien und Ausgaben lesen             | geheime Einstellungen lesen                   |
+| geänderte Dateien als neue Fassung veröffentlichen            | Einstellungen ändern                          |
+| einen Link für eine ganze ZIP-Datei holen                     | eine Seite entfernen                          |
+| eine Seite neu starten, zu einer früheren Fassung zurückgehen | Konten sehen oder ändern                      |
+|                                                               | Rollen ändern oder wer eine Seite öffnen darf |
 
 Der Link für eine ZIP-Datei gilt einmal und zehn Minuten lang. Geheime Werte trägst du selbst in der Werkbank ein: [Einstellungen einer Seite](publish.de.md#einstellungen-einer-seite).
 

@@ -16,6 +16,9 @@ import {
   SignInGuard,
   accountRoutes,
   chain,
+  html,
+  layout,
+  page as htmlPage,
   pageRoutes,
   sessionOf,
   signInHeaders,
@@ -33,6 +36,7 @@ import {
   installedVersion,
   rule,
 } from "@basis-app/workbench/server";
+import { NOBODY, mayOpen } from "../shared/access.ts";
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
@@ -44,6 +48,8 @@ import { germanLog, record } from "./events.ts";
 import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
 import { createRescue } from "./rescue.ts";
+import { createRoleRoutes } from "./role-routes.ts";
+import { createRoles } from "./roles.ts";
 import { serveSite } from "./serve.ts";
 import { createSiteRoutes, readUpload } from "./site-routes.ts";
 import { build } from "./settings.ts";
@@ -153,10 +159,18 @@ export function createApp({
     apart: (work) => log.withContext({}, work),
   });
   const keys = createKeys(settings, clock);
+  const roles = createRoles(settings);
+  const roleRoutes = createRoleRoutes({
+    roles,
+    sites,
+    accounts: store.accounts,
+    logger: log.module("sites"),
+  });
   const siteRoutes = createSiteRoutes({
     sites,
     keys,
     inbox,
+    roles,
     publicUrl,
     logger: log.module("sites"),
   });
@@ -201,6 +215,7 @@ export function createApp({
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
       sites: async () => sites.ids().length,
+      roles: async () => (await roles.list()).length + 1,
       users: async () => (await store.accounts.list()).filter((a) => !a.locked).length,
     },
     overview: [
@@ -235,6 +250,7 @@ export function createApp({
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
       rule("*", "/api/sites*", "sites"),
+      rule("*", "/api/roles*", "roles"),
       rule("*", "/api/inbox", "inbox"),
       rule("*", "/api/assistant", "assistant"),
       ...versions.rules,
@@ -249,25 +265,32 @@ export function createApp({
       headers: { "content-type": "application/json; charset=utf-8", ...signInHeaders(status) },
     });
 
-  /** The tiles of the work area: for everyone who is signed in, so without settings and versions. */
-  const apps = (): AppTile[] =>
-    sites.list().map(({ id, name, description, state }) => ({ id, name, description, state }));
+  /** The tiles of the work area: what this person may open, without settings and versions. */
+  const apps = async (account: string): Promise<AppTile[]> => {
+    const known = await roles.list();
+    return sites
+      .list()
+      .filter(({ access }) => mayOpen(access, account, known))
+      .map(({ id, name, description, state }) => ({ id, name, description, state }));
+  };
 
   /** The JSON routes, for signed-in people only. */
   const api: Handler = async (request) => {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return null;
     if (url.pathname === "/api/status") return json({ state: "running", version });
-    if (!(await session(request))) return json({ error: "not-signed-in" }, 401);
+    const who = await session(request);
+    if (!who) return json({ error: "not-signed-in" }, 401);
     try {
       return (
         (await accountApi(request)) ??
         (await workbench.handle(request)) ??
         (url.pathname === "/api/apps" && request.method === "GET"
-          ? json({ apps: apps() })
+          ? json({ apps: await apps(who.account.id) })
           : null) ??
         (await workbench.guard(request)) ??
         (await siteRoutes(request)) ??
+        (await roleRoutes(request)) ??
         (await (
           (await workbench.language(request)).startsWith("de") ? germanLogServer : logServer
         ).handle(request)) ??
@@ -288,16 +311,46 @@ export function createApp({
     return (await session(request)) ? null : signInRedirect(request);
   };
 
-  /** The sites themselves, for signed-in people. */
+  /** The same answer for a site that is not there and one that is not for this person. */
+  const notForYou = async (request: Request): Promise<Response> => {
+    const locale = (await workbench.language(request)).startsWith("de") ? "de" : "en";
+    const t = TEXTS[locale];
+    const body = html`<h1>${t["refused.title"]}</h1>
+      <p>${t["refused.text"]}</p>
+      <p><a class="ba-button" href="/">${t["account.back"]}</a></p>`;
+    return htmlPage(
+      404,
+      layout(locale, t["refused.title"], APP.name, body, { logo: true, brand: true }),
+    );
+  };
+
+  /** The sites themselves, for people who may open them. */
   const pagesOfSites: Handler = async (request) => {
-    if (!new URL(request.url).pathname.startsWith("/s/")) return null;
+    const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
+    const access = sites.has(id) ? sites.access(id) : null;
     const who = await session(request);
-    if (!who)
+    if (!who && !access?.public) {
+      // Without sign-in nobody learns which sites there are.
       return request.headers.get("sec-fetch-mode") === "navigate" ||
         request.headers.get("accept")?.includes("text/html")
         ? signInRedirect(request)
         : json({ error: "not-signed-in" }, 401);
-    return serveSite(sites, request, who.account.name);
+    }
+    const known = await roles.list();
+    const account = who?.account ?? null;
+    if (!access || !mayOpen(access, account?.id ?? null, known)) return notForYou(request);
+    return serveSite(
+      sites,
+      request,
+      account
+        ? {
+            signedIn: true,
+            name: account.name,
+            email: account.email,
+            roles: known.filter((r) => r.people.includes(account.id)).map((r) => r.name),
+          }
+        : NOBODY,
+    );
   };
 
   /** `PUT /upload/<token>`: one ZIP through a one-time link; the token is the only key. */

@@ -12,6 +12,7 @@ import {
   Tag,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
+import { EVERYONE } from "../shared/access.ts";
 import {
   INBOX_MODES,
   KEEP,
@@ -135,15 +136,20 @@ export function SiteList({
               key={site.id}
               title={site.name}
               sub={`${t(`sites.state.${site.state}`)} · ${t("sites.version")} ${site.current}`}
-              {...(waitingFor(state.waiting, site.id).length
-                ? {
-                    tag: (
-                      <Tag tone="good" small>
-                        {t("sites.new")}
-                      </Tag>
-                    ),
-                  }
-                : {})}
+              tag={
+                <>
+                  {waitingFor(state.waiting, site.id).length > 0 && (
+                    <Tag tone="good" small>
+                      {t("sites.new")}
+                    </Tag>
+                  )}
+                  {site.access.public && (
+                    <Tag tone="warn" small>
+                      {t("roles.public")}
+                    </Tag>
+                  )}
+                </>
+              }
               current={site.id === current}
               href={hrefOf(site.id)}
             />
@@ -214,6 +220,14 @@ function Problem({ text }: { readonly text: string }) {
   );
 }
 
+/** Who may open the site, in a few words. */
+function whoMayOpen({ access }: SiteInfo, { roles }: SitesAnswer, { t }: Texts): string {
+  if (access.public) return t("sites.access.public");
+  if (access.roles.includes(EVERYONE)) return t("roles.everyone");
+  const names = roles.filter((r) => access.roles.includes(r.id)).map((r) => r.name);
+  return names.join(", ") || t("sites.access.nobody");
+}
+
 export function SitePage({
   id,
   texts,
@@ -250,6 +264,10 @@ export function SitePage({
       {error && <Problem text={error} />}
       <p>
         {t("sites.state")}: <b>{t(`sites.state.${site.state}`)}</b>
+      </p>
+      <p>
+        {t("sites.access")}: <b>{whoMayOpen(site, state, texts)}</b>{" "}
+        <a href="/workbench/roles/access">{t("sites.access.change")}</a>
       </p>
       {waiting.map((w) => (
         <div key={w.file} className="app-new">

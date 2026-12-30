@@ -33,6 +33,10 @@ body {
   max-width: 34rem;
 }
 
+.app-form a:not(.ba-button) {
+  color: var(--ba-accent);
+}
+
 .app-field {
   display: grid;
   gap: 4px;
@@ -267,4 +271,136 @@ a.app-tile:hover {
 
 .app-found:not(:empty) {
   margin-bottom: 16px;
+}
+
+.app-sure ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* The matrix may be wider than its column: it scrolls, and the names of the sites stay. */
+.app-form.app-matrix-page {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-matrix {
+  overflow: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 180px);
+  border: 1px solid var(--ba-line);
+  border-radius: var(--ba-radius);
+  background: var(--ba-surface);
+}
+
+.app-matrix table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.app-matrix th,
+.app-matrix td {
+  padding: 8px;
+  border-bottom: 1px solid var(--ba-line);
+  background: var(--ba-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.app-matrix :is(th, td) + :is(th, td) {
+  min-width: 5.5rem;
+  border-inline-start: 1px solid var(--ba-line);
+}
+
+.app-matrix tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.app-matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--ba-layer-inner);
+  background: var(--ba-sunken);
+  vertical-align: top;
+}
+
+.app-matrix th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--ba-layer-inner);
+  min-width: 7rem;
+  text-align: start;
+}
+
+.app-matrix thead th:first-child {
+  z-index: var(--ba-layer-sticky);
+}
+
+.app-form .app-matrix thead a {
+  color: inherit;
+}
+
+.app-matrix small {
+  display: block;
+  color: var(--ba-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.app-matrix small.app-matrix__nobody {
+  color: var(--ba-warn);
+}
+
+/* One field: green is allowed, a frame is not; a dashed one is allowed by a wider column. Never colour alone. */
+.app-mark {
+  min-width: 4.25rem;
+  min-height: 36px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-mark:disabled {
+  cursor: default;
+}
+
+.app-mark:not(:disabled):hover {
+  border-color: currentColor;
+}
+
+.app-mark:focus-visible {
+  outline: 2px solid var(--ba-accent);
+  outline-offset: 1px;
+}
+
+.app-mark--on {
+  background: var(--ba-good-soft);
+  color: var(--ba-good);
+}
+
+.app-mark--open {
+  background: var(--ba-warn-soft);
+  color: var(--ba-warn);
+}
+
+.app-mark--off {
+  border-color: var(--ba-line-strong);
+  color: var(--ba-muted);
+}
+
+.app-mark--implied {
+  border: 1px dashed currentColor;
+  color: var(--ba-good);
+  font-weight: 400;
+}
+
+.app-person-roles {
+  margin-top: 24px;
 }

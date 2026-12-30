@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
 import { unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
+import type { Role, RolesAnswer } from "../shared/access.ts";
 import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { createApp } from "./app.ts";
@@ -26,7 +27,8 @@ createServer(async (req, res) => {
   let body = ""; for await (const c of req) body += c;
   res.setHeader("set-cookie", "a=b");
   res.end(JSON.stringify({ word: "${word}", visits: db.prepare("select count(*) n from visits").get().n,
-    user: req.headers["x-site-user"], cookie: req.headers.cookie ?? null, steal, body,
+    user: req.headers["x-site-user"], email: req.headers["x-site-email"] ?? null,
+    roles: req.headers["x-site-roles"] ?? null, signedIn: req.headers["x-site-signed-in"], cookie: req.headers.cookie ?? null, steal, body,
     place: process.env.PLACE ?? null, key: process.env.DOMUSPAGINA_TEST ?? null }));
 }).listen(Number(process.env.SITE_PORT), "127.0.0.1");
 `;
@@ -90,6 +92,25 @@ describe("the server", () => {
 
   const upload = (files: Record<string, string>) =>
     call("/api/sites", { method: "POST", body: zip(files) as BodyInit });
+  /** A second account without rights in the Workbench; the admin stays signed in afterwards. */
+  const addAlex = async () => {
+    const { link } = await json<{ link: { link: string } }>(
+      send("/api/accounts", "POST", { email: "alex@example.org", name: "Alex", role: "member" }),
+    );
+    const { pathname, search } = new URL(link.link);
+    cookie = "";
+    await call(`${pathname}${search}`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ password: PASSWORD, repeat: PASSWORD }).toString(),
+    });
+    await signIn();
+    const { people } = await json<RolesAnswer>(call("/api/roles"));
+    return people.find((p) => p.name === "Alex")?.id ?? "";
+  };
+  const allow = (site: string, column: string, on: unknown) =>
+    send(`/api/roles/_access/${site}`, "PUT", { column, on });
+  const makeRole = (name: string) => json<Role>(send("/api/roles", "POST", { name }));
   const visit = async (path = "/s/garden/api") =>
     json<Record<string, unknown>>(call(path)) as Promise<Record<string, unknown>>;
   const mcp = async (key: string, method: string, params: object = {}) => {
@@ -205,17 +226,8 @@ describe("the server", () => {
     await signIn();
     const settings = [{ key: "PLACE", name: "Place" }];
     await upload({ "site.json": manifest({ settings }), "public/index.html": "Hi" });
-    const { link } = await json<{ link: { link: string } }>(
-      send("/api/accounts", "POST", { email: "alex@example.org", name: "Alex", role: "member" }),
-    );
     // Alex has no rights in the Workbench, but sees the apps.
-    const { pathname, search } = new URL(link.link);
-    cookie = "";
-    await call(`${pathname}${search}`, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ password: PASSWORD, repeat: PASSWORD }).toString(),
-    });
+    await addAlex();
     expect((await signIn("alex@example.org"))?.status).toBe(303);
     expect((await call("/api/sites"))?.ok).toBe(false);
     expect(await json(call("/api/apps"))).toEqual({
@@ -251,6 +263,149 @@ describe("the server", () => {
     expect(await visit()).toMatchObject({ word: "basil", visits: 1 });
     expect((await call("/api/sites/garden", { method: "DELETE" }))?.status).toBe(200);
     expect(existsSync(join(folder, "sites", "garden"))).toBe(false);
+  });
+
+  it("opens a site only to the roles that were chosen, files and server alike", async () => {
+    await signIn();
+    const alex = await addAlex();
+    await upload({
+      "site.json": manifest({ start: "server.mjs" }),
+      "server.mjs": SERVER("basil"),
+      "public/index.html": "Hi",
+    });
+    const status = async (path: string) => (await call(path))?.status;
+    const seen = async () =>
+      (await json<{ apps: { id: string }[] }>(call("/api/apps"))).apps.map((a) => a.id);
+    const parents = await makeRole("Parents, all");
+    // A site nobody decided about is open to all users.
+    await signIn("alex@example.org");
+    expect(await status("/s/garden/")).toBe(200);
+    for (const [path, method] of [
+      ["/api/roles", "GET"],
+      ["/api/roles/_access/garden", "PUT"],
+      [`/api/roles/${parents.id}/people/${alex}`, "PUT"],
+    ] as const)
+      expect((await call(path, { method }))?.ok, path).toBe(false);
+
+    await signIn();
+    expect((await allow("garden", "everyone", false))?.status).toBe(200);
+    // Nobody, not even the admin; the answer is the one for a site that is not there.
+    expect(await status("/s/garden/")).toBe(404);
+    expect(await seen()).toEqual([]);
+    await allow("garden", parents.id, true);
+    await signIn("alex@example.org");
+    for (const path of ["/s/garden/", "/s/garden/index.html", "/s/garden/api", "/s/garden/_person"])
+      expect(await status(path), path).toBe(404);
+    expect(await (await call("/s/garden/"))?.text()).toBe(await (await call("/s/attic/"))?.text());
+    expect(await seen()).toEqual([]);
+
+    await signIn();
+    await send(`/api/roles/${parents.id}/people/${alex}`, "PUT", { on: true });
+    // The choice stays through a new version.
+    await upload({
+      "site.json": manifest({ start: "server.mjs" }),
+      "server.mjs": SERVER("thyme"),
+      "public/index.html": "Two",
+    });
+    expect(await status("/s/garden/")).toBe(404);
+    await signIn("alex@example.org");
+    expect(await seen()).toEqual(["garden"]);
+    expect(await (await call("/s/garden/"))?.text()).toBe("Two");
+    // Nobody can pretend to be somebody else.
+    const faked = await call("/s/garden/api", {
+      headers: { "x-site-email": "admin@example.org", "x-site-roles": "Boss" },
+    });
+    expect(await faked?.json()).toMatchObject({
+      signedIn: "yes",
+      user: "Alex",
+      email: "alex%40example.org",
+      roles: "Parents%2C%20all",
+      cookie: null,
+    });
+    expect(await json(call("/s/garden/_person"))).toEqual({
+      signedIn: true,
+      name: "Alex",
+      email: "alex@example.org",
+      roles: ["Parents, all"],
+    });
+
+    // Without the role the door is closed again.
+    await signIn();
+    expect((await call(`/api/roles/${parents.id}`, { method: "DELETE" }))?.status).toBe(200);
+    expect(app.sites.access("garden")).toEqual({ public: false, roles: [] });
+    await signIn("alex@example.org");
+    expect(await status("/s/garden/")).toBe(404);
+  });
+
+  it("opens a site without sign-in only when a person says so", async () => {
+    await signIn();
+    const files = { "site.json": manifest({ start: "server.mjs" }), "server.mjs": SERVER("basil") };
+    await upload({ ...files, "public/index.html": "Hi" });
+    await upload({ "site.json": manifest({ id: "attic" }), "public/index.html": "Private" });
+    const admin = cookie;
+    const status = async (path: string) => (await call(path))?.status;
+    cookie = "";
+    expect(await status("/s/garden/")).toBe(401);
+    expect((await allow("garden", "public", true))?.status).toBe(401);
+    cookie = admin;
+    expect((await call("/s/garden/"))?.headers.get("cache-control")).toContain("private");
+    await allow("garden", "public", true);
+    const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    expect((await tool(key, "list_sites")).text).toMatch(/^garden.*without sign-in/mu);
+    expect(await visit()).toMatchObject({ signedIn: "yes", user: "Admin" });
+
+    cookie = "";
+    expect(await (await call("/s/garden/"))?.text()).toBe("Hi");
+    expect(await visit()).toMatchObject({ signedIn: "no", email: null, roles: null });
+    expect(await json(call("/s/garden/_person"))).toEqual({
+      signedIn: false,
+      name: null,
+      email: null,
+      roles: [],
+    });
+    // Everything else stays closed, and a site that is not there looks like a closed one.
+    for (const path of ["/s/attic/", "/s/nothing/", "/s/", "/api/apps", "/api/sites"])
+      expect(await status(path), path).toBe(401);
+
+    // Removed and made anew: the site is closed again.
+    cookie = admin;
+    await call("/api/sites/garden", { method: "DELETE" });
+    await upload({ ...files, "public/index.html": "New" });
+    cookie = "";
+    expect(await status("/s/garden/")).toBe(401);
+    // A choice that cannot be read opens nothing.
+    writeFileSync(join(folder, "sites", "attic", "access.json"), "{");
+    cookie = admin;
+    expect(await status("/s/attic/")).toBe(404);
+  });
+
+  it("refuses roles that would confuse, and keeps changes made at the same time", async () => {
+    await signIn();
+    const status = async (answer: ReturnType<typeof call>) => (await answer)?.status;
+    const role = await makeRole("Parents");
+    for (const [name, code] of [
+      [" parents ", 409],
+      ["Alle Nutzer", 409],
+      ["all users", 409],
+      ["", 422],
+      ["x".repeat(41), 422],
+    ] as const)
+      expect(await status(send("/api/roles", "POST", { name })), name).toBe(code);
+    expect(await status(send(`/api/roles/${role.id}/people/nobody`, "PUT", { on: true }))).toBe(
+      404,
+    );
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    expect(await status(allow("garden", "unknown", true))).toBe(404);
+    expect(await status(allow("attic", role.id, true))).toBe(404);
+    expect(await status(allow("garden", "public", "yes"))).toBe(422);
+    expect(app.sites.access("garden").public).toBe(false);
+    await Promise.all(["Kids", "Guests", "Garden"].map(makeRole));
+    expect((await json<RolesAnswer>(call("/api/roles"))).roles.map((r) => r.name)).toEqual([
+      "Parents",
+      "Kids",
+      "Guests",
+      "Garden",
+    ]);
   });
 
   it("waits for a needed setting and keeps secrets sealed", async () => {
@@ -495,6 +650,8 @@ describe("the server", () => {
         { method: "PUT", path: "/api/sites/garden/settings" },
         { method: "POST", path: "/api/sites/_check" },
         { method: "PUT", path: "/api/inbox" },
+        { method: "PUT", path: "/api/roles/_access/garden" },
+        { method: "PUT", path: "/api/roles/some/people/one" },
         { method: "PUT", path: "/api/sites/garden/inbox" },
         { method: "POST", path: "/api/assistant" },
       ]),

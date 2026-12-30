@@ -64,6 +64,7 @@ import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
 import { Home } from "./Home.tsx";
 import { InboxPage } from "./Inbox.tsx";
+import { PersonRoles, RoleList, RolePage } from "./Roles.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
 
 /** What `GET /api/account` says about the signed-in person. */
@@ -266,6 +267,20 @@ function WorkbenchPage({
           ),
           page: <UsersPage {...props} users={users} />,
         };
+      case "roles":
+        return {
+          list: <RoleList texts={texts} {...current(entry)} hrefOf={(id) => href("roles", id)} />,
+          page: (
+            <RolePage
+              key={entry ?? ""}
+              texts={texts}
+              {...idOf(entry)}
+              narrow={narrow}
+              hrefOf={(id) => href("roles", id)}
+              go={(id) => router.go(href("roles", id ?? undefined))}
+            />
+          ),
+        };
       case "region":
         return { page: <RegionArea {...props} /> };
       case "languages":
@@ -346,16 +361,26 @@ function UsersPage({
     );
   if (entry)
     return (
-      <UserDetail
-        texts={texts}
-        users={users}
-        id={entry}
-        areas={areas}
-        me={me.account.id}
-        viewerManagesAll={me.adminAreas === null}
-        narrow={narrow}
-        onRemoved={() => router.go(href("users"))}
-      />
+      <>
+        <UserDetail
+          texts={texts}
+          users={users}
+          id={entry}
+          areas={areas}
+          me={me.account.id}
+          viewerManagesAll={me.adminAreas === null}
+          narrow={narrow}
+          onRemoved={() => router.go(href("users"))}
+        />
+        {(me.adminAreas === null || me.adminAreas.includes("roles")) && (
+          <PersonRoles
+            key={entry}
+            texts={texts}
+            person={entry}
+            hrefOf={(id) => href("roles", id)}
+          />
+        )}
+      </>
     );
   return (
     <UsersLead texts={texts} narrow={narrow}>

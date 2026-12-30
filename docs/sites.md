@@ -55,8 +55,50 @@ createServer((request, response) => {
 
 - **`SITE_PORT`**: listen here. The server must answer within 20 seconds, then the new version takes over.
 - **`SITE_DATA`**: the only folder it may write to. It stays when a new version comes.
-- **`x-site-user`**: the name of the person who is signed in, encoded with `encodeURIComponent`. **`x-site-base`**: the address of the page, such as `/s/plants/`.
+- **`x-site-base`**: a header of each request with the address of the page, such as `/s/plants/`. Who is there is in [other headers](#who-is-there).
 - No packages are installed: put what you need into the ZIP file. Native code and other programs do not run. Each server has 256 MB of memory.
+
+## Who is there
+
+A person decides in the Workbench who may open a page ([roles and access](manual/roles.md)). DomusPagina checks that before every request, for files and server alike, so the page needs no sign-in of its own. If it wants to show or allow different things to different people, it can learn who is there.
+
+**The server** finds it in the headers of each request. DomusPagina removes headers with these names that come from outside.
+
+| Header             | What it is                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| `x-site-signed-in` | `yes` or `no`; `no` only happens on a page that is open without sign-in                               |
+| `x-site-user`      | The name, encoded with `encodeURIComponent`; missing without sign-in                                  |
+| `x-site-email`     | The e-mail address, encoded the same way; missing without sign-in                                     |
+| `x-site-roles`     | The names of the roles, each encoded, joined by commas; empty without a role, missing without sign-in |
+
+```js
+const person = (request) => {
+  const read = (name) => decodeURIComponent(request.headers[name] ?? "");
+  return {
+    signedIn: request.headers["x-site-signed-in"] === "yes",
+    name: read("x-site-user"),
+    email: read("x-site-email"),
+    roles: (request.headers["x-site-roles"] ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map(decodeURIComponent),
+  };
+};
+```
+
+**A page of files only** asks from the browser. The address `_person` belongs to DomusPagina on every page:
+
+```js
+const person = await (await fetch("_person")).json();
+// { "signedIn": true, "name": "Alex", "email": "alex@example.org", "roles": ["Parents"] }
+```
+
+That is fine for a greeting. What nobody else may see has to be decided by the server, because everybody can change what runs in their own browser.
+
+- The role "All users" is not named, because `signedIn` says the same.
+- Without sign-in, `name` and `email` are `null` and `roles` is empty. A link to `/signin?next=/s/plants/` lets people sign in and brings them back.
+- If somebody renames a role in the Workbench, the page gets the new name.
+- **On a page without sign-in, strangers can send anything.** Show what they typed only as text (`textContent`), never as HTML.
 
 ## Publish
 
@@ -75,4 +117,4 @@ A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files.
 
 The server of a page runs as a process of its own behind Node's permission model: it reads only its own version and its data, starts no other programs and does not see the settings of other pages or DomusPagina's database. It may use the network, because most pages fetch something.
 
-This protects against mistakes, not against hostile code: all pages share one address, so the script of one page could call another page, or DomusPagina itself, in the name of the person who looks at it. **Publish only pages whose code you trust.**
+This protects against mistakes, not against hostile code: all pages share one address, so the script of one page could call another page, or DomusPagina itself, in the name of the person who looks at it. The roles do not protect against that either. **Publish only pages whose code you trust.**

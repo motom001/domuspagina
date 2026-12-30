@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createTexts } from "@basis-app/workbench";
+import { USUAL } from "../shared/access.ts";
 import type { SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { SiteList, SitePage } from "./Sites.tsx";
@@ -19,6 +20,7 @@ const garden: SiteInfo = {
   state: "running",
   current: 2,
   inbox: "ask",
+  access: USUAL,
   versions: [
     { ...version, number: 2 },
     { ...version, number: 1 },
@@ -28,6 +30,7 @@ const garden: SiteInfo = {
 const answer: SitesAnswer = {
   sites: [garden, { ...garden, id: "attic", name: "Attic" }],
   waiting: [{ kind: "zip", file: "garden 3.zip", site: "garden", name: "Garden", at: 0 }],
+  roles: [],
   inbox: "publish",
 };
 

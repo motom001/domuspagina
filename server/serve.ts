@@ -1,10 +1,12 @@
 /**
- * `/s/<id>/…` for signed-in people: files as they are, everything else to the site's own process. The process never
- * sees DomusPagina's session cookie; it learns the person's name from `x-site-user`.
+ * `/s/<id>/…` for people who may open the site (checked before, in `app.ts`): files as they are, everything else to
+ * the site's own process. The process never sees DomusPagina's session cookie; it learns who is there from the
+ * `x-site-…` headers. The page in the browser asks `_person` for the same.
  */
 import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { Readable } from "node:stream";
+import type { Visitor } from "../shared/access.ts";
 import { safePath } from "../shared/sites.ts";
 import type { Sites } from "./sites.ts";
 
@@ -58,19 +60,25 @@ function file(sites: Sites, id: string, path: string, head: boolean): Response |
       "content-type": TYPES[extname(at).toLowerCase()] ?? "application/octet-stream",
       "content-length": String(size),
       "last-modified": new Date(mtimeMs).toUTCString(),
-      "cache-control": "no-cache",
+      "cache-control": sites.access(id).public ? "no-cache" : "private, no-cache",
     },
   });
 }
 
-export async function serveSite(sites: Sites, request: Request, user: string): Promise<Response> {
+export async function serveSite(
+  sites: Sites,
+  request: Request,
+  visitor: Visitor,
+): Promise<Response> {
   const url = new URL(request.url);
   const [, id = "", rest] = /^\/s\/([^/]+)(\/.*)?$/u.exec(url.pathname) ?? [];
-  if (!sites.has(id)) return new Response("There is no such site.", { status: 404 });
   // With the slash, relative addresses in the page stay inside the site.
   if (rest === undefined)
     return new Response(null, { status: 308, headers: { location: `/s/${id}/${url.search}` } });
   const method = request.method;
+  // No file and no server of the site can take this address over.
+  if (rest === "/_person")
+    return Response.json(visitor, { headers: { ...SAFE, "cache-control": "no-store" } });
   if (method === "GET" || method === "HEAD") {
     let path: string;
     try {
@@ -89,7 +97,12 @@ export async function serveSite(sites: Sites, request: Request, user: string): P
   const headers = new Headers();
   for (const [key, value] of request.headers)
     if (!HOP.has(key) && !key.startsWith("x-site-")) headers.set(key, value);
-  headers.set("x-site-user", encodeURIComponent(user));
+  headers.set("x-site-signed-in", visitor.signedIn ? "yes" : "no");
+  if (visitor.signedIn) {
+    headers.set("x-site-user", encodeURIComponent(visitor.name ?? ""));
+    headers.set("x-site-email", encodeURIComponent(visitor.email ?? ""));
+    headers.set("x-site-roles", visitor.roles.map(encodeURIComponent).join(","));
+  }
   headers.set("x-site-base", `/s/${id}/`);
   try {
     const answer = await fetch(`http://127.0.0.1:${port}${rest}${url.search}`, {

@@ -11,7 +11,7 @@ Für alle, die die Seiten des Zuhauses benutzen. Du brauchst die Adresse eures D
 
 ## Jeden Tag
 
-Nach der Anmeldung stehen alle Anwendungen als Kacheln da. Tipp eine an: Sie öffnet sich in einem neuen Tab, die Kacheln bleiben dahinter offen. Neue Anwendungen erscheinen von selbst, du musst nichts neu laden.
+Nach der Anmeldung stehen alle Anwendungen, die für dich offen sind, als Kacheln da. Tipp eine an: Sie öffnet sich in einem neuen Tab, die Kacheln bleiben dahinter offen. Neue Anwendungen erscheinen von selbst, du musst nichts neu laden.
 
 <img src="images/apps-phone-de.png" width="300" alt="Die Anwendungen am Handy, untereinander">
 

@@ -20,9 +20,10 @@ For the person who runs DomusPagina. You need a computer with Docker that is alw
 
 ## Put the reverse proxy in front
 
-Forward the address to port `3000` of the container, with https. Two things to look at:
+Forward the address to port `3000` of the container, with https. Three things to look at:
 
 - **Large files:** the proxy has to let uploads of up to 50 MB through (nginx: `client_max_body_size 50m`).
+- **No cache for files:** leave **Cache Assets** in Nginx Proxy Manager off, or files of closed sites could be handed out without a sign-in.
 - **The address has to be the same** as in `DOMUSPAGINA_PUBLIC_URL`. Invitation links and the assistant's address are made from it.
 
 The example compose file opens the port only for the machine itself (`127.0.0.1`). If your proxy runs on another machine or in a container, put both into the same Docker network or change that line.

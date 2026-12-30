@@ -55,8 +55,50 @@ createServer((request, response) => {
 
 - **`SITE_PORT`**: Hier zuhören. Der Server muss binnen 20 Sekunden antworten, dann übernimmt die neue Fassung.
 - **`SITE_DATA`**: Der einzige Ordner, in den er schreiben darf. Er bleibt, wenn eine neue Fassung kommt.
-- **`x-site-user`**: Der Name des angemeldeten Menschen, kodiert mit `encodeURIComponent`. **`x-site-base`**: Die Adresse der Seite, etwa `/s/plants/`.
+- **`x-site-base`**: Eine Kopfzeile jeder Anfrage mit der Adresse der Seite, etwa `/s/plants/`. Wer gerade da ist, steht in [weiteren Kopfzeilen](#wer-gerade-da-ist).
 - Pakete werden nicht installiert: Was du brauchst, gehört in die ZIP-Datei. Nativer Code und andere Programme laufen nicht. Jeder Server hat 256 MB Speicher.
+
+## Wer gerade da ist
+
+Wer eine Seite öffnen darf, legt ein Mensch in der Werkbank fest ([Rollen und Zugriff](manual/roles.de.md)). DomusPagina prüft das vor jeder Anfrage, bei Dateien wie beim Server. Die Seite braucht also keine eigene Anmeldung. Will sie verschiedenen Menschen Verschiedenes zeigen oder erlauben, kann sie erfahren, wer da ist.
+
+**Der Server** findet es in den Kopfzeilen jeder Anfrage. Kopfzeilen mit diesen Namen, die von außen kommen, entfernt DomusPagina.
+
+| Kopfzeile          | Was es ist                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `x-site-signed-in` | `yes` oder `no`; `no` gibt es nur auf einer Seite, die ohne Anmeldung offen ist                 |
+| `x-site-user`      | Der Name, kodiert mit `encodeURIComponent`; fehlt ohne Anmeldung                                |
+| `x-site-email`     | Die E-Mail-Adresse, ebenso kodiert; fehlt ohne Anmeldung                                        |
+| `x-site-roles`     | Die Namen der Rollen, jeder kodiert, mit Komma verbunden; leer ohne Rolle, fehlt ohne Anmeldung |
+
+```js
+const person = (request) => {
+  const read = (name) => decodeURIComponent(request.headers[name] ?? "");
+  return {
+    signedIn: request.headers["x-site-signed-in"] === "yes",
+    name: read("x-site-user"),
+    email: read("x-site-email"),
+    roles: (request.headers["x-site-roles"] ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map(decodeURIComponent),
+  };
+};
+```
+
+**Eine Seite nur aus Dateien** fragt im Browser nach. Die Adresse `_person` gehört auf jeder Seite DomusPagina:
+
+```js
+const person = await (await fetch("_person")).json();
+// { "signedIn": true, "name": "Alex", "email": "alex@example.org", "roles": ["Eltern"] }
+```
+
+Für eine Begrüßung reicht das. Was sonst niemand sehen darf, muss der Server entscheiden, denn was im eigenen Browser läuft, kann jeder ändern.
+
+- Die Rolle „Alle Nutzer“ wird nicht genannt, denn `signedIn` sagt dasselbe.
+- Ohne Anmeldung sind `name` und `email` `null` und `roles` leer. Ein Link auf `/signin?next=/s/plants/` führt zur Anmeldung und wieder zurück.
+- Benennt jemand eine Rolle in der Werkbank um, bekommt die Seite den neuen Namen.
+- **Auf einer Seite ohne Anmeldung können Fremde alles Mögliche schicken.** Zeig, was sie eingetippt haben, nur als Text (`textContent`), nie als HTML.
 
 ## Veröffentlichen
 
@@ -75,4 +117,4 @@ Eine ZIP-Datei darf 50 MB groß sein, entpackt 100 MB und 2.000 Dateien.
 
 Der Server einer Seite läuft als eigener Prozess hinter dem Rechtemodell von Node: Er liest nur seine eigene Fassung und seine Daten, startet keine anderen Programme und sieht weder die Einstellungen anderer Seiten noch die Datenbank von DomusPagina. Das Netz darf er benutzen, weil die meisten Seiten etwas abrufen.
 
-Das schützt vor Versehen, nicht vor bösem Code: Alle Seiten teilen sich eine Adresse. Das Skript einer Seite könnte also eine andere Seite oder DomusPagina selbst im Namen des Menschen aufrufen, der sie gerade ansieht. **Veröffentliche nur Seiten, deren Code du vertraust.**
+Das schützt vor Versehen, nicht vor bösem Code: Alle Seiten teilen sich eine Adresse. Das Skript einer Seite könnte also eine andere Seite oder DomusPagina selbst im Namen des Menschen aufrufen, der sie gerade ansieht. Auch die Rollen schützen davor nicht. **Veröffentliche nur Seiten, deren Code du vertraust.**
