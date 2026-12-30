@@ -30,6 +30,7 @@ try {
   // The container stops: the sites end with it.
   for (const signal of ["SIGTERM", "SIGINT"] as const)
     process.once(signal, () => {
+      app.rescue.stop();
       app.sites.stop();
       process.exit(0);
     });

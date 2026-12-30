@@ -18,6 +18,25 @@ If the link has run out, open the person under **Users** and press **Send the in
 
 Open the person under **Users** and press **Create password link** under **Sign-in and security**. Pass the link on; it works once and for one hour. Until then the old password still holds.
 
+## I manage DomusPagina and forgot my password
+
+If another person who may manage can create a password link for you, that is the shortest way. Otherwise the folder `data` lets you back in. Delete nothing there, or accounts and sites are lost.
+
+1. Make a text file with the name `RESCUE` in the folder `data`, beside `app.db`, on Windows for example with Notepad. `RESCUE.txt` works too.
+2. Write only this one line into it, with the e-mail address of your account, and save:
+
+   ```text
+   EMERGENCY_ACCESS admin@example.org
+   ```
+
+3. Close the file, wait half a minute and open it again. Now there is a link in it.
+4. Open the link and set a new password. It works once and for 15 minutes. Give it to nobody.
+
+All sessions of this account end and its second factor is removed; set it up again afterwards. The file deletes itself after 15 minutes.
+
+- **You do not remember the address:** write only `EMERGENCY_ACCESS`. This makes a new account that may manage; its address is in the file. Use it to reset your old account under **Users**, then lock the new one.
+- **Nothing changes in the file:** look into the log of the container (`docker compose logs domuspagina`). It says whether the line does not fit or the container may not write the file. The file has to belong to the same user as the folder `data`.
+
 ## Let somebody manage
 
 Open the person under **Users**, then **Roles and rights → May manage the app**, and save. They then see the Workbench and can publish and remove sites.

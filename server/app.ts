@@ -42,6 +42,7 @@ import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { germanLog, record } from "./events.ts";
 import { createKeys } from "./keys.ts";
+import { createRescue } from "./rescue.ts";
 import { serveSite } from "./serve.ts";
 import { createSiteRoutes, readUpload } from "./site-routes.ts";
 import { SiteError, Sites } from "./sites.ts";
@@ -58,6 +59,8 @@ export interface AppOptions {
   readonly publicUrl: string;
   /** The folder with the sites. */
   readonly sitesDir: string;
+  /** The folder watched for the file `RESCUE`, the emergency access. */
+  readonly rescueDir: string;
   /** The folder for new ZIP files. */
   readonly inboxDir: string;
   /** Where the technical log goes besides the Workbench; default the console. */
@@ -66,7 +69,15 @@ export interface AppOptions {
 
 type Session = Awaited<ReturnType<typeof sessionOf>>;
 
-export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: AppOptions) {
+export function createApp({
+  store,
+  key,
+  publicUrl,
+  sitesDir,
+  inboxDir,
+  rescueDir,
+  out,
+}: AppOptions) {
   const clock = Date.now;
   const settings = store.settings;
   const log = createLog({ modules: ["sites", "assistant"], ...(out ? { out } : {}) });
@@ -81,6 +92,11 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
   const flow = new SignInFlow(store, audit, clock, passwords, secondFactor, sessions, guard);
   // No mail yet: an admin passes invitation and password links on by hand.
   const links = new PasswordLinks({ store, log: audit, clock, passwords, publicUrl });
+  const rescue = createRescue(
+    { store, log: audit, clock, accounts, passwords, secondFactor, publicUrl },
+    rescueDir,
+    log.module("system"),
+  );
   const adminAreas = new AdminAreas(store, audit, clock);
   accounts.onAccessEnded((id) => sessions.endAccount(id));
   accounts.onAccessEnded((id) => links.end(id));
@@ -99,6 +115,7 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     flow,
     sessions,
     links,
+    rescue: rescue.pages,
     home: "/",
     account: { accounts, passwords, secondFactor },
     brand: {
@@ -298,6 +315,7 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     rules: workbench.rules,
     log,
     sites,
+    rescue,
 
     /** The first account, once: an admin whose password is shown only now. */
     async firstAccount(email: string, password: string): Promise<boolean> {

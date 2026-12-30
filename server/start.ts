@@ -10,11 +10,13 @@ export async function startApp() {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const store = sqliteStore({ path: join(dataDir, "app.db") });
   const key = loadServerKey(join(dataDir, "server.key"));
-  const app = createApp({ store, key, publicUrl, sitesDir, inboxDir });
+  const app = createApp({ store, key, publicUrl, sitesDir, inboxDir, rescueDir: dataDir });
   const password = randomBytes(12).toString("base64url");
   const signIn = (await app.firstAccount(adminEmail, password))
     ? `${adminEmail} / ${password} (shown only now)`
     : "with the account from the first start";
+  // Before the sites, so that a site that starts slowly does not hold up the emergency access.
+  await app.rescue.watch();
   await app.sites.startAll();
   app.sites.watch();
   return { app, signIn };

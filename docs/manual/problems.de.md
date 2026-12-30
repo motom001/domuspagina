@@ -46,6 +46,10 @@ Der Reverse Proxy lässt nur kleine Dateien durch. Setz seine Grenze auf 50 MB: 
 
 `DOMUSPAGINA_PUBLIC_URL` ist nicht die Adresse, die die Menschen benutzen. Korrigiere sie, starte den Container neu und erzeuge einen neuen Link.
 
+## Ich habe mein Passwort vergessen
+
+Wer verwaltet, kann dir einen Passwort-Link geben. Bist du das selbst, hilft eine Datei im Ordner `data`: [So kommst du wieder hinein](people.de.md#ich-verwalte-domuspagina-und-habe-mein-passwort-vergessen).
+
 ## Ich komme trotzdem nicht weiter
 
 Schau in die [gemeldeten Probleme](https://github.com/motom001/domuspagina/issues) oder melde ein neues. Dort ist alles öffentlich: Lass Namen, Adressen, Passwörter und Schlüssel weg. Für eine Sicherheitslücke gilt der Weg in [SECURITY.de.md](../../SECURITY.de.md).
