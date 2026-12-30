@@ -36,6 +36,7 @@ import {
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
+import { MANUAL_URL } from "../shared/manual.ts";
 import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
@@ -162,7 +163,12 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
       actor,
       person,
     },
-    app: { name: APP.name, version, repository: `https://github.com/${repository}` },
+    app: {
+      name: APP.name,
+      version,
+      repository: `https://github.com/${repository}`,
+      manualUrl: MANUAL_URL,
+    },
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
       sites: async () => sites.ids().length,

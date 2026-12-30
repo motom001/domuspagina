@@ -1,0 +1,35 @@
+# Anwendungen öffnen
+
+[English](apps.md) · **Deutsch**
+
+Für alle, die die Seiten des Zuhauses benutzen. Du brauchst die Adresse eures DomusPagina und ein Konto; beides bekommst du von dem Menschen, der es betreibt.
+
+## Beim ersten Mal
+
+1. Öffne den **Einladungslink**, den du bekommen hast. Er gilt einmal und sieben Tage lang.
+2. Wähle ein Passwort. Ab dann meldest du dich mit deiner E-Mail-Adresse und diesem Passwort an.
+
+## Jeden Tag
+
+Nach der Anmeldung stehen alle Anwendungen als Kacheln da. Tipp eine an: Sie öffnet sich in einem neuen Tab, die Kacheln bleiben dahinter offen. Neue Anwendungen erscheinen von selbst, du musst nichts neu laden.
+
+<img src="images/apps-phone-de.png" width="300" alt="Die Anwendungen am Handy, untereinander">
+
+Lässt sich eine Kachel nicht öffnen, steht der Grund darauf:
+
+| Auf der Kachel           | Was es heißt                                                  |
+| ------------------------ | ------------------------------------------------------------- |
+| **startet**              | Einen Moment noch, sie ist gleich so weit.                    |
+| **Einstellungen fehlen** | Ein Admin muss noch etwas eintragen.                          |
+| **startet nicht**        | Etwas ist kaputt. Sag dem Menschen Bescheid, der es betreibt. |
+| **angehalten**           | Sie läuft gerade nicht. Ein Admin kann sie neu starten.       |
+
+## Mein Konto
+
+Oben rechts hinter deinem Namen liegt **Mein Konto**:
+
+- **Benutzerkonto:** dein Name, deine Sprache und deine E-Mail-Adresse.
+- **Sicherheit:** Passwort ändern, einen **zweiten Faktor** einrichten (ein Code aus einer Authenticator-App) und sehen, auf welchen Geräten du angemeldet bist. Handy verloren? Melde es hier ab.
+- **Darstellung:** Schriftgröße und Aussehen, für dieses Gerät.
+
+Passwort vergessen? Bitte einen Admin um einen neuen Link.

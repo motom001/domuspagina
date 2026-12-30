@@ -1,0 +1,78 @@
+name: Manual
+
+# The manual (docs/manual, docs/sites.md) as web pages: https://motom001.github.io/domuspagina/
+# Pull requests build only (once ready or labelled "preview"); a link that leads nowhere fails the build.
+# main and by hand: publishes to GitHub Pages (Settings → Pages → Source: GitHub Actions).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths:
+      - "docs/**"
+      - "scripts/manual.*"
+      - "shared/app.ts"
+      - "shared/manual.ts"
+      - "public/logo.svg"
+      - "package-lock.json"
+      - ".github/workflows/manual.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scripts/manual.*"
+      - "shared/app.ts"
+      - "shared/manual.ts"
+      - "public/logo.svg"
+      - "package-lock.json"
+      - ".github/workflows/manual.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the manual
+    if: >-
+      github.event_name != 'pull_request' ||
+      !github.event.pull_request.draft ||
+      contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run manual
+      - name: Keep the pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  publish:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: manual-pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
