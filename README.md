@@ -54,6 +54,14 @@ The terminal shows the address and the first account with a password that is sho
 | `src/`    | The Workbench in the browser                                       |
 | `docs/`   | [How a page is built](docs/sites.md), [personas](docs/personas.md) |
 
+## Rules
+
+- Code and docs in English, German is the first further language of every text.
+- No personal data, ever: examples, tests and pictures use made-up data.
+- Every issue starts from a [persona](docs/personas.md); labels are code in `.github/labels.yml`.
+- The protection of `main` is code in `.github/rulesets/main.json`.
+- How we work: [AGENTS.md](AGENTS.md). Report a vulnerability: [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 [Apache-2.0](LICENSE)

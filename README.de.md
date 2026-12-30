@@ -54,6 +54,14 @@ Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur e
 | `src/`    | Die Werkbank im Browser                                                          |
 | `docs/`   | [So ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
 
+## Regeln
+
+- Code und Doku auf Englisch, Deutsch ist die erste weitere Sprache jedes Textes.
+- Niemals personenbezogene Daten: Beispiele, Tests und Bilder nutzen ausgedachte Daten.
+- Jedes Issue geht von einer [Persona](docs/personas.de.md) aus; die Labels stehen als Code in `.github/labels.yml`.
+- Der Schutz von `main` steht als Code in `.github/rulesets/main.json`.
+- So arbeiten wir: [AGENTS.de.md](AGENTS.de.md). Eine Sicherheitslücke melden: [SECURITY.de.md](SECURITY.de.md).
+
 ## Lizenz
 
 [Apache-2.0](LICENSE)
