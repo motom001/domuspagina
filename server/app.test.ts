@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
 import { unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
-import type { Found, SiteInfo } from "../shared/sites.ts";
+import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { createApp } from "./app.ts";
 
@@ -342,6 +342,82 @@ describe("the server", () => {
     expect(await check()).toEqual([]);
   });
 
+  it("shows a ZIP first and waits when asked to, for all sites or for one", async () => {
+    await signIn();
+    const inbox = join(folder, "inbox");
+    const drop = (file: string, text: string, more: object = {}) =>
+      writeFileSync(
+        join(inbox, file),
+        zip({ "site.json": manifest(more), "public/index.html": text }),
+      );
+    const look = async () => {
+      await app.sites.checkInbox();
+      return app.sites.checkInbox();
+    };
+    const state = () => json<SitesAnswer>(call("/api/sites"));
+    const page = async () => (await call("/s/garden/"))?.text();
+    const notices = async () =>
+      (await json<{ notices: { key: string }[] }>(call("/api/workbench/overview"))).notices.map(
+        (n) => n.key,
+      );
+    const choose = (path: string, mode: unknown) => send(path, "PUT", { mode });
+    const take = (file: string) => send(`/api/sites/_inbox/${file}`, "POST", {});
+
+    // At once, as long as nobody chooses otherwise.
+    drop("garden-1.zip", "One");
+    await look();
+    expect(await page()).toBe("One");
+    expect(await state()).toMatchObject({ inbox: "publish", waiting: [] });
+
+    // One site waits, the others do not.
+    expect((await choose("/api/sites/garden/inbox", "ask"))?.status).toBe(200);
+    expect((await choose("/api/sites/garden/inbox", "later"))?.status).toBe(422);
+    drop("garden-2.zip", "Two");
+    drop("attic.zip", "Attic", { id: "attic", name: "Attic" });
+    expect(await look()).toEqual(
+      expect.arrayContaining([
+        { what: "waiting", file: "garden-2.zip", name: "Garden" },
+        { what: "published", file: "attic.zip", name: "Attic", version: 1 },
+      ]),
+    );
+    expect(await page()).toBe("One");
+    expect((await state()).waiting).toMatchObject([
+      { kind: "zip", file: "garden-2.zip", site: "garden", name: "Garden" },
+    ]);
+    expect(await notices()).toContain("sites.waiting:garden");
+
+    // A file copied over it is looked at again before anybody can put it online.
+    drop("garden-2.zip", "Two, but longer");
+    expect((await take("garden-2.zip"))?.status).toBe(409);
+    await look();
+    expect((await take("garden-2.zip"))?.status).toBe(201);
+    expect(await page()).toBe("Two, but longer");
+    expect(existsSync(join(inbox, "done", "garden-2.zip"))).toBe(true);
+    expect((await state()).waiting).toEqual([]);
+    expect(await notices()).not.toContain("sites.waiting:garden");
+    expect((await take("garden-2.zip"))?.status).toBe(404);
+
+    // For all sites; the site's own choice is stronger. A broken file is refused at once.
+    expect((await choose("/api/inbox", "ask"))?.status).toBe(200);
+    await choose("/api/sites/garden/inbox", "publish");
+    drop("garden-3.zip", "Three");
+    drop("attic-2.zip", "Attic two", { id: "attic", name: "Attic" });
+    drop("broken.zip", "x", { start: "missing.mjs" });
+    await look();
+    expect(await page()).toBe("Three");
+    expect((await state()).waiting).toMatchObject([{ file: "attic-2.zip" }]);
+    expect(existsSync(join(inbox, "failed", "broken.zip.txt"))).toBe(true);
+
+    // Back to "at once": what waits goes online too. The choice of a site stays through versions.
+    await choose("/api/inbox", "publish");
+    await app.sites.checkInbox();
+    expect((await state()).waiting).toEqual([]);
+    expect(app.sites.info("attic").current).toBe(2);
+    expect(app.sites.info("garden")).toMatchObject({ inbox: "publish", current: 3 });
+    await choose("/api/sites/garden/inbox", null);
+    expect(app.sites.info("garden").inbox).toBeNull();
+  });
+
   it("takes a ZIP over once, also when two looks meet", async () => {
     await signIn();
     writeFileSync(
@@ -418,6 +494,8 @@ describe("the server", () => {
         { method: "GET", path: "/api/sites" },
         { method: "PUT", path: "/api/sites/garden/settings" },
         { method: "POST", path: "/api/sites/_check" },
+        { method: "PUT", path: "/api/inbox" },
+        { method: "PUT", path: "/api/sites/garden/inbox" },
         { method: "POST", path: "/api/assistant" },
       ]),
     ).toEqual([]);

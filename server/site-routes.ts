@@ -1,6 +1,8 @@
-/** The JSON routes of the areas "sites" and "assistant". The Workbench's guard has checked the right before. */
+/** The JSON routes of the areas "sites", "inbox" and "assistant". The Workbench's guard has checked the right before. */
 import type { Logger } from "@basis-app/workbench/server";
+import { isInboxMode, type SitesAnswer } from "../shared/sites.ts";
 import { record, size } from "./events.ts";
+import type { InboxChoice } from "./inbox.ts";
 import type { Keys } from "./keys.ts";
 import { LIMITS, SiteError, unzip, type Files, type Sites } from "./sites.ts";
 
@@ -34,11 +36,13 @@ export async function readUpload(request: Request, logger: Logger): Promise<File
 export function createSiteRoutes({
   sites,
   keys,
+  inbox,
   publicUrl,
   logger,
 }: {
   readonly sites: Sites;
   readonly keys: Keys;
+  readonly inbox: InboxChoice;
   readonly publicUrl: string;
   readonly logger: Logger;
 }) {
@@ -61,19 +65,35 @@ export function createSiteRoutes({
       }
       return null;
     }
+    if (pathname === "/api/inbox") {
+      if (method === "GET") return json({ mode: await inbox.get() });
+      if (method === "PUT") {
+        const { mode } = await body();
+        if (!isInboxMode(mode)) throw new SiteError("There is no such choice.");
+        await inbox.set(mode);
+        record(logger, "info", `inbox-${mode}`);
+        return json({ mode });
+      }
+      return null;
+    }
     if (pathname === "/api/sites" && method === "GET")
-      return json({ sites: sites.list(), waiting: sites.waiting() });
+      return json({
+        sites: sites.list(),
+        waiting: sites.waiting(),
+        inbox: await inbox.get(),
+      } satisfies SitesAnswer);
     if (pathname === "/api/sites" && method === "POST")
       return json(await sites.publish(await readUpload(request, logger), { from: "person" }), 201);
     if (pathname === "/api/sites/_check" && method === "POST")
       return json({ found: await sites.check() });
-    const inbox = /^\/api\/sites\/_inbox\/([^/]+)$/u.exec(pathname);
-    if (inbox && method === "POST")
-      return json(await sites.takeOver(decodeURIComponent(inbox[1] ?? "")), 201);
+    const waiting = /^\/api\/sites\/_inbox\/([^/]+)$/u.exec(pathname);
+    if (waiting && method === "POST")
+      return json(await sites.takeOver(decodeURIComponent(waiting[1] ?? "")), 201);
 
     const [, id = "", what] =
-      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings))?$/u.exec(pathname) ??
-      [];
+      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings|inbox))?$/u.exec(
+        pathname,
+      ) ?? [];
     if (!id) return null;
     if (!what && method === "DELETE") {
       await sites.remove(id);
@@ -83,6 +103,11 @@ export function createSiteRoutes({
     if (what === "restart" && method === "POST") return json(await sites.restart(id));
     if (what === "version" && method === "POST")
       return json(await sites.goBack(id, Number((await body()).number)));
+    if (what === "inbox" && method === "PUT") {
+      const { mode } = await body();
+      if (mode !== null && !isInboxMode(mode)) throw new SiteError("There is no such choice.");
+      return json(await sites.setInbox(id, mode));
+    }
     if (what === "settings" && method === "PUT") {
       const values: Record<string, string | null> = {};
       for (const [key, value] of Object.entries(await body()))

@@ -10,21 +10,30 @@ import { manualPage } from "./manual.ts";
 
 export const areas = createAreaList({
   groups: ["own", "accounts", "settings", "maintenance"],
+  groupIcons: { own: "house" },
   areas: [
     {
       path: "sites",
       group: "own",
+      icon: "package",
       middle: true,
       counter: "sites",
       onTheGo: 1,
       help: manualPage("publish"),
     },
-    { path: "assistant", group: "own", help: manualPage("assistant") },
+    { path: "assistant", group: "own", icon: "plug", help: manualPage("assistant") },
     { ...USERS_AREA, help: manualPage("people") },
+    { path: "inbox", group: "settings", icon: "archive", help: manualPage("publish") },
     { ...REGION_AREA, help: manualPage("customise") },
     { ...LANGUAGES_AREA, help: manualPage("customise") },
     { ...DESIGNS_AREA, help: manualPage("customise") },
-    { path: "log", group: "maintenance", middle: true, help: manualPage("problems") },
-    { path: "versions", group: "maintenance", help: manualPage("setup") },
+    {
+      path: "log",
+      group: "maintenance",
+      icon: "scroll-text",
+      middle: true,
+      help: manualPage("problems"),
+    },
+    { path: "versions", group: "maintenance", icon: "info", help: manualPage("setup") },
   ],
 });

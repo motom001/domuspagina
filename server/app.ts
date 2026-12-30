@@ -41,6 +41,7 @@ import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { germanLog, record } from "./events.ts";
+import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
 import { createRescue } from "./rescue.ts";
 import { serveSite } from "./serve.ts";
@@ -142,15 +143,23 @@ export function createApp({
   });
 
   // The Workbench with its standard areas, and the app's own.
+  const inbox = createInboxChoice(settings);
   const sites = new Sites({
     folder: sitesDir,
     inbox: inboxDir,
     key,
     logger: log.module("sites"),
+    inboxMode: inbox.get,
     apart: (work) => log.withContext({}, work),
   });
   const keys = createKeys(settings, clock);
-  const siteRoutes = createSiteRoutes({ sites, keys, publicUrl, logger: log.module("sites") });
+  const siteRoutes = createSiteRoutes({
+    sites,
+    keys,
+    inbox,
+    publicUrl,
+    logger: log.module("sites"),
+  });
   const assistant = createAssistant({
     sites,
     keys,
@@ -206,11 +215,27 @@ export function createApp({
             href: "/workbench/sites",
           },
         ],
+        // One notice per site, however many files wait for it.
+        notices: async () => {
+          const zips = sites.waiting().filter((w) => w.kind === "zip");
+          return [...new Map(zips.map((w) => [w.site, w])).values()].map((w) => ({
+            key: `sites.waiting:${w.site}`,
+            level: "info" as const,
+            area: "sites",
+            text: { key: "sites.notice.waiting", values: { name: w.name } },
+            action: {
+              label: { key: "sites.notice.look" },
+              href: sites.has(w.site) ? areas.href("sites", w.site) : areas.href("sites"),
+            },
+            date: new Date(w.at).toISOString(),
+          }));
+        },
       },
     ],
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
       rule("*", "/api/sites*", "sites"),
+      rule("*", "/api/inbox", "inbox"),
       rule("*", "/api/assistant", "assistant"),
       ...versions.rules,
       ...logServer.rules,

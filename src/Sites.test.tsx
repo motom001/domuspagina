@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createTexts } from "@basis-app/workbench";
+import type { SiteInfo, SitesAnswer } from "../shared/sites.ts";
+import { TEXTS } from "../shared/texts.ts";
+import { SiteList, SitePage } from "./Sites.tsx";
+
+// The frame around the area is not part of this test.
+vi.mock("@basis-app/workbench", async (original) => ({
+  ...(await original<object>()),
+  useWorkbench: () => ({ reloadCounts: async () => {} }),
+}));
+
+const version = { at: 0, from: "inbox", note: "", files: 2, bytes: 10 };
+const garden: SiteInfo = {
+  id: "garden",
+  name: "Garden",
+  description: "Beds and herbs",
+  state: "running",
+  current: 2,
+  inbox: "ask",
+  versions: [
+    { ...version, number: 2 },
+    { ...version, number: 1 },
+  ],
+  settings: [],
+};
+const answer: SitesAnswer = {
+  sites: [garden, { ...garden, id: "attic", name: "Attic" }],
+  waiting: [{ kind: "zip", file: "garden 3.zip", site: "garden", name: "Garden", at: 0 }],
+  inbox: "publish",
+};
+
+describe("the area Sites", () => {
+  const calls: string[] = [];
+  const texts = createTexts("en", TEXTS);
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${path}`);
+      return Response.json(path === "/api/sites" ? answer : { lines: [] });
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("marks only the site a new version waits for", async () => {
+    render(<SiteList texts={texts} hrefOf={(id) => `/${id}`} />);
+    expect((await screen.findByRole("link", { name: /Garden/u })).textContent).toContain(
+      "New version",
+    );
+    expect(screen.getByRole("link", { name: /Attic/u }).textContent).not.toContain("New version");
+  });
+
+  it("puts the waiting version online, folds the versions and asks before removing", async () => {
+    render(<SitePage id="garden" texts={texts} narrow={false} go={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Put online" }));
+    await vi.waitFor(() => expect(calls).toContain("POST /api/sites/_inbox/garden%203.zip"));
+
+    expect(screen.queryByRole("button", { name: "Go back to this" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Versions/u }));
+    expect(screen.getByRole("button", { name: "Go back to this" })).toBeTruthy();
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole<HTMLButtonElement>("button", { name: "Remove site" }).disabled).toBe(
+        false,
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remove site" }));
+    expect(screen.getByText(/Remove Garden for good\?/u)).toBeTruthy();
+    expect(calls.some((c) => c.startsWith("DELETE"))).toBe(false);
+  });
+});

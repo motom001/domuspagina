@@ -22,6 +22,7 @@ Die Meldung nennt den Grund, bisher nur auf Englisch. Die üblichen:
 ## Mit meiner Datei im Eingangsordner passiert nichts
 
 - Drück auf **Nach neuen Fassungen suchen**; dann siehst du, was da ist.
+- Hat die Seite die Marke **Neue Fassung**? Dann wartet die Datei, bis du auf **Online stellen** drückst: [Sofort oder erst anzeigen](publish.de.md#sofort-oder-erst-anzeigen).
 - Endet der Name auf `.zip`? Liegt die Datei direkt in `inbox`, nicht in einem Ordner darunter?
 - Schau in `inbox/failed`: Eine Textdatei neben der ZIP-Datei sagt, warum sie abgelehnt wurde.
 - Ein Ordner wartet, bis du auf **Übernehmen** drückst.

@@ -10,11 +10,24 @@ Every way of publishing makes a new version. If the site has a server, the new v
 
 **In the browser.** **Workbench → Sites → Upload ZIP file.** The quickest way for a single file.
 
-**Through the inbox.** Put the ZIP file into the folder `data/inbox`, for example over a network drive. DomusPagina looks every few seconds and takes the file once it is copied completely. Afterwards it is in `inbox/done`, or in `inbox/failed` with a text file beside it that says why.
+**Through the inbox.** Put the ZIP file into the folder `data/inbox`, for example over a network drive. DomusPagina looks every few seconds and puts the file online once it is copied completely, or shows it first and waits: [you choose](#at-once-or-show-it-first). Afterwards it is in `inbox/done`, or in `inbox/failed` with a text file beside it that says why.
 
 **As a folder in the inbox.** Put the folder itself there. A folder is never taken by itself: press **Take over** in the Workbench under **Sites**.
 
 An assistant has two more ways: [The assistant](assistant.md).
+
+## At once, or show it first
+
+**Workbench → Settings → Inbox** says what happens with a new ZIP file in the inbox:
+
+- **Put it online at once** is the default.
+- **Show it first and wait:** the site gets the mark **New version** in the list, and a notice is on the overview. Press **Put online** when it suits you. Until then the ZIP file stays in `data/inbox`; if you do not want it, delete it there.
+
+![The page Inbox in the Workbench](images/inbox-en.png)
+
+Each site can have a choice of its own: open it under **Sites** and choose under **New versions from the inbox**. If you switch to "at once", files that are waiting go online too. If several files wait for one site, they go online from the oldest to the newest.
+
+A broken ZIP file is refused at once in both cases. What the assistant publishes and what you upload in the browser always goes online at once.
 
 ## Look for new versions
 
@@ -22,7 +35,9 @@ An assistant has two more ways: [The assistant](assistant.md).
 
 ## Go back
 
-Open the site in the Workbench. Under **Versions** are the last ten, with date and where each came from. Press **Go back to this**, and that version is online again.
+Open the site in the Workbench. Open the part **Versions**: there are the last ten, with date and where each came from. Press **Go back to this**, and that version is online again.
+
+On the disk they are in the data folder under `sites/<id>/versions`. This is no backup, because everything is in the same data folder: [back it up as a whole](setup.md#back-up).
 
 What the site has saved itself stays as it is: going back changes the files, not the data. If a new version has rebuilt its database, the older one may not understand it.
 
@@ -36,7 +51,7 @@ If a site needs an address or a key, its page in the Workbench has the part **Se
 
 ## Restart and remove
 
-- **Restart** starts the current version again, for example when a site hangs.
+- **Restart** starts the current version again, for example when a site hangs. A site of files only has no server, so there is nothing to restart.
 - **Remove site** deletes it **for good, with all versions and data**. The Workbench asks once more before it does.
 
 ## Limits

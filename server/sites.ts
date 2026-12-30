@@ -4,7 +4,7 @@
  *     sites/<id>/state.json          current version, list of versions, settings (secrets sealed)
  *     sites/<id>/versions/<n>/…      the files of a version, never changed afterwards
  *     sites/<id>/data/…              what the site writes itself; stays through every version
- *     inbox/                         a ZIP dropped here is taken over; a folder only when somebody asks
+ *     inbox/                         a ZIP dropped here goes online or waits, as chosen; a folder always waits
  */
 import {
   cpSync,
@@ -24,20 +24,22 @@ import { seal, unseal, type ServerKey } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
 import {
   ID,
+  KEEP,
   readManifest,
   safePath,
   type Found,
+  type InboxMode,
   type Manifest,
   type RunState,
   type SiteInfo,
   type Version,
+  type Waiting,
 } from "../shared/sites.ts";
 import { record, size as sizeOf } from "./events.ts";
 import { Runner } from "./runner.ts";
 
 const MB = 1024 * 1024;
 export const LIMITS = { files: 2000, unpacked: 100 * MB, zip: 50 * MB } as const;
-const KEEP = 10;
 /** A ZIP that did not change for this long is copied completely. */
 const SETTLE_MS = 1000;
 
@@ -56,6 +58,8 @@ interface State {
   current: number;
   versions: Version[];
   settings: Record<string, string>;
+  /** What happens with a ZIP in the inbox; missing: as chosen for all sites. */
+  inbox?: InboxMode;
 }
 
 /** Files of a ZIP; one folder around everything (as "compress" makes it) is taken off. */
@@ -118,6 +122,8 @@ export interface SitesOptions {
   readonly inbox: string;
   readonly key: ServerKey;
   readonly logger: Logger;
+  /** What happens with a ZIP in the inbox when its site has no choice of its own; default "publish". */
+  readonly inboxMode?: () => Promise<InboxMode>;
   /** Runs what happens by itself later, so the log does not name the person who published the site. */
   readonly apart?: (work: () => void) => void;
 }
@@ -130,6 +136,10 @@ export class Sites {
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly failed = new Set<string>();
   private readonly seen = new Map<string, string>();
+  /** Complete ZIP files that wait for a person, by file name. */
+  private readonly ready = new Map<string, { site: string; name: string; at: number }>();
+  /** ZIP files that go online right now. */
+  private readonly taking = new Set<string>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private looking: Promise<Found[]> | null = null;
   private checking: Promise<Found[]> | null = null;
@@ -189,6 +199,7 @@ export class Sites {
       description: manifest.description,
       state: this.runState(id, manifest, state),
       current: state.current,
+      inbox: state.inbox ?? null,
       versions: [...state.versions].sort((a, b) => b.number - a.number),
       settings: manifest.settings.map((s) => ({
         ...s,
@@ -243,11 +254,8 @@ export class Sites {
     return next;
   }
 
-  /** A whole new version; the id comes from its `site.json`. The old version keeps running until the new one answers. */
-  publish(
-    files: Files,
-    about: { from: string; note?: string; expect?: string | null },
-  ): Promise<SiteInfo> {
+  /** What can be said about the files before anything is stored; throws what is wrong with them. */
+  private inspect(files: Files, expect?: string | null): { manifest: Manifest; bytes: number } {
     const source = files.get("site.json");
     if (!source) throw new SiteError("site.json is missing at the top of the files.");
     let manifest: Manifest;
@@ -256,8 +264,8 @@ export class Sites {
     } catch (e) {
       throw new SiteError((e as Error).message);
     }
-    if (about.expect && about.expect !== manifest.id)
-      throw new SiteError(`site.json names the site "${manifest.id}", not "${about.expect}".`);
+    if (expect && expect !== manifest.id)
+      throw new SiteError(`site.json names the site "${manifest.id}", not "${expect}".`);
     let bytes = 0;
     for (const [path, data] of files) {
       if (!safePath(path)) throw new SiteError(`The file name "${path}" is not allowed.`);
@@ -267,6 +275,15 @@ export class Sites {
       throw new SiteError("Too many or too large files.");
     if (manifest.start && !files.has(manifest.start))
       throw new SiteError(`site.json starts "${manifest.start}", but that file is missing.`);
+    return { manifest, bytes };
+  }
+
+  /** A whole new version; the id comes from its `site.json`. The old version keeps running until the new one answers. */
+  async publish(
+    files: Files,
+    about: { from: string; note?: string; expect?: string | null },
+  ): Promise<SiteInfo> {
+    const { manifest, bytes } = this.inspect(files, about.expect);
     return this.inTurn(manifest.id, async () => {
       const { id } = manifest;
       const state: State = this.has(id)
@@ -409,6 +426,22 @@ export class Sites {
     return this.restart(id);
   }
 
+  /** What happens with a ZIP of this site in the inbox; `null`: as chosen for all sites. */
+  setInbox(id: string, mode: InboxMode | null): Promise<SiteInfo> {
+    return this.inTurn(id, async () => {
+      const { inbox: _, ...state } = this.state(id);
+      this.save(id, mode ? { ...state, inbox: mode } : state);
+      record(this.o.logger, "info", `site-inbox-${mode ?? "default"}`, {
+        site: id,
+        name: this.manifest(id).name,
+      });
+      return this.info(id);
+    });
+  }
+  private async modeOf(id: string): Promise<InboxMode> {
+    return (this.has(id) && this.state(id).inbox) || ((await this.o.inboxMode?.()) ?? "publish");
+  }
+
   remove(id: string): Promise<void> {
     return this.inTurn(id, async () => {
       const { name } = this.manifest(id);
@@ -520,14 +553,31 @@ export class Sites {
     this.timer.unref();
   }
 
-  /** Folders in the inbox that wait for "take over". */
-  waiting(): string[] {
+  /** Folders in the inbox; they always wait for a person. */
+  private folders(): string[] {
     return readdirSync(this.o.inbox, { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(join(this.o.inbox, e.name, "site.json")))
       .map((e) => e.name);
   }
-  takeOver(name: string): Promise<SiteInfo> {
-    if (!this.waiting().includes(name)) throw new SiteError("This folder is not there.", 404);
+  /** What waits in the inbox for a person: complete ZIP files, the oldest first, and folders. */
+  waiting(): Waiting[] {
+    const zips = [...this.ready]
+      .filter(([file]) => !this.taking.has(file) && existsSync(join(this.o.inbox, file)))
+      .map(([file, about]) => ({ kind: "zip" as const, file, ...about }))
+      .sort((a, b) => a.at - b.at);
+    return [...zips, ...this.folders().map((file) => ({ kind: "folder" as const, file }))];
+  }
+  async takeOver(name: string): Promise<SiteInfo> {
+    const zip = this.ready.get(name);
+    if (zip) {
+      // Only what the person has seen: a file copied over it since then is looked at again first.
+      if (this.markOf(name)?.mark !== this.seen.get(name))
+        throw new SiteError("This file has just changed. Please look again in a moment.", 409);
+      const { error } = await this.take(name);
+      if (error) throw error;
+      return this.info(zip.site);
+    }
+    if (!this.folders().includes(name)) throw new SiteError("This is no longer there.", 404);
     record(this.o.logger, "info", "folder-taken", { file: name });
     return this.publish(readFolder(join(this.o.inbox, name)), { from: "inbox", note: name });
   }
@@ -557,7 +607,7 @@ export class Sites {
       record(this.o.logger, "info", "check-found", {
         published: count("published"),
         refused: count("refused"),
-        waiting: count("folder") + count("copying"),
+        waiting: count("waiting") + count("folder") + count("copying"),
       });
     else record(this.o.logger, "info", "check-nothing", { sites: this.ids().length });
     return all;
@@ -566,7 +616,7 @@ export class Sites {
   /** Folders in the inbox that differ from what is online. */
   private newFolders(): Found[] {
     const found: Found[] = [];
-    for (const file of this.waiting()) {
+    for (const file of this.folders()) {
       try {
         const files = readFolder(join(this.o.inbox, file));
         const { id } = readManifest(new TextDecoder().decode(files.get("site.json")));
@@ -586,62 +636,118 @@ export class Sites {
     return found;
   }
 
-  /** Takes over each ZIP whose size and time did not change since the last look (it is copied completely). One look at a time. */
+  /**
+   * Looks at each ZIP whose size and time did not change since the last look (it is copied completely): it goes
+   * online or waits, as chosen for its site. One look at a time.
+   */
   checkInbox(): Promise<Found[]> {
     this.looking ??= this.look().finally(() => (this.looking = null));
     return this.looking;
   }
+  private markOf(name: string) {
+    const stat = statSync(join(this.o.inbox, name), { throwIfNoEntry: false });
+    return stat && { size: stat.size, at: stat.mtimeMs, mark: `${stat.size}:${stat.mtimeMs}` };
+  }
   private async look(): Promise<Found[]> {
     const found: Found[] = [];
+    // The oldest first, so that the newest of several files for one site is online in the end.
     const zips = readdirSync(this.o.inbox, { withFileTypes: true })
       .filter((e) => e.isFile() && /\.zip$/iu.test(e.name) && !e.name.startsWith("."))
+      .map((e) => ({ name: e.name, at: this.markOf(e.name)?.at ?? 0 }))
+      .sort((a, b) => a.at - b.at || a.name.localeCompare(b.name, "en", { numeric: true }))
       .map((e) => e.name);
-    for (const name of this.seen.keys()) if (!zips.includes(name)) this.seen.delete(name);
+    for (const known of [this.seen, this.ready])
+      for (const name of known.keys()) if (!zips.includes(name)) known.delete(name);
     for (const name of zips) {
-      const file = join(this.o.inbox, name);
-      const stat = statSync(file, { throwIfNoEntry: false });
-      if (!stat) continue;
-      const { size, mtimeMs } = stat;
-      const mark = `${size}:${mtimeMs}`;
-      if (this.seen.get(name) !== mark) {
+      const now = this.markOf(name);
+      if (!now || this.taking.has(name)) continue;
+      if (this.seen.get(name) !== now.mark) {
         if (!this.seen.has(name)) record(this.o.logger, "info", "zip-found", { file: name });
-        this.seen.set(name, mark);
+        this.seen.set(name, now.mark);
+        this.ready.delete(name);
         found.push({ what: "copying", file: name });
         continue;
       }
-      this.seen.delete(name);
-      let folder = "done";
-      let problem = "";
-      try {
-        if (size > LIMITS.zip) throw new SiteError("The ZIP file is too large.");
-        const files = unzip(readFileSync(file));
-        record(this.o.logger, "info", "zip-loaded", {
-          file: name,
-          size: sizeOf(size),
-          files: files.size,
-        });
-        const info = await this.publish(files, { from: "inbox", note: name });
-        found.push({ what: "published", file: name, name: info.name, version: info.current });
-      } catch (e) {
-        folder = "failed";
-        problem = e instanceof SiteError ? e.message : "It could not be taken over.";
-        const reason = firstLine(problem);
-        record(this.o.logger, "error", "refused", {
-          file: name,
-          reason,
-          ...(e instanceof SiteError ? {} : { error: String(e) }),
-        });
-        found.push({ what: "refused", file: name, reason });
+      let files: Files | undefined;
+      let about = this.ready.get(name);
+      if (!about) {
+        try {
+          files = this.load(name);
+          const { manifest } = this.inspect(files);
+          about = { site: manifest.id, name: manifest.name, at: now.at };
+        } catch (e) {
+          found.push(this.refuse(name, e).found);
+          continue;
+        }
       }
-      const target = join(this.o.inbox, folder);
-      mkdirSync(target, { recursive: true });
-      cpSync(file, join(target, name));
-      rmSync(file);
-      const why = join(target, `${name}.txt`);
-      if (problem) writeFileSync(why, `${problem}\n`);
-      else rmSync(join(this.o.inbox, "failed", `${name}.txt`), { force: true });
+      if ((await this.modeOf(about.site)) === "ask") {
+        if (!this.ready.has(name)) {
+          this.ready.set(name, about);
+          record(this.o.logger, "info", "zip-waiting", {
+            site: about.site,
+            name: about.name,
+            file: name,
+          });
+        }
+        found.push({ what: "waiting", file: name, name: about.name });
+        continue;
+      }
+      if (this.taking.has(name) || !existsSync(join(this.o.inbox, name))) continue;
+      found.push((await this.take(name, files)).found);
     }
     return found;
+  }
+
+  private load(name: string): Files {
+    const data = readFileSync(join(this.o.inbox, name));
+    if (data.byteLength > LIMITS.zip) throw new SiteError("The ZIP file is too large.");
+    const files = unzip(data);
+    record(this.o.logger, "info", "zip-loaded", {
+      file: name,
+      size: sizeOf(data.byteLength),
+      files: files.size,
+    });
+    return files;
+  }
+  /** Puts a ZIP of the inbox online and moves it to `done`, or to `failed` with the reason. */
+  private async take(name: string, files?: Files): Promise<{ found: Found; error?: SiteError }> {
+    if (this.taking.has(name)) {
+      const error = new SiteError("This file is being put online already.", 409);
+      return { found: { what: "copying", file: name }, error };
+    }
+    this.taking.add(name);
+    try {
+      const info = await this.publish(files ?? this.load(name), { from: "inbox", note: name });
+      this.moveTo("done", name);
+      rmSync(join(this.o.inbox, "failed", `${name}.txt`), { force: true });
+      return {
+        found: { what: "published", file: name, name: info.name, version: info.current },
+      };
+    } catch (e) {
+      return this.refuse(name, e);
+    } finally {
+      this.taking.delete(name);
+    }
+  }
+  private refuse(name: string, e: unknown): { found: Found; error: SiteError } {
+    const error = e instanceof SiteError ? e : new SiteError("It could not be taken over.");
+    const reason = firstLine(error);
+    record(this.o.logger, "error", "refused", {
+      file: name,
+      reason,
+      ...(e instanceof SiteError ? {} : { error: String(e) }),
+    });
+    writeFileSync(join(this.moveTo("failed", name), `${name}.txt`), `${error.message}\n`);
+    return { found: { what: "refused", file: name, reason }, error };
+  }
+  private moveTo(folder: "done" | "failed", name: string): string {
+    const target = join(this.o.inbox, folder);
+    mkdirSync(target, { recursive: true });
+    cpSync(join(this.o.inbox, name), join(target, name));
+    rmSync(join(this.o.inbox, name));
+    this.seen.delete(name);
+    this.ready.delete(name);
+    return target;
   }
 
   stop(): void {

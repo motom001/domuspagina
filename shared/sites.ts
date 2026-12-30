@@ -1,5 +1,8 @@
 /** What browser and server both know about sites. */
 
+/** So many versions of a site stay. */
+export const KEEP = 10;
+
 export const ID = /^[a-z][a-z0-9-]{0,39}$/u;
 
 export interface SettingInfo {
@@ -45,12 +48,40 @@ export interface AppTile {
 /** Can people open the site right now? */
 export const isOpen = (state: RunState): boolean => state === "files" || state === "running";
 
+/** What happens with a ZIP in the inbox: online at once, or shown first until a person says so. */
+export const INBOX_MODES = ["publish", "ask"] as const;
+export type InboxMode = (typeof INBOX_MODES)[number];
+export const isInboxMode = (value: unknown): value is InboxMode =>
+  INBOX_MODES.some((mode) => mode === value);
+
+/** Something in the inbox that waits for a person. */
+export type Waiting =
+  | {
+      readonly kind: "zip";
+      readonly file: string;
+      /** The id and name of the site it belongs to; the site itself may be new. */
+      readonly site: string;
+      readonly name: string;
+      readonly at: number;
+    }
+  | { readonly kind: "folder"; readonly file: string };
+
+/** What `GET /api/sites` answers. */
+export interface SitesAnswer {
+  readonly sites: readonly SiteInfo[];
+  readonly waiting: readonly Waiting[];
+  /** The choice for sites without one of their own. */
+  readonly inbox: InboxMode;
+}
+
 export interface SiteInfo {
   readonly id: string;
   readonly name: string;
   readonly description: string;
   readonly state: RunState;
   readonly current: number;
+  /** The site's own choice for the inbox; `null`: as chosen for all sites. */
+  readonly inbox: InboxMode | null;
   readonly versions: readonly Version[];
   readonly settings: readonly (SettingInfo & {
     readonly value: string;
@@ -69,6 +100,8 @@ export type Found =
   | { readonly what: "refused"; readonly file: string; readonly reason: string }
   /** Still being copied; it is taken over once it is complete. */
   | { readonly what: "copying"; readonly file: string }
+  /** Complete, and waits until a person puts it online. */
+  | { readonly what: "waiting"; readonly file: string; readonly name: string }
   /** A folder that differs from what is online and waits for "take over". */
   | { readonly what: "folder"; readonly file: string };
 
