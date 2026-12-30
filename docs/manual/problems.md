@@ -22,6 +22,7 @@ The message names the reason. The usual ones:
 ## Nothing happens with my file in the inbox
 
 - Press **Look for new versions**; it says what is there.
+- Has the site the mark **New version**? Then the file waits until you press **Put online**: [At once, or show it first](publish.md#at-once-or-show-it-first).
 - Does the name end in `.zip`? Is the file in `inbox` itself, not in a folder below it?
 - Look into `inbox/failed`: a text file beside the ZIP file says why it was refused.
 - A folder waits until you press **Take over**.

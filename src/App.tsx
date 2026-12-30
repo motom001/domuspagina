@@ -63,6 +63,7 @@ import { TEXTS } from "../shared/texts.ts";
 import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
 import { Home } from "./Home.tsx";
+import { InboxPage } from "./Inbox.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
 
 /** What `GET /api/account` says about the signed-in person. */
@@ -248,6 +249,8 @@ function WorkbenchPage({
             />
           ),
         };
+      case "inbox":
+        return { page: <InboxPage texts={texts} narrow={narrow} /> };
       case "assistant":
         return { page: <AssistantPage texts={texts} narrow={narrow} /> };
       case "users":

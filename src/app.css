@@ -44,6 +44,7 @@ body {
 }
 
 .app-field input,
+.app-field select,
 .app-field textarea {
   box-sizing: border-box;
   width: 100%;
@@ -66,10 +67,103 @@ body {
   opacity: 0;
 }
 
-.app-actions {
-  display: flex;
-  flex-wrap: wrap;
+/* One size for every button of the app, also where the pages of the packages ask for the small one. */
+.ba-button.ba-button--small {
+  min-height: calc(0.875rem * 1.45 * var(--ba-scale, 1) + 16px);
+  padding: 7px 13px;
+  font-size: calc(0.8125rem * var(--ba-scale, 1));
+}
+
+/* Buttons that belong together are equally wide. */
+.app-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
   gap: 8px;
+}
+
+.app-buttons--column {
+  grid-template-columns: 1fr;
+  margin-block: 12px 16px;
+}
+
+.app-new,
+.app-sure {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--ba-radius);
+  background: var(--ba-accent-soft);
+}
+
+.app-new {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.app-new span,
+.app-line span {
+  overflow-wrap: anywhere;
+}
+
+.app-sure {
+  background: var(--ba-bad-soft);
+}
+
+.app-sure p {
+  margin: 0;
+}
+
+.app-help {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--ba-muted);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.app-help b {
+  color: var(--ba-ink);
+}
+
+.app-form > p,
+.app-form section p {
+  margin: 0;
+}
+
+.app-choice {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-choice legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.app-choice label {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.app-choice input {
+  accent-color: var(--ba-accent);
+}
+
+.app-choice small {
+  display: block;
+  color: var(--ba-muted);
+}
+
+@media (max-width: 40rem) {
+  .app-new {
+    grid-template-columns: 1fr;
+  }
 }
 
 .app-line {
@@ -169,4 +263,8 @@ a.app-tile:hover {
 .app-found {
   display: grid;
   gap: 8px;
+}
+
+.app-found:not(:empty) {
+  margin-bottom: 16px;
 }

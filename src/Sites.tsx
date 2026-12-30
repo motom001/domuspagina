@@ -1,26 +1,33 @@
 /** The area "sites": the list in the middle, one site with versions, settings and log on the right. */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import {
   Button,
   ButtonRow,
   ColumnHead,
+  Disclosure,
   EntryList,
   ListEntry,
   Notice,
   SectionTitle,
+  Tag,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
-import type { Found, SiteInfo } from "../shared/sites.ts";
+import {
+  INBOX_MODES,
+  KEEP,
+  type Found,
+  type InboxMode,
+  type SiteInfo,
+  type SitesAnswer,
+  type Waiting,
+} from "../shared/sites.ts";
 import { send } from "./api.ts";
 
 const CHANGED = "app:sites";
 const changed = () => window.dispatchEvent(new Event(CHANGED));
 
 function useSites() {
-  const [state, setState] = useState<{
-    sites: readonly SiteInfo[];
-    waiting: readonly string[];
-  } | null>(null);
+  const [state, setState] = useState<SitesAnswer | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     try {
@@ -64,6 +71,11 @@ function useChange(texts: Texts) {
   return { busy, error, run };
 }
 
+const putOnline = (file: string) => send("POST", `/api/sites/_inbox/${encodeURIComponent(file)}`);
+/** The ZIP files that wait for one site. */
+const waitingFor = (waiting: readonly Waiting[], id: string) =>
+  waiting.filter((w) => w.kind === "zip" && w.site === id) as Extract<Waiting, { kind: "zip" }>[];
+
 export function SiteList({
   texts,
   current,
@@ -90,8 +102,8 @@ export function SiteList({
   return (
     <>
       <ColumnHead title={t("workbench.area.sites.name")} />
-      <p className="app-actions">
-        <label className="ba-button ba-button--create ba-button--small">
+      <div className="app-buttons app-buttons--column">
+        <label className="ba-button ba-button--create">
           {t(busy && !checking ? "sites.uploading" : "sites.upload")}
           <input
             className="app-file"
@@ -105,15 +117,15 @@ export function SiteList({
             }}
           />
         </label>
-        <Button small disabled={busy} onClick={() => void check()}>
+        <Button disabled={busy} onClick={() => void check()}>
           {t(checking ? "sites.checking" : "sites.check")}
         </Button>
-      </p>
-      <div role="status" className="app-found">
-        {checked && <Checked {...checked} texts={texts} />}
       </div>
-      {error && <Problem text={error} />}
-      {failed && <Notice tone="bad">{t("sites.failed")}</Notice>}
+      <div className="app-found">
+        {checked && <Checked {...checked} texts={texts} />}
+        {error && <Problem text={error} />}
+        {failed && <Notice tone="bad">{t("sites.failed")}</Notice>}
+      </div>
       {!state && !failed && <p className="app-quiet">{t("sites.loading")}</p>}
       {state?.sites.length === 0 && <p className="app-quiet">{t("sites.empty")}</p>}
       {!!state?.sites.length && (
@@ -123,6 +135,15 @@ export function SiteList({
               key={site.id}
               title={site.name}
               sub={`${t(`sites.state.${site.state}`)} · ${t("sites.version")} ${site.current}`}
+              {...(waitingFor(state.waiting, site.id).length
+                ? {
+                    tag: (
+                      <Tag tone="good" small>
+                        {t("sites.new")}
+                      </Tag>
+                    ),
+                  }
+                : {})}
               current={site.id === current}
               href={hrefOf(site.id)}
             />
@@ -132,17 +153,24 @@ export function SiteList({
       {!!state?.waiting.length && (
         <>
           <SectionTitle>{t("sites.waiting")}</SectionTitle>
-          {state.waiting.map((name) => (
-            <p key={name} className="app-line">
-              <span>{name}</span>
-              <Button
-                small
-                disabled={busy}
-                onClick={() =>
-                  void run(() => send("POST", `/api/sites/_inbox/${encodeURIComponent(name)}`))
-                }
-              >
-                {t("sites.takeover")}
+          {state.waiting.map((w) => (
+            <p key={w.file} className="app-line">
+              <span>
+                {w.kind === "zip" && (
+                  <>
+                    <b>{w.name}</b>{" "}
+                    {!state.sites.some((site) => site.id === w.site) && (
+                      <Tag tone="good" small>
+                        {t("sites.new.site")}
+                      </Tag>
+                    )}
+                    <br />
+                  </>
+                )}
+                {w.file}
+              </span>
+              <Button disabled={busy} onClick={() => void run(() => putOnline(w.file))}>
+                {t(w.kind === "zip" ? "sites.publish" : "sites.takeover")}
               </Button>
             </p>
           ))}
@@ -205,6 +233,8 @@ export function SitePage({
   if (!state) return <p className="app-quiet">{t("sites.loading")}</p>;
   const site = state.sites.find((s) => s.id === id);
   if (!site) return <Notice tone="warn">{t("sites.gone")}</Notice>;
+  const waiting = waitingFor(state.waiting, id);
+  const files = site.state === "files";
   const path = `/api/sites/${id}`;
   const time = new Intl.DateTimeFormat(texts.language, { dateStyle: "medium", timeStyle: "short" });
   return (
@@ -221,56 +251,35 @@ export function SitePage({
       <p>
         {t("sites.state")}: <b>{t(`sites.state.${site.state}`)}</b>
       </p>
-      <ButtonRow>
+      {waiting.map((w) => (
+        <div key={w.file} className="app-new">
+          <span>
+            <Tag tone="good">{t("sites.new")}</Tag>{" "}
+            {t("sites.new.text", { file: w.file, time: time.format(w.at) })}
+          </span>
+          <Button kind="primary" disabled={busy} onClick={() => void run(() => putOnline(w.file))}>
+            {t("sites.publish")}
+          </Button>
+        </div>
+      ))}
+      <div className="app-buttons">
         <a className="ba-button" href={`/s/${id}/`} target="_blank" rel="noopener">
           {t("sites.open")}
         </a>
-        <Button disabled={busy} onClick={() => void run(() => send("POST", `${path}/restart`))}>
+        <Button
+          disabled={busy || files}
+          onClick={() => void run(() => send("POST", `${path}/restart`))}
+        >
           {t("sites.restart")}
         </Button>
-      </ButtonRow>
-      {site.settings.length > 0 && (
-        <Settings
-          key={site.current}
-          site={site}
-          texts={texts}
-          busy={busy}
-          save={(values) => run(() => send("PUT", `${path}/settings`, values))}
-        />
-      )}
-      <SectionTitle>{t("sites.versions")}</SectionTitle>
-      <ul className="app-versions">
-        {site.versions.map((v) => (
-          <li key={v.number} className="app-line">
-            <span>
-              <b>
-                {t("sites.version")} {v.number}
-              </b>{" "}
-              {v.note}
-              <small>
-                {time.format(v.at)}, {t(`sites.from.${v.from}`)}
-              </small>
-            </span>
-            {v.number === site.current ? (
-              <span className="app-quiet">{t("sites.version.current")}</span>
-            ) : (
-              <Button
-                small
-                disabled={busy}
-                onClick={() =>
-                  void run(() => send("POST", `${path}/version`, { number: v.number }))
-                }
-              >
-                {t("sites.version.back")}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <SiteLog path={path} texts={texts} mark={`${site.current}${site.state}`} />
-      <ButtonRow>
-        {sure ? (
-          <>
+        <Button kind="danger" disabled={busy || sure} onClick={() => setSure(true)}>
+          {t("sites.remove")}
+        </Button>
+      </div>
+      {sure && (
+        <div className="app-sure" role="group" aria-label={t("sites.remove")}>
+          <p>{t("sites.remove.ask", { name: site.name })}</p>
+          <div className="app-buttons">
             <Button
               kind="danger"
               disabled={busy}
@@ -283,15 +292,119 @@ export function SitePage({
             >
               {t("sites.remove.sure")}
             </Button>
-            <Button onClick={() => setSure(false)}>{t("sites.cancel")}</Button>
-          </>
-        ) : (
-          <Button kind="danger" small onClick={() => setSure(true)}>
-            {t("sites.remove")}
-          </Button>
-        )}
-      </ButtonRow>
+            <Button autoFocus onClick={() => setSure(false)}>
+              {t("sites.cancel")}
+            </Button>
+          </div>
+        </div>
+      )}
+      <ul className="app-help">
+        <li>
+          <b>{t("sites.restart")}</b>{" "}
+          {t(files ? "sites.actions.restart.files" : "sites.actions.restart")}
+        </li>
+        <li>
+          <b>{t("sites.remove")}</b> {t("sites.actions.remove")}
+        </li>
+      </ul>
+      <SectionTitle>{t("sites.inbox")}</SectionTitle>
+      <label className="app-field">
+        <span>{t("sites.inbox.label")}</span>
+        <select
+          disabled={busy}
+          value={site.inbox ?? ""}
+          onChange={(e) => {
+            const mode = (e.target.value || null) as InboxMode | null;
+            void run(() => send("PUT", `${path}/inbox`, { mode }));
+          }}
+        >
+          <option value="">
+            {t("sites.inbox.default", { mode: t(`sites.inbox.${state.inbox}`) })}
+          </option>
+          {INBOX_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {t(`sites.inbox.${mode}`)}
+            </option>
+          ))}
+        </select>
+        <small className="app-quiet">{t("sites.inbox.help")}</small>
+      </label>
+      {site.settings.length > 0 && (
+        <Settings
+          key={site.current}
+          site={site}
+          texts={texts}
+          busy={busy}
+          save={(values) => run(() => send("PUT", `${path}/settings`, values))}
+        />
+      )}
+      <Fold
+        title={t("sites.versions")}
+        hint={t("sites.versions.hint", { current: site.current, count: site.versions.length })}
+      >
+        <p className="app-quiet">{t("sites.versions.lead", { keep: KEEP, id })}</p>
+        <ul className="app-versions">
+          {site.versions.map((v) => (
+            <li key={v.number} className="app-line">
+              <span>
+                <b>
+                  {t("sites.version")} {v.number}
+                </b>{" "}
+                {v.note}
+                <small>
+                  {time.format(v.at)}, {t(`sites.from.${v.from}`)}
+                </small>
+              </span>
+              {v.number === site.current ? (
+                <span className="app-quiet">{t("sites.version.current")}</span>
+              ) : (
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    void run(() => send("POST", `${path}/version`, { number: v.number }))
+                  }
+                >
+                  {t("sites.version.back")}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Fold>
+      <SiteLog path={path} texts={texts} mark={`${site.current}${site.state}`} />
     </div>
+  );
+}
+
+/** A part of the page that opens and closes; closed at first. */
+function Fold({
+  title,
+  hint,
+  children,
+}: {
+  readonly title: string;
+  readonly hint?: string;
+  readonly children: ReactNode;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <Disclosure
+        framed
+        open={open}
+        onToggle={() => setOpen(!open)}
+        controls={open ? id : undefined}
+        hint={hint}
+      >
+        {title}
+      </Disclosure>
+      {open && (
+        <div id={id} className="ba-disclosure-body">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -316,6 +429,7 @@ function Settings({
       }}
     >
       <SectionTitle>{t("sites.settings")}</SectionTitle>
+      <p className="app-quiet">{t("sites.settings.lead")}</p>
       {site.settings.map((s) => (
         <label key={s.key} className="app-field">
           <span>
@@ -357,9 +471,8 @@ function SiteLog({
       .catch(() => {});
   }, [path, mark]);
   return (
-    <details>
-      <summary>{t("sites.log")}</summary>
+    <Fold title={t("sites.log")}>
       <pre className="app-log">{lines.join("\n") || t("sites.log.empty")}</pre>
-    </details>
+    </Fold>
   );
 }
