@@ -29,7 +29,17 @@ const garden: SiteInfo = {
 };
 const answer: SitesAnswer = {
   sites: [garden, { ...garden, id: "attic", name: "Attic" }],
-  waiting: [{ kind: "zip", file: "garden 3.zip", site: "garden", name: "Garden", at: 0 }],
+  waiting: [
+    { kind: "zip", file: "garden 3.zip", site: "garden", name: "Garden", description: "", at: 0 },
+    {
+      kind: "zip",
+      file: "pond.zip",
+      site: "pond",
+      name: "Pond",
+      description: "Fish and frogs",
+      at: 0,
+    },
+  ],
   roles: [],
   inbox: "publish",
 };
@@ -51,10 +61,21 @@ describe("the area Sites", () => {
 
   it("marks only the site a new version waits for", async () => {
     render(<SiteList texts={texts} hrefOf={(id) => `/${id}`} />);
-    expect((await screen.findByRole("link", { name: /Garden/u })).textContent).toContain(
-      "New version",
-    );
+    const [inList] = await screen.findAllByRole("link", { name: /Garden/u });
+    expect(inList?.textContent).toContain("New version");
     expect(screen.getByRole("link", { name: /Attic/u }).textContent).not.toContain("New version");
+  });
+
+  it("opens a site that was never online, with nothing but the way online", async () => {
+    render(<SiteList texts={texts} hrefOf={(id) => `/${id}`} />);
+    expect((await screen.findByRole("link", { name: /Pond/u })).getAttribute("href")).toBe("/pond");
+    cleanup();
+    render(<SitePage id="pond" texts={texts} narrow={false} go={() => {}} />);
+    expect(await screen.findByText("Fish and frogs")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove site" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Put online" }));
+    await vi.waitFor(() => expect(calls).toContain("POST /api/sites/_inbox/pond.zip"));
   });
 
   it("puts the waiting version online, folds the versions and asks before removing", async () => {

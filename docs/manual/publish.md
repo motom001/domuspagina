@@ -21,7 +21,7 @@ An assistant has two more ways: [The assistant](assistant.md).
 **Workbench → Settings → Inbox** says what happens with a new ZIP file in the inbox:
 
 - **Put it online at once** is the default.
-- **Show it first and wait:** the site gets the mark **New version** in the list, and a notice is on the overview. Press **Put online** when it suits you. Until then the ZIP file stays in `data/inbox`; if you do not want it, delete it there.
+- **Show it first and wait:** the site gets the mark **New version** in the list, and a notice is on the overview. Press **Put online** when it suits you. A new site shows under **Waiting in the inbox**; click it to see what it is. Until then the ZIP file stays in `data/inbox`; if you do not want it, delete it there.
 
 ![The page Inbox in the Workbench](images/inbox-en.png)
 

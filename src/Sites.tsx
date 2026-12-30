@@ -1,5 +1,5 @@
 /** The area "sites": the list in the middle, one site with versions, settings and log on the right. */
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import {
   Button,
   ButtonRow,
@@ -128,7 +128,9 @@ export function SiteList({
         {failed && <Notice tone="bad">{t("sites.failed")}</Notice>}
       </div>
       {!state && !failed && <p className="app-quiet">{t("sites.loading")}</p>}
-      {state?.sites.length === 0 && <p className="app-quiet">{t("sites.empty")}</p>}
+      {state?.sites.length === 0 && !state.waiting.length && (
+        <p className="app-quiet">{t("sites.empty")}</p>
+      )}
       {!!state?.sites.length && (
         <EntryList label={t("workbench.area.sites.name")}>
           {state.sites.map((site) => (
@@ -160,25 +162,33 @@ export function SiteList({
         <>
           <SectionTitle>{t("sites.waiting")}</SectionTitle>
           {state.waiting.map((w) => (
-            <p key={w.file} className="app-line">
-              <span>
-                {w.kind === "zip" && (
-                  <>
-                    <b>{w.name}</b>{" "}
-                    {!state.sites.some((site) => site.id === w.site) && (
-                      <Tag tone="good" small>
-                        {t("sites.new.site")}
-                      </Tag>
-                    )}
-                    <br />
-                  </>
-                )}
-                {w.file}
-              </span>
+            <div key={w.file} className="app-wait">
+              {w.kind === "zip" ? (
+                <EntryList>
+                  <ListEntry
+                    title={w.name}
+                    sub={w.file}
+                    {...(state.sites.some((site) => site.id === w.site)
+                      ? {}
+                      : {
+                          tag: (
+                            <Tag tone="good" small>
+                              {t("sites.new.site")}
+                            </Tag>
+                          ),
+                          // A site that is online is marked in the list above.
+                          current: w.site === current,
+                        })}
+                    href={hrefOf(w.site)}
+                  />
+                </EntryList>
+              ) : (
+                <span>{w.file}</span>
+              )}
               <Button disabled={busy} onClick={() => void run(() => putOnline(w.file))}>
                 {t(w.kind === "zip" ? "sites.publish" : "sites.takeover")}
               </Button>
-            </p>
+            </div>
           ))}
         </>
       )}
@@ -246,11 +256,55 @@ export function SitePage({
   if (!id) return <p className="app-quiet">{t("sites.lead")}</p>;
   if (!state) return <p className="app-quiet">{t("sites.loading")}</p>;
   const site = state.sites.find((s) => s.id === id);
-  if (!site) return <Notice tone="warn">{t("sites.gone")}</Notice>;
   const waiting = waitingFor(state.waiting, id);
-  const files = site.state === "files";
   const path = `/api/sites/${id}`;
   const time = new Intl.DateTimeFormat(texts.language, { dateStyle: "medium", timeStyle: "short" });
+  const [first] = waiting;
+  // Never online so far: all there is to do is to put it online.
+  if (!site && first)
+    return (
+      <div className="app-form app-wide">
+        <PageHead
+          title={first.name}
+          over={t("workbench.area.sites.name")}
+          narrow={narrow}
+          texts={texts}
+        >
+          {first.description}
+        </PageHead>
+        {error && <Problem text={error} />}
+        <p>
+          {t("sites.state")}: <b>{t("sites.state.waiting")}</b>
+        </p>
+        {waiting.map((w) => (
+          <Fragment key={w.file}>
+            <p>{t("sites.new.site.text", { file: w.file, time: time.format(w.at) })}</p>
+            <div className="app-buttons">
+              <Button
+                kind="primary"
+                disabled={busy}
+                onClick={() => void run(() => putOnline(w.file))}
+              >
+                {t("sites.publish")}
+              </Button>
+            </div>
+          </Fragment>
+        ))}
+        <p className="app-quiet">{t("sites.new.site.help")}</p>
+      </div>
+    );
+  if (!site)
+    return (
+      <div className="app-form app-wide">
+        {error && <Problem text={error} />}
+        {busy ? (
+          <p className="app-quiet">{t("sites.publishing")}</p>
+        ) : (
+          !error && <Notice tone="warn">{t("sites.gone")}</Notice>
+        )}
+      </div>
+    );
+  const files = site.state === "files";
   return (
     <div className="app-form app-wide">
       <PageHead

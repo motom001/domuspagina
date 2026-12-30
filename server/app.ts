@@ -240,7 +240,7 @@ export function createApp({
             text: { key: "sites.notice.waiting", values: { name: w.name } },
             action: {
               label: { key: "sites.notice.look" },
-              href: sites.has(w.site) ? areas.href("sites", w.site) : areas.href("sites"),
+              href: areas.href("sites", w.site),
             },
             date: new Date(w.at).toISOString(),
           }));
