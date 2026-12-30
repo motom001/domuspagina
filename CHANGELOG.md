@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/motom001/domuspagina/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* take a site offline without removing it ([#28](https://github.com/motom001/domuspagina/issues/28)) ([c560a4f](https://github.com/motom001/domuspagina/commit/c560a4f9e09eedc78c1f1c89eb18a024be9b57a0))
+
 ## [0.5.0](https://github.com/motom001/domuspagina/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 
