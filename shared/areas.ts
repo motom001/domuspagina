@@ -17,7 +17,6 @@ export const areas = createAreaList({
     LANGUAGES_AREA,
     DESIGNS_AREA,
     { path: "log", group: "maintenance", middle: true },
-    { path: "errors", group: "maintenance", middle: true, counter: "errors" },
     { path: "versions", group: "maintenance" },
   ],
 });

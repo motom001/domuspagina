@@ -24,7 +24,7 @@ A page is a folder with a `site.json`. Everything in the folder `public` is serv
 | Field         | What it is                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`          | Part of the address: lower-case letters, digits and `-`                                                                                    |
-| `name`        | The name on the start page                                                                                                                 |
+| `name`        | The name on the tile under Apps                                                                                                            |
 | `description` | One line below it, optional                                                                                                                |
 | `files`       | Folder with the files served as they are; default `public`                                                                                 |
 | `start`       | The Node.js file of the server, optional; without it the page is only files                                                                |

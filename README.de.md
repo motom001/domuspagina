@@ -9,6 +9,7 @@ Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner
 - **Eine neue Fassung in Sekunden:** eine ZIP-Datei schicken oder nur die geänderten Dateien. Die neue Fassung übernimmt, sobald sie antwortet; startet sie nicht, bleibt die alte.
 - **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
 - **Eine Anmeldung für alle Seiten:** Die Seiten sind nur für Menschen mit Konto offen.
+- **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
 - **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 
 So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
@@ -51,7 +52,7 @@ Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur e
 | --------- | -------------------------------------------------------------------------------- |
 | `shared/` | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                      |
 | `server/` | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                |
-| `src/`    | Die Werkbank im Browser                                                          |
+| `src/`    | Die Arbeitsfläche „Anwendungen“ und die Werkbank im Browser                      |
 | `docs/`   | [So ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
 
 ## Regeln

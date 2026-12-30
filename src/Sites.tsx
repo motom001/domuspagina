@@ -222,7 +222,7 @@ export function SitePage({
         {t("sites.state")}: <b>{t(`sites.state.${site.state}`)}</b>
       </p>
       <ButtonRow>
-        <a className="ba-button" href={`/s/${id}/`}>
+        <a className="ba-button" href={`/s/${id}/`} target="_blank" rel="noopener">
           {t("sites.open")}
         </a>
         <Button disabled={busy} onClick={() => void run(() => send("POST", `${path}/restart`))}>

@@ -26,7 +26,6 @@ import {
   type Store,
 } from "@basis-app/server";
 import {
-  createErrorsServer,
   createLog,
   createLogServer,
   createVersionsServer,
@@ -36,10 +35,10 @@ import {
 } from "@basis-app/workbench/server";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
+import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { germanLog, record } from "./events.ts";
-import { homePage } from "./home.ts";
 import { createKeys } from "./keys.ts";
 import { serveSite } from "./serve.ts";
 import { createSiteRoutes, readUpload } from "./site-routes.ts";
@@ -137,7 +136,6 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     version,
     logger: log.module("assistant"),
   });
-  const errors = createErrorsServer({ version, actor, logger: log.module("workbench") });
   const versions = createVersionsServer({
     build: { name: APP.name, version, built: null, commit: null, repository },
     libraries: Object.fromEntries(
@@ -167,7 +165,6 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
       sites: async () => sites.ids().length,
-      errors: () => errors.counter(),
       users: async () => (await store.accounts.list()).filter((a) => !a.locked).length,
     },
     overview: [
@@ -183,13 +180,11 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
           },
         ],
       },
-      errors.overview,
     ],
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
       rule("*", "/api/sites*", "sites"),
       rule("*", "/api/assistant", "assistant"),
-      ...errors.rules,
       ...versions.rules,
       ...logServer.rules,
     ],
@@ -202,6 +197,10 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
       headers: { "content-type": "application/json; charset=utf-8", ...signInHeaders(status) },
     });
 
+  /** The tiles of the work area: for everyone who is signed in, so without settings and versions. */
+  const apps = (): AppTile[] =>
+    sites.list().map(({ id, name, description, state }) => ({ id, name, description, state }));
+
   /** The JSON routes, for signed-in people only. */
   const api: Handler = async (request) => {
     const url = new URL(request.url);
@@ -212,19 +211,19 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
       return (
         (await accountApi(request)) ??
         (await workbench.handle(request)) ??
-        (url.pathname === "/api/client-errors" ? await errors.handle(request) : null) ??
+        (url.pathname === "/api/apps" && request.method === "GET"
+          ? json({ apps: apps() })
+          : null) ??
         (await workbench.guard(request)) ??
         (await siteRoutes(request)) ??
         (await (
           (await workbench.language(request)).startsWith("de") ? germanLogServer : logServer
         ).handle(request)) ??
-        (await errors.handle(request)) ??
         (await versions.handle(request)) ??
         json({ error: "not-found" }, 404)
       );
     } catch (error) {
       log.module("system").error("A request failed", { path: url.pathname, error: String(error) });
-      await errors.capture(error);
       return json({ error: "failed" }, 500);
     }
   };
@@ -233,13 +232,7 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
   const start: Handler = async (request) => {
     const { pathname } = new URL(request.url);
     if (pathname !== "/" && !/^\/workbench(\/|$)/u.test(pathname)) return null;
-    if (!(await session(request))) return signInRedirect(request);
-    if (pathname !== "/") return null;
-    const who = await authenticate(request);
-    const managed = who ? await adminAreas.managedAreas(who) : false;
-    const language = (await workbench.language(request)).startsWith("de") ? "de" : "en";
-    const texts: Record<string, string> = TEXTS[language];
-    return homePage(sites.list(), (k) => texts[k] ?? k, language, managed === null || !!managed);
+    return (await session(request)) ? null : signInRedirect(request);
   };
 
   /** The sites themselves, for signed-in people. */

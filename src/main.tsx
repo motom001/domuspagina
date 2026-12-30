@@ -6,13 +6,12 @@ import "@basis-app/ui/dialog.css";
 import "@basis-app/workbench/workbench.css";
 import "@basis-app/workbench/users.css";
 import "@basis-app/workbench/log.css";
-import "@basis-app/workbench/errors.css";
 import "@basis-app/workbench/versions.css";
 import "./app.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { browserReachability, signInFetch, watchedFetch, watchPage } from "@basis-app/ui";
-import { createRouter, installErrorReporter } from "@basis-app/workbench";
+import { createRouter } from "@basis-app/workbench";
 import { version } from "../package.json";
 import { App, type Me } from "./App.tsx";
 
@@ -20,10 +19,9 @@ import { App, type Me } from "./App.tsx";
 const reachability = browserReachability({ clientVersion: version });
 window.fetch = signInFetch(watchedFetch(reachability, window.fetch.bind(window)));
 watchPage(reachability);
-installErrorReporter({ version, area: () => location.pathname.slice(1) });
 
-// The Workbench is the page in the browser; sign-in and account pages come from the server.
-const router = createRouter({ owns: (path) => /^\/workbench(\/|$)/u.test(path) });
+// The work area and the Workbench are the page in the browser; the rest comes from the server.
+const router = createRouter({ owns: (path) => path === "/" || /^\/workbench(\/|$)/u.test(path) });
 router.start();
 
 const answer = await fetch("/api/account", { headers: { accept: "application/json" } });
