@@ -45,13 +45,16 @@ import { createKeys } from "./keys.ts";
 import { createRescue } from "./rescue.ts";
 import { serveSite } from "./serve.ts";
 import { createSiteRoutes, readUpload } from "./site-routes.ts";
+import { build } from "./settings.ts";
 import { SiteError, Sites } from "./sites.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-const { version, repository } = JSON.parse(read("../package.json")) as {
+const { version: released, repository } = JSON.parse(read("../package.json")) as {
   version: string;
   repository: string;
 };
+/** Every image has its own version, so an open page notices a new one (`/api/status`). */
+export const version = build.version ?? released;
 
 export interface AppOptions {
   readonly store: Store;
@@ -156,7 +159,7 @@ export function createApp({
     logger: log.module("assistant"),
   });
   const versions = createVersionsServer({
-    build: { name: APP.name, version, built: null, commit: null, repository },
+    build: { name: APP.name, version, built: build.built, commit: build.commit, repository },
     libraries: Object.fromEntries(
       ["@basis-app/server", "@basis-app/ui", "@basis-app/workbench", "react"].map((name) => [
         name,

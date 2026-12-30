@@ -48,7 +48,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts.
+Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs.
 
 ## Back up
 

@@ -9,6 +9,7 @@ import {
 } from "@basis-app/server";
 import { fileURLToPath } from "node:url";
 import { APP } from "../shared/app.ts";
+import { version } from "./app.ts";
 import { port, publicUrl, trustProxy } from "./settings.ts";
 import { startApp } from "./start.ts";
 
@@ -18,6 +19,7 @@ if (error) console.warn(error);
 // The port is open at once and shows "… is starting" until the app is ready.
 const startup = new Startup({
   appName: APP.name,
+  version,
   steps: [{ key: "database" }],
   onError: (e, step) => console.error(`The start stopped in step ${step}:`, e),
 });
