@@ -7,7 +7,7 @@ Für den Menschen, der DomusPagina betreibt. Du brauchst einen Rechner mit Docke
 ## Starten
 
 1. Leg einen Ordner für DomusPagina an und die [docker-compose.yml](../../docker-compose.yml) hinein.
-2. Leg daneben den Ordner `data` an. Der Container läuft als Besitzer dieses Ordners. Leg ihn deshalb als der Benutzer an, der später Dateien hineinlegen soll.
+2. Leg daneben die Ordner `data` und `backup` an (`backup` am besten auf einer anderen Platte, siehe [Sichern](backup.de.md)). Der Container läuft als Besitzer von `data`. Leg beide deshalb als der Benutzer an, der später Dateien hineinlegen soll.
 3. Trage in der Compose-Datei bei `DOMUSPAGINA_PUBLIC_URL` die Adresse für die Menschen ein, etwa `https://pages.example.org`, und bei `DOMUSPAGINA_ADMIN_EMAIL` deine eigene E-Mail-Adresse.
 4. Starte ihn und lies das erste Passwort:
 
@@ -40,6 +40,7 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | `DATA_DIR`    | `/data`                 | Datenbank, Server-Schlüssel, Seiten         |
 | `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten    |
 | `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt       |
+| `BACKUP_DIR`  | `/backup`               | Hierhin kommen die Sicherungen              |
 | `TRUST_PROXY` | `auto`                  | Wessen `X-Forwarded-For` zählt              |
 
 ## Aktualisieren
@@ -53,14 +54,4 @@ Seiten und Konten bleiben in `data`. Während der Container neu startet, sind di
 
 ## Sichern
 
-Alles liegt im Ordner `data`: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. **Sichere ihn als Ganzes.** Ohne die Datei `server.key` lassen sich die geheimen Einstellungen deiner Seiten nicht mehr lesen.
-
-Damit die Kopie sicher stimmig ist, halte den Container für diesen Moment an:
-
-```sh
-docker compose stop
-# den Ordner data kopieren
-docker compose start
-```
-
-Zum Zurückholen: Container anhalten, den kopierten Ordner an seine Stelle legen, wieder starten.
+DomusPagina sichert sich selbst in den Ordner, den du als `/backup` einhängst. So schaltest du es ein und stellst etwas wieder her: [Sichern und wiederherstellen](backup.de.md).

@@ -23,19 +23,20 @@ docker compose up -d
 docker compose logs domuspagina   # zeigt einmal die erste Anmeldung
 ```
 
-Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. Sichere ihn als Ganzes. Der Container findet selbst heraus, wem der Ordner gehört, und läuft als dieser Benutzer.
+Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. Verschlüsselte Sicherungen macht DomusPagina selbst, in den Ordner `backup`: [Sichern und wiederherstellen](docs/manual/backup.de.md). Der Container findet selbst heraus, wem der Ordner gehört, und läuft als dieser Benutzer.
 
 Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 
-| Einstellung   | Vorgabe                 | Was es ist                                                  |
-| ------------- | ----------------------- | ----------------------------------------------------------- |
-| `PORT`        | `3000`                  | Der Port                                                    |
-| `DATA_DIR`    | `.data`, Image: `/data` | Datenbank, Server-Schlüssel, Seiten                         |
-| `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten                    |
-| `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt                       |
-| `PUBLIC_URL`  | `http://localhost:PORT` | Die Adresse für die Menschen, etwa die deines Reverse Proxy |
-| `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt                 |
-| `TRUST_PROXY` | `auto`                  | Wessen `X-Forwarded-For` zählt                              |
+| Einstellung   | Vorgabe                             | Was es ist                                                  |
+| ------------- | ----------------------------------- | ----------------------------------------------------------- |
+| `PORT`        | `3000`                              | Der Port                                                    |
+| `DATA_DIR`    | `.data`, Image: `/data`             | Datenbank, Server-Schlüssel, Seiten                         |
+| `SITES_DIR`   | `sites` in den Daten                | Die Seiten mit ihren Fassungen und Daten                    |
+| `INBOX_DIR`   | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                       |
+| `BACKUP_DIR`  | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen              |
+| `PUBLIC_URL`  | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy |
+| `ADMIN_EMAIL` | `admin@example.org`                 | Das erste Konto, beim ersten Start angelegt                 |
+| `TRUST_PROXY` | `auto`                              | Wessen `X-Forwarded-For` zählt                              |
 
 ## Ohne Docker ausprobieren
 

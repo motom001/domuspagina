@@ -18,7 +18,8 @@ LABEL org.opencontainers.image.title="DomusPagina" \
       org.opencontainers.image.description="One container for all the small pages of a home" \
       org.opencontainers.image.source="https://github.com/motom001/domuspagina" \
       org.opencontainers.image.licenses="Apache-2.0"
-ENV NODE_ENV=production DOMUSPAGINA_PORT=3000 DOMUSPAGINA_DATA_DIR=/data NODE_NO_WARNINGS=1
+ENV NODE_ENV=production DOMUSPAGINA_PORT=3000 DOMUSPAGINA_DATA_DIR=/data \
+    DOMUSPAGINA_BACKUP_DIR=/backup DOMUSPAGINA_BACKUP_MOUNTED=yes NODE_NO_WARNINGS=1
 # Alpine packages fresh at every build, and no npm, Yarn or Corepack: the image runs only node.
 RUN apk upgrade --no-cache \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
@@ -30,11 +31,12 @@ COPY package.json ./
 COPY public public
 COPY shared shared
 COPY server server
-RUN rm -f server/*.test.ts shared/*.test.ts && mkdir -p /data && chown node:node /data
+RUN rm -f server/*.test.ts shared/*.test.ts && mkdir -p /data /backup && chown node:node /data /backup
 ARG APP_VERSION=""
 ARG APP_COMMIT=""
 ARG APP_BUILT=""
 ENV DOMUSPAGINA_VERSION=$APP_VERSION DOMUSPAGINA_COMMIT=$APP_COMMIT DOMUSPAGINA_BUILT=$APP_BUILT
+# /backup is no volume on purpose: an anonymous one would be lost, and the Workbench says when none is mounted.
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \

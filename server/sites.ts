@@ -151,11 +151,19 @@ export class Sites {
   private looking: Promise<Found[]> | null = null;
   private checking: Promise<Found[]> | null = null;
   private inboxProblem = "";
+  /** A backup is being put back: nothing changes meanwhile. */
+  private held = false;
+  /** The inbox is left alone meanwhile. */
+  private quiet = false;
 
   constructor(o: SitesOptions) {
     this.o = o;
     mkdirSync(o.folder, { recursive: true });
     mkdirSync(o.inbox, { recursive: true });
+  }
+
+  get folder(): string {
+    return this.o.folder;
   }
 
   // On disk ----------------------------------------------------------------------------------------
@@ -285,6 +293,10 @@ export class Sites {
   // Changing -----------------------------------------------------------------------------------------
 
   private inTurn<T>(id: string, work: () => Promise<T>): Promise<T> {
+    if (this.held)
+      return Promise.reject(
+        new SiteError("A backup is being restored. Please try again in a moment.", 503),
+      );
     const next = (this.queues.get(id) ?? Promise.resolve()).then(work, work);
     this.queues.set(
       id,
@@ -483,7 +495,7 @@ export class Sites {
       const manifest = this.manifest(id);
       if (offline) {
         this.save(id, { ...state, offline });
-        this.runners.get(id)?.stop();
+        void this.runners.get(id)?.stop();
         this.runners.delete(id);
         this.failed.delete(id);
       } else {
@@ -518,7 +530,7 @@ export class Sites {
   remove(id: string): Promise<void> {
     return this.inTurn(id, async () => {
       const { name } = this.manifest(id);
-      this.runners.get(id)?.stop();
+      void this.runners.get(id)?.stop();
       this.runners.delete(id);
       this.logs.delete(id);
       rmSync(this.at(id), { recursive: true, force: true });
@@ -542,7 +554,7 @@ export class Sites {
           ...about,
           missing: missing.join(", "),
         });
-      before?.stop();
+      void before?.stop();
       this.runners.delete(id);
       return;
     }
@@ -571,7 +583,7 @@ export class Sites {
     try {
       await next.start();
     } catch (e) {
-      next.stop();
+      void next.stop();
       if (!before) this.failed.add(id);
       record(this.o.logger, "error", before ? "start-failed-old-stays" : "start-failed", {
         ...about,
@@ -582,7 +594,7 @@ export class Sites {
         `${(e as Error).message}${before ? " The version before keeps running." : ""}\n${tail}`,
       );
     }
-    before?.stop();
+    void before?.stop();
     this.failed.delete(id);
     this.runners.set(id, next);
     record(this.o.logger, "info", "answers", { ...about, ms: Date.now() - since });
@@ -724,6 +736,7 @@ export class Sites {
   }
   private async look(): Promise<Found[]> {
     const found: Found[] = [];
+    if (this.quiet) return found;
     // The oldest first, so that the newest of several files for one site is online in the end.
     const zips = readdirSync(this.o.inbox, { withFileTypes: true })
       .filter((e) => e.isFile() && /\.zip$/iu.test(e.name) && !e.name.startsWith("."))
@@ -733,6 +746,7 @@ export class Sites {
     for (const known of [this.seen, this.ready])
       for (const name of known.keys()) if (!zips.includes(name)) known.delete(name);
     for (const name of zips) {
+      if (this.quiet) break;
       const now = this.markOf(name);
       if (!now || this.taking.has(name)) continue;
       if (this.seen.get(name) !== now.mark) {
@@ -836,7 +850,47 @@ export class Sites {
 
   stop(): void {
     if (this.timer) clearInterval(this.timer);
-    for (const runner of this.runners.values()) runner.stop();
+    void this.halt();
+  }
+
+  // Backup -------------------------------------------------------------------------------------------
+
+  /** From now on nothing changes the sites; resolves once running changes are through. */
+  async hold(): Promise<void> {
+    this.quiet = true;
+    await this.looking;
+    this.held = true;
+    await Promise.all(this.queues.values());
+  }
+  release(): void {
+    this.held = false;
+    this.quiet = false;
+  }
+  /** Ends the server of every site; resolves once the processes are gone. */
+  async halt(): Promise<void> {
+    const runners = [...this.runners.values()];
     this.runners.clear();
+    await Promise.all(runners.map((runner) => runner.stop()));
+  }
+
+  /** The sealed settings of all sites, for a restore with another key. */
+  sealed(): { ref: string; purpose: string; value: string; title: string }[] {
+    return this.ids().flatMap((id) =>
+      Object.entries(this.state(id).settings).map(([key, value]) => ({
+        ref: `${id}:${key}`,
+        purpose: `site:${id}:${key}`,
+        value,
+        title: id,
+      })),
+    );
+  }
+  reseal(values: readonly { ref: string; before: string; value: string }[]): void {
+    for (const { ref, before, value } of values) {
+      const [id = "", ...rest] = ref.split(":");
+      const key = rest.join(":");
+      const state = this.state(id);
+      if (state.settings[key] === before)
+        this.save(id, { ...state, settings: { ...state.settings, [key]: value } });
+    }
   }
 }

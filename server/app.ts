@@ -24,6 +24,7 @@ import {
   signInHeaders,
   signInRedirect,
   type Handler,
+  type ProxyTrust,
   type RequestInfo,
   type ServerKey,
   type Store,
@@ -44,6 +45,7 @@ import { MANUAL_URL } from "../shared/manual.ts";
 import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
+import { createBackup, type BackupSetup } from "./backup.ts";
 import { germanLog, record } from "./events.ts";
 import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
@@ -73,6 +75,10 @@ export interface AppOptions {
   readonly rescueDir: string;
   /** The folder for new ZIP files. */
   readonly inboxDir: string;
+  /** What the backup needs; without it (in tests) there is none. */
+  readonly backup?: BackupSetup;
+  /** Whose word counts for the address of a request, as the server has it. */
+  readonly trust?: ProxyTrust;
   /** Where the technical log goes besides the Workbench; default the console. */
   readonly out?: (line: string) => void;
 }
@@ -86,11 +92,13 @@ export function createApp({
   sitesDir,
   inboxDir,
   rescueDir,
+  backup: backupSetup,
+  trust,
   out,
 }: AppOptions) {
   const clock = Date.now;
   const settings = store.settings;
-  const log = createLog({ modules: ["sites", "assistant"], ...(out ? { out } : {}) });
+  const log = createLog({ modules: ["sites", "assistant", "backup"], ...(out ? { out } : {}) });
 
   // Accounts and sign-in.
   const audit = new AuditLog(store, clock);
@@ -181,6 +189,19 @@ export function createApp({
     version,
     logger: log.module("assistant"),
   });
+  const backup = backupSetup
+    ? createBackup({
+        setup: backupSetup,
+        sites,
+        passwords,
+        secondFactor,
+        authenticate,
+        publicUrl,
+        version,
+        ...(trust === undefined ? {} : { trust }),
+        logger: log.module("backup"),
+      })
+    : null;
   const versions = createVersionsServer({
     build: { name: APP.name, version, built: build.built, commit: build.commit, repository },
     libraries: Object.fromEntries(
@@ -246,6 +267,7 @@ export function createApp({
           }));
         },
       },
+      ...(backup ? [backup.overview] : []),
     ],
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
@@ -254,6 +276,7 @@ export function createApp({
       rule("*", "/api/rights*", "rights"),
       rule("*", "/api/inbox", "inbox"),
       rule("*", "/api/assistant", "assistant"),
+      ...(backup?.rules ?? []),
       ...versions.rules,
       ...logServer.rules,
     ],
@@ -276,7 +299,7 @@ export function createApp({
   };
 
   /** The JSON routes, for signed-in people only. */
-  const api: Handler = async (request) => {
+  const api: Handler = async (request, info) => {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return null;
     if (url.pathname === "/api/status") return json({ state: "running", version });
@@ -290,6 +313,7 @@ export function createApp({
           ? json({ apps: await apps(who.account.id) })
           : null) ??
         (await workbench.guard(request)) ??
+        (await backup?.handler(request, info)) ??
         (await siteRoutes(request)) ??
         (await roleRoutes(request)) ??
         (await (
@@ -380,6 +404,13 @@ export function createApp({
   const handler: Handler = async (request, info: RequestInfo) => {
     people.set(request, sessionOf(sessions, request, info));
     const path = new URL(request.url).pathname;
+    // While a backup is put back nothing may change; its own page goes on.
+    if (
+      backup?.busy() &&
+      !/^\/api\/(status$|backup(\/|$))/u.test(path) &&
+      (/^\/(s|mcp|upload)(\/|$)/u.test(path) || !["GET", "HEAD"].includes(request.method))
+    )
+      return json({ error: "A backup is being restored. Please try again in a moment." }, 503);
     // A site's page never reaches the routes of the app through its own address, and the other way round.
     if (path.startsWith("/s/")) return pagesOfSites(request, info);
     // "My account" is a page in the browser; `pages` would answer with its plain one.
@@ -389,7 +420,15 @@ export function createApp({
       path === "/mcp" ? "CustosHome" : path.startsWith("/upload/") ? "" : await signedIn(request);
     return log.withContext(
       { request: randomUUID().slice(0, 8), ...(account ? { account } : {}) },
-      () => chain(assistant, upload, pages, api, start)(request, info),
+      () =>
+        chain(
+          assistant,
+          upload,
+          ...(backup ? [backup.emergencyPage] : []),
+          pages,
+          api,
+          start,
+        )(request, info),
     );
   };
 
@@ -399,6 +438,7 @@ export function createApp({
     log,
     sites,
     rescue,
+    backup,
 
     /** The first account, once: an admin whose password is shown only now. */
     async firstAccount(email: string, password: string): Promise<boolean> {

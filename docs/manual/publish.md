@@ -37,7 +37,7 @@ A broken ZIP file is refused at once in both cases. What the assistant publishes
 
 Open the site in the Workbench. Open the part **Versions**: there are the last ten, with date and where each came from. Press **Go back to this**, and that version is online again.
 
-On the disk they are in the data folder under `sites/<id>/versions`. This is no backup, because everything is in the same data folder: [back it up as a whole](setup.md#back-up).
+On the disk they are in the data folder under `sites/<id>/versions`. This is no backup, because everything is in the same data folder: [how to back up DomusPagina](backup.md).
 
 What the site has saved itself stays as it is: going back changes the files, not the data. If a new version has rebuilt its database, the older one may not understand it.
 

@@ -132,7 +132,7 @@ export class Runner {
       : `The site did not answer on SITE_PORT within ${START_MS / 1000} seconds.`;
     this.note(reason);
     this.state = "failed";
-    this.kill();
+    void this.kill();
     throw new Error(reason);
   }
 
@@ -154,20 +154,26 @@ export class Runner {
     this.timer.unref();
   }
 
-  private kill(): void {
+  private kill(): Promise<void> {
     const child = this.child;
     this.child = null;
-    if (!child) return;
+    if (!child) return Promise.resolve();
     child.kill("SIGTERM");
     const hard = setTimeout(() => child.kill("SIGKILL"), 5000);
     hard.unref();
-    child.once("exit", () => clearTimeout(hard));
+    return new Promise((resolve) =>
+      child.once("exit", () => {
+        clearTimeout(hard);
+        resolve();
+      }),
+    );
   }
 
-  stop(): void {
+  /** Resolves once the process is gone. */
+  stop(): Promise<void> {
     this.ended = true;
     this.state = "stopped";
     if (this.timer) clearTimeout(this.timer);
-    this.kill();
+    return this.kill();
   }
 }

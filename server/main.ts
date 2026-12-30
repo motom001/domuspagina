@@ -26,13 +26,16 @@ const startup = new Startup({
 const early = await listenEarly(startup, { port, trust });
 try {
   startup.step("database");
-  const { app, signIn } = await startApp();
+  // The answer about the restore reaches the page first; then the container starts anew.
+  const restart = () => void setTimeout(() => process.kill(process.pid, "SIGTERM"), 4000);
+  const { app, signIn } = await startApp({ trust, restart });
   const page = siteFiles({ folder: fileURLToPath(new URL("../dist", import.meta.url)) });
   early.serve(nodeListener(chain(app.handler, page), { trust, onError: (e) => console.error(e) }));
   // The container stops: the sites end with it.
   for (const signal of ["SIGTERM", "SIGINT"] as const)
     process.once(signal, () => {
       app.rescue.stop();
+      app.backup?.stop();
       app.sites.stop();
       process.exit(0);
     });

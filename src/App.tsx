@@ -62,6 +62,7 @@ import { MANUAL_URL } from "../shared/manual.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
+import { BackupArea } from "./Backup.tsx";
 import { Home } from "./Home.tsx";
 import { InboxPage } from "./Inbox.tsx";
 import { PersonRoles, RightsPage, RoleList, RolePage } from "./Roles.tsx";
@@ -254,6 +255,8 @@ function WorkbenchPage({
         return { page: <InboxPage texts={texts} narrow={narrow} /> };
       case "assistant":
         return { page: <AssistantPage texts={texts} narrow={narrow} /> };
+      case "backup":
+        return { page: <BackupArea {...props} wanted={where.search} /> };
       case "users":
         return {
           list: (

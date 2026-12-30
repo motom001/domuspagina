@@ -18,6 +18,13 @@ export const sitesDir = resolve(setting("SITES_DIR") ?? `${dataDir}/sites`);
 /** INBOX_DIR: where new ZIP files are dropped; default `inbox` in the data folder. */
 export const inboxDir = resolve(setting("INBOX_DIR") ?? `${dataDir}/inbox`);
 /**
+ * BACKUP_DIR: where the backups go; `/backup` in the image, otherwise `backups` in the data folder. It never lies in
+ * the folder of the sites.
+ */
+export const backupDir = resolve(setting("BACKUP_DIR") ?? `${dataDir}/backups`);
+/** BACKUP_MOUNTED: set by the image, not by people: the folder for the backups must be mounted. */
+export const backupMounted = setting("BACKUP_MOUNTED") === "yes";
+/**
  * VERSION, COMMIT, BUILT: set by the image's build, not by people. Without them it is the version of
  * `package.json`, which stays the same between two releases.
  */

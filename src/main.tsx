@@ -8,6 +8,7 @@ import "@basis-app/workbench/users.css";
 import "@basis-app/workbench/log.css";
 import "@basis-app/workbench/versions.css";
 import "@basis-app/workbench/account.css";
+import "@basis-app/workbench/backup.css";
 import "./app.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
