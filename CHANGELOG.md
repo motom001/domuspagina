@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/motom001/domuspagina/compare/v0.7.0...v0.8.0) (2026-12-30)
+
+
+### Features
+
+* open a site without sign-in at home only ([#36](https://github.com/motom001/domuspagina/issues/36)) ([672ab22](https://github.com/motom001/domuspagina/commit/672ab221cd7a65f5bf9cbabcc8349fc0c7d678ef))
+
 ## [0.7.0](https://github.com/motom001/domuspagina/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
