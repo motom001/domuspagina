@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/motom001/domuspagina/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* choose whether new versions go online at once, and an even Workbench ([#16](https://github.com/motom001/domuspagina/issues/16)) ([476ece8](https://github.com/motom001/domuspagina/commit/476ece8aa0a553e02c282c1160415a9ec92b1050)), refs [#12](https://github.com/motom001/domuspagina/issues/12) [#13](https://github.com/motom001/domuspagina/issues/13)
+
 ## [0.2.0](https://github.com/motom001/domuspagina/compare/v0.1.0...v0.2.0) (2026-12-30)
 
 
