@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -28,7 +28,7 @@ describe("the port for the home network with a certificate", () => {
   const make = (name: string) =>
     execFileSync(
       "openssl",
-      `req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 30 -subj /CN=${name}.example.org -keyout ${file(`${name}.key`)} -out ${file(`${name}.crt`)}`.split(
+      `req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 30 -subj /CN=${name}.example.org -addext subjectAltName=DNS:home.example.org -keyout ${file(`${name}.key`)} -out ${file(`${name}.crt`)}`.split(
         " ",
       ),
       { stdio: "ignore" },
@@ -40,7 +40,9 @@ describe("the port for the home network with a certificate", () => {
   /** The name in the certificate the port shows, or `null` when it does not answer. */
   const shown = (port: number) =>
     new Promise<string | null>((done) => {
-      const socket = connect({ port, host: "127.0.0.1", rejectUnauthorized: false }, () => {
+      const ca = ["one.crt", "two.crt"].map((name) => readFileSync(file(name)));
+      const servername = "home.example.org";
+      const socket = connect({ port, host: "127.0.0.1", servername, ca }, () => {
         done(new X509Certificate(socket.getPeerCertificate().raw).subject);
         socket.destroy();
       }).on("error", () => done(null));
