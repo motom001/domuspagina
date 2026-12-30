@@ -9,7 +9,9 @@ COPY public public
 COPY shared shared
 COPY server server
 COPY src src
-RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+# From the image workflow of basis-app: every image has its own version, so an open page notices a new one.
+ARG APP_VERSION=""
+RUN VITE_VERSION="$APP_VERSION" npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:26-alpine
 LABEL org.opencontainers.image.title="DomusPagina" \
@@ -29,6 +31,10 @@ COPY public public
 COPY shared shared
 COPY server server
 RUN rm -f server/*.test.ts shared/*.test.ts && mkdir -p /data && chown node:node /data
+ARG APP_VERSION=""
+ARG APP_COMMIT=""
+ARG APP_BUILT=""
+ENV DOMUSPAGINA_VERSION=$APP_VERSION DOMUSPAGINA_COMMIT=$APP_COMMIT DOMUSPAGINA_BUILT=$APP_BUILT
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s \

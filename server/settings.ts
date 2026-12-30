@@ -17,5 +17,14 @@ export const adminEmail = setting("ADMIN_EMAIL") ?? "admin@example.org";
 export const sitesDir = resolve(setting("SITES_DIR") ?? `${dataDir}/sites`);
 /** INBOX_DIR: where new ZIP files are dropped; default `inbox` in the data folder. */
 export const inboxDir = resolve(setting("INBOX_DIR") ?? `${dataDir}/inbox`);
+/**
+ * VERSION, COMMIT, BUILT: set by the image's build, not by people. Without them it is the version of
+ * `package.json`, which stays the same between two releases.
+ */
+export const build = {
+  version: setting("VERSION"),
+  commit: setting("COMMIT") ?? null,
+  built: setting("BUILT") ?? null,
+};
 /** TRUST_PROXY: whose X-Forwarded-For counts; default `auto`. */
 export const trustProxy = setting("TRUST_PROXY");

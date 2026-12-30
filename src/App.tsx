@@ -182,7 +182,13 @@ export function App({
         ) : atHome ? (
           <Home texts={texts} />
         ) : (
-          <WorkbenchPage router={router} me={me} texts={texts} look={look} />
+          <WorkbenchPage
+            router={router}
+            reachability={reachability}
+            me={me}
+            texts={texts}
+            look={look}
+          />
         )}
       </main>
     </div>
@@ -192,11 +198,13 @@ export function App({
 /** The Workbench with the app's own areas and the standard ones; it loads only what admins may see. */
 function WorkbenchPage({
   router,
+  reachability,
   me,
   texts,
   look,
 }: {
   readonly router: Router;
+  readonly reachability: Reachability;
   readonly me: Me;
   readonly texts: Texts;
   readonly look: ReturnType<typeof useLook>;
@@ -205,7 +213,7 @@ function WorkbenchPage({
   const location = parseLocation(areas, where.pathname, where.search);
   const { area } = location;
   const frame = useFrame(loadFrame);
-  const overview = useOverview(api.overview);
+  const overview = useOverview(api.overview, true, { reachability });
   const view = useView(api.view, areas);
   const narrow = useNarrow(PHONE_UP_TO);
   const users = useUsers(api.users);

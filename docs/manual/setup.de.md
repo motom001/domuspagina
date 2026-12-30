@@ -48,7 +48,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar.
+Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar. Offene Seiten von DomusPagina zeigen oben einen Balken, solange der Server weg ist, und einen mit **Seite neu laden**, sobald die neue Version läuft.
 
 ## Sichern
 
