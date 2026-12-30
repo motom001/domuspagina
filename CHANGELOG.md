@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/motom001/domuspagina/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* back up and restore without a second container ([#31](https://github.com/motom001/domuspagina/issues/31)) ([37c486a](https://github.com/motom001/domuspagina/commit/37c486af69a3518d8ffabcb971d307e1a8b78a1d)), refs [#30](https://github.com/motom001/domuspagina/issues/30)
+
 ## [0.6.0](https://github.com/motom001/domuspagina/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 
