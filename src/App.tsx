@@ -55,9 +55,11 @@ import {
   type Router,
   type Texts,
 } from "@basis-app/workbench";
-import { APP } from "../shared/app.ts";
+import { isAccountPage } from "../shared/account.ts";
+import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import { TEXTS } from "../shared/texts.ts";
+import { AccountPage } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
 import { Home } from "./Home.tsx";
 import { SiteList, SitePage } from "./Sites.tsx";
@@ -102,27 +104,31 @@ export function App({
 }) {
   const where = router.useLocation();
   const manages = me.adminAreas === null || me.adminAreas.length > 0;
-  // Without the right to manage anything there is only the work area, whatever the address says.
-  const atHome = where.pathname === "/" || !manages;
+  const account = isAccountPage(where.pathname);
+  // Without the right to manage anything there are only the work area and My account.
+  const atHome = !account && (where.pathname === "/" || !manages);
   const look = useLook(api.look);
-  const { look: chosen, texts: packs } = useLanguage(api.language);
+  const own = useLanguage(api.language);
+  const { look: chosen, texts: packs } = own;
   const language = chosen?.language ?? (navigator.language.startsWith("de") ? "de" : "en");
   const texts = useMemo(() => createTexts(language, { ...TEXTS, ...packs }), [language, packs]);
   const german = language.startsWith("de");
   const { area } = parseLocation(areas, where.pathname, where.search);
 
   useEffect(() => {
-    if (!manages) router.go("/", true);
-  }, [manages, router]);
+    if (!manages && !account) router.go("/", true);
+  }, [account, manages, router]);
   useEffect(() => {
     document.documentElement.lang = language;
-    const title = atHome
-      ? "home.name"
-      : areas.get(area)
-        ? `workbench.area.${area}.name`
-        : "workbench.name";
+    const title = account
+      ? "workbench.account.title"
+      : atHome
+        ? "home.name"
+        : areas.get(area)
+          ? `workbench.area.${area}.name`
+          : "workbench.name";
     document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
-  }, [area, atHome, language, look.look?.brand, texts]);
+  }, [account, area, atHome, language, look.look?.brand, texts]);
 
   return (
     <div className="app">
@@ -141,7 +147,7 @@ export function App({
             ? [{ id: "workbench", label: texts.t("workbench.name"), href: "/workbench" }]
             : []),
         ]}
-        current={atHome ? "home" : "workbench"}
+        {...(account ? {} : { current: atHome ? "home" : "workbench" })}
         account={{
           name: me.account.name,
           detail: me.account.email,
@@ -151,7 +157,15 @@ export function App({
         texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
       />
       <main className="app-main">
-        {atHome ? (
+        {account ? (
+          <AccountPage
+            texts={texts}
+            router={router}
+            person={me.account.id}
+            look={look}
+            language={own}
+          />
+        ) : atHome ? (
           <Home texts={texts} />
         ) : (
           <WorkbenchPage router={router} me={me} texts={texts} look={look} />
@@ -277,7 +291,7 @@ function WorkbenchPage({
       navNote={<HiddenNote view={view} areas={areas} texts={texts} managed={frame.managed} />}
       content={content}
       person={me.account.id}
-      storagePrefix={`${APP.prefix.toLowerCase()}:`}
+      storagePrefix={STORAGE_PREFIX}
     />
   );
 }

@@ -33,6 +33,7 @@ import {
   installedVersion,
   rule,
 } from "@basis-app/workbench/server";
+import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import type { AppTile } from "../shared/sites.ts";
@@ -231,7 +232,8 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
   /** The page itself opens only after sign-in. */
   const start: Handler = async (request) => {
     const { pathname } = new URL(request.url);
-    if (pathname !== "/" && !/^\/workbench(\/|$)/u.test(pathname)) return null;
+    if (pathname !== "/" && !/^\/workbench(\/|$)/u.test(pathname) && !isAccountPage(pathname))
+      return null;
     return (await session(request)) ? null : signInRedirect(request);
   };
 
@@ -274,6 +276,8 @@ export function createApp({ store, key, publicUrl, sitesDir, inboxDir, out }: Ap
     const path = new URL(request.url).pathname;
     // A site's page never reaches the routes of the app through its own address, and the other way round.
     if (path.startsWith("/s/")) return pagesOfSites(request, info);
+    // "My account" is a page in the browser; `pages` would answer with its plain one.
+    if (request.method === "GET" && isAccountPage(path)) return start(request, info);
     // Every entry in the log names the request and who asked.
     const account =
       path === "/mcp" ? "CustosHome" : path.startsWith("/upload/") ? "" : await signedIn(request);

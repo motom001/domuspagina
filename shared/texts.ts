@@ -61,6 +61,7 @@ const en = {
   "assistant.once":
     "Copy this block into the settings of the DomusPagina package in CustosHome. It is shown only now.",
   "home.name": "Apps",
+  "account.back": "Back to the apps",
   "home.empty": "Nothing has been published yet.",
   "home.failed": "The apps could not be loaded. They are tried again by themselves.",
   "home.newTab": "opens in a new tab",
@@ -169,6 +170,7 @@ const de: Record<keyof typeof en, string> = {
   "assistant.once":
     "Kopiere diesen Block in die Einstellungen des Pakets DomusPagina in CustosHome. Er wird nur jetzt gezeigt.",
   "home.name": "Anwendungen",
+  "account.back": "Zurück zu den Anwendungen",
   "home.empty": "Es ist noch nichts veröffentlicht.",
   "home.failed":
     "Die Anwendungen ließen sich nicht laden. Es wird von selbst noch einmal versucht.",
