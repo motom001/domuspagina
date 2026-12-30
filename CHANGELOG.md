@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/motom001/domuspagina/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* rights as an area of their own in the Workbench ([#25](https://github.com/motom001/domuspagina/issues/25)) ([39aafcd](https://github.com/motom001/domuspagina/commit/39aafcd67d287130130750317fe4d2895553ce7b)), refs [#24](https://github.com/motom001/domuspagina/issues/24)
+
 ## [0.4.0](https://github.com/motom001/domuspagina/compare/v0.3.0...v0.4.0) (2026-12-30)
 
 
