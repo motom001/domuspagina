@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: wer die Pflanzen gießt, welche Tonne morgen rauskommt, was die Familie gern isst. Du legst eine Seite hinein, und alle mit einem Konto öffnen sie unter derselben Adresse.
+DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: wer die Pflanzen gießt, welche Tonne morgen rauskommt, was die Familie gern isst. Du legst eine Seite hinein, und bestimmst, wer sie öffnen darf, alles unter derselben Adresse.
 
 ![Die Startseite mit vier Anwendungen als Kacheln](images/apps-de.png)
 
@@ -15,6 +15,7 @@ DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: 
 | eine eigene Seite bauen                           | [Deine erste Seite](first-site.de.md)            |
 | eine neue Fassung online stellen oder zurückgehen | [Veröffentlichen und zurückgehen](publish.de.md) |
 | jemanden hereinlassen                             | [Benutzer](people.de.md)                         |
+| festlegen, wer welche Seite öffnen darf           | [Rollen und Zugriff](roles.de.md)                |
 | einen KI-Assistenten veröffentlichen lassen       | [Der Assistent](assistant.de.md)                 |
 | Aussehen, Sprache oder Region ändern              | [Aussehen, Sprache und Region](customise.de.md)  |
 | herausfinden, warum etwas nicht klappt            | [Wenn etwas nicht klappt](problems.de.md)        |

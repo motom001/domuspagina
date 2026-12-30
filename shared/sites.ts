@@ -1,4 +1,5 @@
 /** What browser and server both know about sites. */
+import type { Access } from "./access.ts";
 
 /** So many versions of a site stay. */
 export const KEEP = 10;
@@ -71,6 +72,8 @@ export type Waiting =
 export interface SitesAnswer {
   readonly sites: readonly SiteInfo[];
   readonly waiting: readonly Waiting[];
+  /** The names of the roles, to say who may open a site. */
+  readonly roles: readonly { readonly id: string; readonly name: string }[];
   /** The choice for sites without one of their own. */
   readonly inbox: InboxMode;
 }
@@ -83,6 +86,7 @@ export interface SiteInfo {
   readonly current: number;
   /** The site's own choice for the inbox; `null`: as chosen for all sites. */
   readonly inbox: InboxMode | null;
+  readonly access: Access;
   readonly versions: readonly Version[];
   readonly settings: readonly (SettingInfo & {
     readonly value: string;

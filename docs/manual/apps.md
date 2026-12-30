@@ -11,7 +11,7 @@ For everyone who uses the pages of the home. You need the address of your DomusP
 
 ## Every day
 
-After you sign in, all apps are there as tiles. Tap one: it opens in a new tab, and the tiles stay open behind it. New apps show up by themselves, you do not have to reload.
+After you sign in, all apps that are open to you are there as tiles. Tap one: it opens in a new tab, and the tiles stay open behind it. New apps show up by themselves, you do not have to reload.
 
 <img src="images/apps-phone-en.png" width="300" alt="The apps on the phone, one below the other">
 

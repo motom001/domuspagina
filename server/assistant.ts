@@ -15,7 +15,7 @@ import type { Keys } from "./keys.ts";
 import { SiteError, type Files, type Sites } from "./sites.ts";
 
 const MANIFEST =
-  'Every site has a site.json at the top: {"id": "budget", "name": "Budget", "description": "…", "files": "public", "start": "server.mjs", "settings": [{"key": "API_TOKEN", "name": "…", "help": "…", "secret": true, "required": true}]}. "files" is the folder served as it is (index.html first). "start" is optional: one Node.js file that listens on 127.0.0.1 at process.env.SITE_PORT and answers what is no file; bundle npm packages into it, native modules do not run. It may write only to the folder process.env.SITE_DATA (node:sqlite works); settings arrive as environment variables. The page is reached at /s/<id>/, so use relative addresses.';
+  'Every site has a site.json at the top: {"id": "budget", "name": "Budget", "description": "…", "files": "public", "start": "server.mjs", "settings": [{"key": "API_TOKEN", "name": "…", "help": "…", "secret": true, "required": true}]}. "files" is the folder served as it is (index.html first). "start" is optional: one Node.js file that listens on 127.0.0.1 at process.env.SITE_PORT and answers what is no file; bundle npm packages into it, native modules do not run. It may write only to the folder process.env.SITE_DATA (node:sqlite works); settings arrive as environment variables. The page is reached at /s/<id>/, so use relative addresses. A person decides in the Workbench who may open it; some sites are open without sign-in, so show what visitors typed only as text, never as HTML. The server learns the visitor from the headers x-site-signed-in (yes or no) and, when signed in, x-site-user, x-site-email (each encodeURIComponent) and x-site-roles (names, each encodeURIComponent, joined by commas); the page in the browser gets the same from fetch("_person") as {signedIn, name, email, roles}.';
 const site = { type: "string", pattern: "^[a-z][a-z0-9-]{0,39}$", description: "Id of the site." };
 const note = { type: "string", maxLength: 200, description: "One line: what is new." };
 
@@ -118,7 +118,7 @@ const line = (s: SiteInfo) => {
   const missing = s.settings.filter((x) => x.required && !x.set).map((x) => x.name);
   return `${s.id} (${s.name}): ${s.state}, version ${s.current}${
     missing.length ? `, a person must still fill in: ${missing.join(", ")}` : ""
-  }; earlier versions: ${
+  }${s.access.public ? "; open to everybody without sign-in" : ""}; earlier versions: ${
     s.versions
       .filter((v) => v.number !== s.current)
       .map((v) => v.number)

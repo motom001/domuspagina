@@ -8,7 +8,7 @@ Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner
 
 - **Eine neue Fassung in Sekunden:** eine ZIP-Datei schicken oder nur die geänderten Dateien. Die neue Fassung übernimmt, sobald sie antwortet; startet sie nicht, bleibt die alte.
 - **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
-- **Eine Anmeldung für alle Seiten:** Die Seiten sind nur für Menschen mit Konto offen.
+- **Eine Anmeldung für alle Seiten, und du bestimmst, wer was sieht:** Rollen legen fest, wer welche Seite öffnen darf. Ohne Anmeldung ist eine Seite nur offen, wenn du es so einstellst.
 - **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
 - **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 

@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-DomusPagina is one container for all the small pages of a home: who waters the plants, which bin goes out tomorrow, what the family likes to eat. You put a page in, everyone with an account opens it at the same address.
+DomusPagina is one container for all the small pages of a home: who waters the plants, which bin goes out tomorrow, what the family likes to eat. You put a page in, and you choose who may open it, all at the same address.
 
 ![The start page with four apps as tiles](images/apps-en.png)
 
@@ -15,6 +15,7 @@ DomusPagina is one container for all the small pages of a home: who waters the p
 | build a page of your own              | [Your first site](first-site.md)          |
 | put a new version online, or go back  | [Publish and go back](publish.md)         |
 | let somebody else in                  | [People](people.md)                       |
+| choose who may open which site        | [Roles and access](roles.md)              |
 | let an AI assistant publish           | [The assistant](assistant.md)             |
 | change look, language or region       | [Look, language and region](customise.md) |
 | find out why something does not work  | [When something goes wrong](problems.md)  |

@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](people.de.md)
 
-Everyone with an account sees all apps. Only people with the right to manage see the Workbench. There is no way yet to show an app to some people only.
+Everyone with an account sees the apps that are open to them, at first all of them. To show an app to some people only, or to everybody without sign-in, see [Roles and access](roles.md). Only people with the right to manage see the Workbench.
 
 ![The area Users in the Workbench](images/people-en.png)
 
