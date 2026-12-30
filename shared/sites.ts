@@ -36,7 +36,9 @@ export interface Version {
   readonly bytes: number;
 }
 
-export type RunState = "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings";
+/** `offline`: a person took the site offline; it stays so until a person puts it online again. */
+export type RunState =
+  "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings" | "offline";
 
 /** What everyone who is signed in sees of a site, as a tile of the work area. */
 export interface AppTile {
@@ -98,6 +100,13 @@ export interface SiteInfo {
 export type Found =
   | {
       readonly what: "published";
+      readonly file: string;
+      readonly name: string;
+      readonly version: number;
+    }
+  /** A new version of a site that is offline, and stays so. */
+  | {
+      readonly what: "stored";
       readonly file: string;
       readonly name: string;
       readonly version: number;

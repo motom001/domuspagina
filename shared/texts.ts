@@ -29,6 +29,9 @@ const en = {
   "sites.takeover": "Take over",
   "sites.open": "Open",
   "sites.restart": "Restart",
+  "sites.offline": "Take offline",
+  "sites.offline.text":
+    "This site is offline. Nobody can open it, and new versions are only stored, until you put it online again.",
   "sites.remove": "Remove site",
   "sites.remove.sure": "Remove for good",
   "sites.cancel": "Cancel",
@@ -39,8 +42,10 @@ const en = {
   "sites.state.stopped": "stopped",
   "sites.state.failed": "does not start",
   "sites.state.needs-settings": "settings missing",
+  "sites.state.offline": "offline",
   "sites.settings": "Settings",
   "sites.settings.save": "Save and restart",
+  "sites.settings.save.offline": "Save",
   "sites.settings.kept": "saved, stays hidden",
   "sites.settings.required": "needed",
   "sites.versions": "Versions",
@@ -55,6 +60,10 @@ const en = {
     "starts the current version again, for example when the site hangs. Its data stays.",
   "sites.actions.restart.files":
     "is not needed here: this site is only files, without a server of its own.",
+  "sites.actions.offline":
+    "stops the site and hides it from everybody until you put it online again. Versions, data, settings and rights stay.",
+  "sites.actions.online":
+    "starts the site with the current version and opens it again to everyone who may open it.",
   "sites.actions.remove":
     "deletes the site with all its versions and data. You are asked once more before that.",
   "sites.remove.ask":
@@ -79,7 +88,7 @@ const en = {
   "sites.inbox.publish": "Put it online at once",
   "sites.inbox.ask": "Show it first and wait",
   "sites.inbox.help":
-    "The choice for all sites is under Settings, Inbox. Changes by the assistant and uploads in the browser always go online at once.",
+    "The choice for all sites is under Settings, Inbox. Changes by the assistant and uploads in the browser go online at once, unless the site is offline.",
   "sites.notice.waiting": "{name}: a new version is ready in the inbox.",
   "sites.notice.look": "Have a look",
   "inbox.lead":
@@ -101,7 +110,7 @@ const en = {
   "sites.log": "What the site wrote",
   "sites.log.empty": "Nothing yet.",
   "assistant.lead":
-    "With this key CustosHome passes the tools of DomusPagina on to the assistant. It can publish and restart sites and go back to earlier versions. It cannot read secret settings, remove sites or change who may open them.",
+    "With this key CustosHome passes the tools of DomusPagina on to the assistant. It can publish and restart sites and go back to earlier versions. It cannot read secret settings, take sites offline or remove them, or change who may open them.",
   "assistant.none": "There is no key yet.",
   "assistant.made": "There is a key, made on",
   "assistant.create": "Create key",
@@ -120,6 +129,7 @@ const en = {
   "sites.checking": "Looking …",
   "sites.check.nothing": "Nothing new in the inbox. Looked at {time}.",
   "sites.found.published": "{file}: {name}, version {version} is online.",
+  "sites.found.stored": "{file}: {name}, version {version} is stored. The site stays offline.",
   "sites.found.refused": "{file} was refused: {reason}",
   "sites.found.copying": "{file} is still being copied and is taken over after that.",
   "sites.found.waiting": "{file}: a new version of {name} is ready. You can put it online below.",
@@ -131,7 +141,7 @@ const en = {
   "log.check": "Looking for new versions in the inbox",
   "log.check-nothing": "Looked for new versions, found nothing new",
   "log.check-found":
-    "Looked for new versions: {published} published, {refused} refused, {waiting} waiting",
+    "Looked for new versions: {taken} taken over, {refused} refused, {waiting} waiting",
   "log.zip-found": "Found a new package in the inbox: {file}",
   "log.zip-loaded": "Loaded package {file} ({size}, files: {files})",
   "log.zip-waiting": "{name}: a new version waits in the inbox: {file}",
@@ -150,6 +160,9 @@ const en = {
   "log.site-new": "New site {name}: version {version} is online",
   "log.published":
     "{name}: version {version} is online instead of {before} (files changed: {changed}, added: {added}, removed: {removed})",
+  "log.version-stored": "{name}: version {version} is stored, the site stays offline",
+  "log.went-offline": "{name}: taken offline",
+  "log.went-online": "{name}: online again with version {version}",
   "log.version-cleared": "{name}: old version {version} cleared away, the last {keep} stay",
   "log.start-failed": "{name}: version {version} does not start",
   "log.start-failed-old-stays":
@@ -265,6 +278,9 @@ const de: Record<keyof typeof en, string> = {
   "sites.takeover": "Übernehmen",
   "sites.open": "Öffnen",
   "sites.restart": "Neu starten",
+  "sites.offline": "Offline nehmen",
+  "sites.offline.text":
+    "Diese Seite ist offline. Niemand kann sie öffnen, und neue Fassungen werden nur abgelegt, bis du sie wieder online stellst.",
   "sites.remove": "Seite entfernen",
   "sites.remove.sure": "Endgültig entfernen",
   "sites.cancel": "Abbrechen",
@@ -275,8 +291,10 @@ const de: Record<keyof typeof en, string> = {
   "sites.state.stopped": "angehalten",
   "sites.state.failed": "startet nicht",
   "sites.state.needs-settings": "Einstellungen fehlen",
+  "sites.state.offline": "offline",
   "sites.settings": "Einstellungen",
   "sites.settings.save": "Speichern und neu starten",
+  "sites.settings.save.offline": "Speichern",
   "sites.settings.kept": "gespeichert, bleibt verborgen",
   "sites.settings.required": "nötig",
   "sites.versions": "Fassungen",
@@ -291,6 +309,10 @@ const de: Record<keyof typeof en, string> = {
     "startet die aktuelle Fassung noch einmal, etwa wenn die Seite hängt. Ihre Daten bleiben.",
   "sites.actions.restart.files":
     "ist hier nicht nötig: Diese Seite besteht nur aus Dateien, ohne eigenen Server.",
+  "sites.actions.offline":
+    "hält die Seite an und verbirgt sie vor allen, bis du sie wieder online stellst. Fassungen, Daten, Einstellungen und Berechtigungen bleiben.",
+  "sites.actions.online":
+    "startet die Seite mit der aktuellen Fassung und öffnet sie wieder für alle, die sie öffnen dürfen.",
   "sites.actions.remove":
     "löscht die Seite mit allen Fassungen und Daten. Vorher wirst du noch einmal gefragt.",
   "sites.remove.ask":
@@ -315,7 +337,7 @@ const de: Record<keyof typeof en, string> = {
   "sites.inbox.publish": "Sofort online stellen",
   "sites.inbox.ask": "Erst anzeigen und warten",
   "sites.inbox.help":
-    "Was für alle Seiten gilt, steht unter Einstellungen, Eingang. Änderungen durch den Assistenten und das Hochladen im Browser gehen immer sofort online.",
+    "Was für alle Seiten gilt, steht unter Einstellungen, Eingang. Änderungen durch den Assistenten und das Hochladen im Browser gehen sofort online, außer die Seite ist offline.",
   "sites.notice.waiting": "{name}: Im Eingang liegt eine neue Fassung bereit.",
   "sites.notice.look": "Ansehen",
   "inbox.lead":
@@ -337,7 +359,7 @@ const de: Record<keyof typeof en, string> = {
   "sites.log": "Was die Seite geschrieben hat",
   "sites.log.empty": "Noch nichts.",
   "assistant.lead":
-    "Mit diesem Schlüssel reicht CustosHome die Werkzeuge von DomusPagina an den Assistenten weiter. Er kann Seiten veröffentlichen, neu starten und frühere Fassungen zurückholen. Geheime Einstellungen lesen, Seiten entfernen oder ändern, wer sie öffnen darf, kann er nicht.",
+    "Mit diesem Schlüssel reicht CustosHome die Werkzeuge von DomusPagina an den Assistenten weiter. Er kann Seiten veröffentlichen, neu starten und frühere Fassungen zurückholen. Geheime Einstellungen lesen, Seiten offline nehmen oder entfernen oder ändern, wer sie öffnen darf, kann er nicht.",
   "assistant.none": "Es gibt noch keinen Schlüssel.",
   "assistant.made": "Es gibt einen Schlüssel, angelegt am",
   "assistant.create": "Schlüssel anlegen",
@@ -356,6 +378,7 @@ const de: Record<keyof typeof en, string> = {
   "sites.checking": "Wird gesucht …",
   "sites.check.nothing": "Nichts Neues im Eingang. Gesucht um {time}.",
   "sites.found.published": "{file}: {name}, Fassung {version} ist online.",
+  "sites.found.stored": "{file}: {name}, Fassung {version} ist abgelegt. Die Seite bleibt offline.",
   "sites.found.refused": "{file} wurde abgelehnt: {reason}",
   "sites.found.copying": "{file} wird noch kopiert und danach übernommen.",
   "sites.found.waiting":
@@ -368,7 +391,7 @@ const de: Record<keyof typeof en, string> = {
   "log.check": "Suche im Eingang nach neuen Fassungen",
   "log.check-nothing": "Nach neuen Fassungen gesucht, nichts Neues gefunden",
   "log.check-found":
-    "Nach neuen Fassungen gesucht: {published} veröffentlicht, {refused} abgelehnt, {waiting} noch offen",
+    "Nach neuen Fassungen gesucht: {taken} übernommen, {refused} abgelehnt, {waiting} noch offen",
   "log.zip-found": "Neues Paket im Eingang gefunden: {file}",
   "log.zip-loaded": "Paket {file} geladen ({size}, Dateien: {files})",
   "log.zip-waiting": "{name}: Im Eingang wartet eine neue Fassung: {file}",
@@ -387,6 +410,9 @@ const de: Record<keyof typeof en, string> = {
   "log.site-new": "Neue Seite {name}: Fassung {version} ist online",
   "log.published":
     "{name}: Fassung {version} ist online statt {before} (Dateien geändert: {changed}, neu: {added}, entfernt: {removed})",
+  "log.version-stored": "{name}: Fassung {version} ist abgelegt, die Seite bleibt offline",
+  "log.went-offline": "{name}: offline genommen",
+  "log.went-online": "{name}: wieder online mit Fassung {version}",
   "log.version-cleared": "{name}: alte Fassung {version} aufgeräumt, die letzten {keep} bleiben",
   "log.start-failed": "{name}: Fassung {version} startet nicht",
   "log.start-failed-old-stays":

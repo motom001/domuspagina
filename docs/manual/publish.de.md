@@ -27,7 +27,7 @@ Ein Assistent hat zwei weitere Wege: [Der Assistent](assistant.de.md).
 
 Jede Seite kann eine eigene Wahl haben: Öffne sie unter **Seiten** und wähle bei **Neue Fassungen aus dem Eingang**. Stellst du auf „sofort“ um, gehen auch wartende Dateien online. Warten mehrere Dateien für eine Seite, gehen sie von der ältesten bis zur neuesten online.
 
-Eine kaputte ZIP-Datei wird in beiden Fällen sofort abgelehnt. Was der Assistent veröffentlicht und was du im Browser hochlädst, geht immer sofort online.
+Eine kaputte ZIP-Datei wird in beiden Fällen sofort abgelehnt. Was der Assistent veröffentlicht und was du im Browser hochlädst, geht sofort online, außer die Seite ist [offline](#neu-starten-offline-nehmen-und-entfernen).
 
 ## Nach neuen Fassungen suchen
 
@@ -49,10 +49,15 @@ Braucht eine Seite eine Adresse oder einen Schlüssel, hat sie in der Werkbank d
 - **Geheime** Einstellungen werden verschlüsselt gespeichert und nie wieder gezeigt. Im Feld steht dann „gespeichert, bleibt verborgen“. Zum Ändern gibst du den neuen Wert ein.
 - Solange eine nötige fehlt, startet die Seite nicht und meldet **Einstellungen fehlen**.
 
-## Neu starten und entfernen
+## Neu starten, offline nehmen und entfernen
 
 - **Neu starten** startet die aktuelle Fassung noch einmal, etwa wenn eine Seite hängt. Eine Seite nur aus Dateien hat keinen Server, da gibt es nichts neu zu starten.
+- **Offline nehmen** hält die Seite an, ohne etwas zu löschen. Sie verschwindet unter den Anwendungen, und ihre Adresse öffnet sich für niemanden, auch nicht für dich und nicht ohne Anmeldung. Fassungen, Daten, Einstellungen und Berechtigungen bleiben. **Online stellen** holt sie zurück.
 - **Seite entfernen** löscht sie **endgültig, mit allen Fassungen und Daten**. Die Werkbank fragt vorher noch einmal nach.
+
+Eine Seite, die offline ist, bleibt es auch, wenn DomusPagina neu startet. Neue Fassungen aus dem Eingang, vom Hochladen oder vom Assistenten werden nur abgelegt; online stellen kann der Assistent sie nicht. **Online stellen** startet dann die aktuelle Fassung. Startet sie nicht, bleibt die Seite offline, und auf ihrer Seite steht der Grund. Willst du lieber eine ältere Fassung, drück vorher auf **Hierhin zurück**.
+
+Wartet im Eingang eine ZIP-Datei für eine Seite, die offline ist, heißt ihr Knopf **Übernehmen** statt **Online stellen**: Er legt die Fassung ab, und die Seite bleibt offline.
 
 ## Grenzen
 

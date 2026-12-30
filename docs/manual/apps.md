@@ -24,6 +24,8 @@ A tile without a link says why it cannot be opened right now:
 | **does not start**   | Something is broken. Tell the person who runs DomusPagina. |
 | **stopped**          | It is not running right now. An admin can start it again.  |
 
+Is a tile gone? Then the app was taken offline or is no longer open to you. An admin knows more.
+
 ## My account
 
 At the top right, behind your name, is **My account**:

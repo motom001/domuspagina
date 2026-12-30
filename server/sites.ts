@@ -62,6 +62,8 @@ interface State {
   settings: Record<string, string>;
   /** What happens with a ZIP in the inbox; missing: as chosen for all sites. */
   inbox?: InboxMode;
+  /** Taken offline by a person: nobody can open it, and nothing but a person puts it online again. */
+  offline?: true;
 }
 
 /** Files of a ZIP; one folder around everything (as "compress" makes it) is taken off. */
@@ -248,6 +250,7 @@ export class Sites {
     return this.ids().map((id) => this.info(id));
   }
   private runState(id: string, manifest: Manifest, state: State): RunState {
+    if (state.offline) return "offline";
     if (!manifest.start) return "files";
     if (this.missing(manifest, state).length) return "needs-settings";
     return this.runners.get(id)?.state ?? (this.failed.has(id) ? "failed" : "stopped");
@@ -346,7 +349,7 @@ export class Sites {
           files: files.size,
           size: sizeOf(bytes),
         });
-        await this.change(id, manifest, state, number);
+        if (!state.offline) await this.change(id, manifest, state, number);
       } catch (e) {
         rmSync(folder, { recursive: true, force: true });
         if (!state.current) rmSync(this.at(id), { recursive: true, force: true });
@@ -365,7 +368,8 @@ export class Sites {
       ];
       const keep = versions.slice(-KEEP);
       this.save(id, { ...state, current: number, versions: keep });
-      record(this.o.logger, "info", state.current ? "published" : "site-new", {
+      const event = state.offline ? "version-stored" : state.current ? "published" : "site-new";
+      record(this.o.logger, "info", event, {
         site: id,
         name: manifest.name,
         version: number,
@@ -412,7 +416,7 @@ export class Sites {
       const manifest = readManifest(
         readFileSync(join(this.version(id, number), "site.json"), "utf8"),
       );
-      await this.change(id, manifest, state, number);
+      if (!state.offline) await this.change(id, manifest, state, number);
       this.save(id, { ...state, current: number });
       record(this.o.logger, "info", "went-back", {
         site: id,
@@ -427,6 +431,8 @@ export class Sites {
   restart(id: string): Promise<SiteInfo> {
     return this.inTurn(id, async () => {
       const state = this.state(id);
+      if (state.offline)
+        throw new SiteError("The site is offline. Only a person can put it online again.", 409);
       const manifest = this.manifest(id);
       await this.change(id, manifest, state, state.current);
       record(this.o.logger, "info", "restarted", {
@@ -459,7 +465,38 @@ export class Sites {
         settings: Object.keys(values),
       });
     });
-    return this.restart(id);
+    return this.offline(id) ? this.info(id) : this.restart(id);
+  }
+
+  /** Did a person take it offline? */
+  offline(id: string): boolean {
+    return this.state(id).offline === true;
+  }
+  /**
+   * Offline: the server of the site stops and its address answers nobody; versions, data, settings and rights
+   * stay. Online: the current version starts; if it does not, the site stays offline.
+   */
+  setOffline(id: string, offline: boolean): Promise<SiteInfo> {
+    return this.inTurn(id, async () => {
+      const { offline: was, ...state } = this.state(id);
+      if (offline === (was === true)) return this.info(id);
+      const manifest = this.manifest(id);
+      if (offline) {
+        this.save(id, { ...state, offline });
+        this.runners.get(id)?.stop();
+        this.runners.delete(id);
+        this.failed.delete(id);
+      } else {
+        await this.change(id, manifest, state, state.current);
+        this.save(id, state);
+      }
+      record(this.o.logger, "info", offline ? "went-offline" : "went-online", {
+        site: id,
+        name: manifest.name,
+        version: state.current,
+      });
+      return this.info(id);
+    });
   }
 
   /** What happens with a ZIP of this site in the inbox; `null`: as chosen for all sites. */
@@ -557,6 +594,7 @@ export class Sites {
     await Promise.all(
       this.ids().map(async (id) => {
         try {
+          if (this.offline(id)) return;
           await this.restart(id);
         } catch (e) {
           // Why a site does not start is in the log already; this is for everything else.
@@ -565,7 +603,7 @@ export class Sites {
         }
       }),
     );
-    const sites = this.list();
+    const sites = this.list().filter((s) => s.state !== "offline");
     const ready = sites.filter((s) => s.state === "files" || s.state === "running").length;
     record(this.o.logger, ready < sites.length ? "warn" : "info", "started", {
       ready,
@@ -641,7 +679,7 @@ export class Sites {
     const count = (what: Found["what"]) => all.filter((f) => f.what === what).length;
     if (all.length)
       record(this.o.logger, "info", "check-found", {
-        published: count("published"),
+        taken: count("published") + count("stored"),
         refused: count("refused"),
         waiting: count("waiting") + count("folder") + count("copying"),
       });
@@ -762,7 +800,12 @@ export class Sites {
       this.moveTo("done", name);
       rmSync(join(this.o.inbox, "failed", `${name}.txt`), { force: true });
       return {
-        found: { what: "published", file: name, name: info.name, version: info.current },
+        found: {
+          what: info.state === "offline" ? "stored" : "published",
+          file: name,
+          name: info.name,
+          version: info.current,
+        },
       };
     } catch (e) {
       return this.refuse(name, e);

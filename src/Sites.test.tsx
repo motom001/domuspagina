@@ -28,7 +28,11 @@ const garden: SiteInfo = {
   settings: [],
 };
 const answer: SitesAnswer = {
-  sites: [garden, { ...garden, id: "attic", name: "Attic" }],
+  sites: [
+    garden,
+    { ...garden, id: "attic", name: "Attic" },
+    { ...garden, id: "shed", name: "Shed", state: "offline" },
+  ],
   waiting: [
     { kind: "zip", file: "garden 3.zip", site: "garden", name: "Garden", description: "", at: 0 },
     {
@@ -76,6 +80,19 @@ describe("the area Sites", () => {
     expect(screen.queryByRole("button", { name: "Remove site" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Put online" }));
     await vi.waitFor(() => expect(calls).toContain("POST /api/sites/_inbox/pond.zip"));
+  });
+
+  it("takes a site offline, and shows one that is offline with the way back", async () => {
+    render(<SitePage id="attic" texts={texts} narrow={false} go={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Take offline" }));
+    await vi.waitFor(() => expect(calls).toContain("PUT /api/sites/attic/offline"));
+    cleanup();
+    render(<SitePage id="shed" texts={texts} narrow={false} go={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Put online" }));
+    await vi.waitFor(() => expect(calls).toContain("PUT /api/sites/shed/offline"));
+    expect(screen.queryByRole("link", { name: "Open" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Remove site" })).toBeTruthy();
   });
 
   it("puts the waiting version online, folds the versions and asks before removing", async () => {

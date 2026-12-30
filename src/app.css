@@ -81,7 +81,7 @@ body {
 /* Buttons that belong together are equally wide. */
 .app-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
   gap: 8px;
 }
 

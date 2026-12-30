@@ -145,7 +145,7 @@ export function SiteList({
                       {t("sites.new")}
                     </Tag>
                   )}
-                  {site.access.public && (
+                  {site.access.public && site.state !== "offline" && (
                     <Tag tone="warn" small>
                       {t("rights.public")}
                     </Tag>
@@ -186,7 +186,12 @@ export function SiteList({
                 <span>{w.file}</span>
               )}
               <Button disabled={busy} onClick={() => void run(() => putOnline(w.file))}>
-                {t(w.kind === "zip" ? "sites.publish" : "sites.takeover")}
+                {t(
+                  w.kind === "zip" &&
+                    !state.sites.some((site) => site.id === w.site && site.state === "offline")
+                    ? "sites.publish"
+                    : "sites.takeover",
+                )}
               </Button>
             </div>
           ))}
@@ -305,6 +310,9 @@ export function SitePage({
       </div>
     );
   const files = site.state === "files";
+  const offline = site.state === "offline";
+  const setOffline = (value: boolean) =>
+    void run(() => send("PUT", `${path}/offline`, { offline: value }));
   return (
     <div className="app-form app-wide">
       <PageHead
@@ -319,6 +327,7 @@ export function SitePage({
       <p>
         {t("sites.state")}: <b>{t(`sites.state.${site.state}`)}</b>
       </p>
+      {offline && <Notice tone="info">{t("sites.offline.text")}</Notice>}
       <p>
         {t("sites.access")}: <b>{whoMayOpen(site, state, texts)}</b>{" "}
         <a href="/workbench/rights">{t("sites.access.change")}</a>
@@ -329,21 +338,37 @@ export function SitePage({
             <Tag tone="good">{t("sites.new")}</Tag>{" "}
             {t("sites.new.text", { file: w.file, time: time.format(w.at) })}
           </span>
-          <Button kind="primary" disabled={busy} onClick={() => void run(() => putOnline(w.file))}>
-            {t("sites.publish")}
+          <Button
+            {...(offline ? {} : { kind: "primary" })}
+            disabled={busy}
+            onClick={() => void run(() => putOnline(w.file))}
+          >
+            {/* For a site that is offline this only stores the version. */}
+            {t(offline ? "sites.takeover" : "sites.publish")}
           </Button>
         </div>
       ))}
       <div className="app-buttons">
-        <a className="ba-button" href={`/s/${id}/`} target="_blank" rel="noopener">
-          {t("sites.open")}
-        </a>
-        <Button
-          disabled={busy || files}
-          onClick={() => void run(() => send("POST", `${path}/restart`))}
-        >
-          {t("sites.restart")}
-        </Button>
+        {offline ? (
+          <Button kind="primary" disabled={busy} onClick={() => setOffline(false)}>
+            {t("sites.publish")}
+          </Button>
+        ) : (
+          <>
+            <a className="ba-button" href={`/s/${id}/`} target="_blank" rel="noopener">
+              {t("sites.open")}
+            </a>
+            <Button
+              disabled={busy || files}
+              onClick={() => void run(() => send("POST", `${path}/restart`))}
+            >
+              {t("sites.restart")}
+            </Button>
+            <Button disabled={busy} onClick={() => setOffline(true)}>
+              {t("sites.offline")}
+            </Button>
+          </>
+        )}
         <Button kind="danger" disabled={busy || sure} onClick={() => setSure(true)}>
           {t("sites.remove")}
         </Button>
@@ -371,10 +396,21 @@ export function SitePage({
         </div>
       )}
       <ul className="app-help">
-        <li>
-          <b>{t("sites.restart")}</b>{" "}
-          {t(files ? "sites.actions.restart.files" : "sites.actions.restart")}
-        </li>
+        {offline ? (
+          <li>
+            <b>{t("sites.publish")}</b> {t("sites.actions.online")}
+          </li>
+        ) : (
+          <>
+            <li>
+              <b>{t("sites.restart")}</b>{" "}
+              {t(files ? "sites.actions.restart.files" : "sites.actions.restart")}
+            </li>
+            <li>
+              <b>{t("sites.offline")}</b> {t("sites.actions.offline")}
+            </li>
+          </>
+        )}
         <li>
           <b>{t("sites.remove")}</b> {t("sites.actions.remove")}
         </li>
@@ -520,7 +556,7 @@ function Settings({
       ))}
       <ButtonRow>
         <Button type="submit" disabled={busy || !Object.keys(values).length}>
-          {t("sites.settings.save")}
+          {t(site.state === "offline" ? "sites.settings.save.offline" : "sites.settings.save")}
         </Button>
       </ButtonRow>
     </form>

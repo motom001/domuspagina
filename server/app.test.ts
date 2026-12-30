@@ -490,7 +490,7 @@ describe("the server", () => {
         "Paket new.zip geladen (1 KB, Dateien: 2)",
         "Neue Seite Garden: Fassung 1 ist online",
         "bad.zip aus dem Eingang wurde abgelehnt",
-        "Nach neuen Fassungen gesucht: 1 veröffentlicht, 1 abgelehnt, 1 noch offen",
+        "Nach neuen Fassungen gesucht: 1 übernommen, 1 abgelehnt, 1 noch offen",
       ]),
     );
     // A folder that is online already is nothing new.
@@ -572,6 +572,79 @@ describe("the server", () => {
     expect(app.sites.info("garden")).toMatchObject({ inbox: "publish", current: 3 });
     await choose("/api/sites/garden/inbox", null);
     expect(app.sites.info("garden").inbox).toBeNull();
+  });
+
+  it("keeps a site offline until a person puts it online again", async () => {
+    await signIn();
+    const inbox = join(folder, "inbox");
+    const site = (word: string) => ({
+      "site.json": manifest({ start: "server.mjs" }),
+      "server.mjs": SERVER(word),
+    });
+    const drop = async (file: string, files: Record<string, string>) => {
+      writeFileSync(join(inbox, file), zip(files));
+      await app.sites.checkInbox();
+      return app.sites.checkInbox();
+    };
+    const offline = (value: unknown) =>
+      send("/api/sites/garden/offline", "PUT", { offline: value });
+    const status = async (path: string) => (await call(path))?.status;
+    const tiles = async () => (await json<{ apps: { id: string }[] }>(call("/api/apps"))).apps;
+    await upload(site("basil"));
+    await allow("garden", "public", true);
+    expect(await visit()).toMatchObject({ word: "basil" });
+    const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    const admin = cookie;
+
+    // Gone for everybody, the admin and people without sign-in too.
+    cookie = "";
+    expect((await offline(true))?.status).toBe(401);
+    cookie = admin;
+    expect((await offline("yes"))?.status).toBe(422);
+    expect(await json(offline(true))).toMatchObject({ state: "offline", current: 1 });
+    expect(app.sites.port("garden")).toBeNull();
+    expect(await tiles()).toEqual([]);
+    expect(await status("/s/garden/api")).toBe(404);
+    cookie = "";
+    expect(await status("/s/garden/api")).toBe(401);
+    cookie = admin;
+
+    // Nothing but a person brings it back: no start, no new version, no setting, no assistant.
+    await app.sites.startAll();
+    expect(await drop("garden-2.zip", site("thyme"))).toEqual([
+      { what: "stored", file: "garden-2.zip", name: "Garden", version: 2 },
+    ]);
+    await upload(site("mint"));
+    expect((await send("/api/sites/garden/settings", "PUT", {}))?.status).toBe(200);
+    expect((await send("/api/sites/garden/restart", "POST", {}))?.status).toBe(409);
+    expect((await tool(key, "restart_site", { site: "garden" })).failed).toBe(true);
+    const published = await tool(key, "publish_files", {
+      site: "garden",
+      note: "sage",
+      files: [{ path: "server.mjs", text: SERVER("sage") }],
+    });
+    expect(published.text).toMatch(/^Stored.*offline/u);
+    await tool(key, "go_back", { site: "garden", version: 3 });
+    expect(app.sites.info("garden")).toMatchObject({ state: "offline", current: 3 });
+    expect(app.sites.port("garden")).toBeNull();
+    expect(await status("/s/garden/api")).toBe(404);
+
+    // Back with the current version, its data and its rights.
+    expect(await json(offline(false))).toMatchObject({ state: "running", current: 3 });
+    expect(await visit()).toMatchObject({ word: "mint" });
+    expect(await tiles()).toMatchObject([{ id: "garden" }]);
+    cookie = "";
+    expect(await status("/s/garden/api")).toBe(200);
+    cookie = admin;
+
+    // A version that does not start leaves the site offline.
+    await offline(true);
+    await upload({ ...site("x"), "server.mjs": "process.exit(1)" });
+    expect((await offline(false))?.status).toBe(422);
+    expect(app.sites.info("garden").state).toBe("offline");
+    await send("/api/sites/garden/version", "POST", { number: 1 });
+    expect((await offline(false))?.status).toBe(200);
+    expect(await visit()).toMatchObject({ word: "basil" });
   });
 
   it("takes a ZIP over once, also when two looks meet", async () => {

@@ -24,6 +24,8 @@ Lässt sich eine Kachel nicht öffnen, steht der Grund darauf:
 | **startet nicht**        | Etwas ist kaputt. Sag dem Menschen Bescheid, der es betreibt. |
 | **angehalten**           | Sie läuft gerade nicht. Ein Admin kann sie neu starten.       |
 
+Ist eine Kachel verschwunden? Dann wurde die Anwendung offline genommen oder ist nicht mehr für dich offen. Ein Admin weiß mehr.
+
 ## Mein Konto
 
 Oben rechts hinter deinem Namen liegt **Mein Konto**:

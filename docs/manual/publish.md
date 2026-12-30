@@ -27,7 +27,7 @@ An assistant has two more ways: [The assistant](assistant.md).
 
 Each site can have a choice of its own: open it under **Sites** and choose under **New versions from the inbox**. If you switch to "at once", files that are waiting go online too. If several files wait for one site, they go online from the oldest to the newest.
 
-A broken ZIP file is refused at once in both cases. What the assistant publishes and what you upload in the browser always goes online at once.
+A broken ZIP file is refused at once in both cases. What the assistant publishes and what you upload in the browser goes online at once, unless the site is [offline](#restart-take-offline-and-remove).
 
 ## Look for new versions
 
@@ -49,10 +49,15 @@ If a site needs an address or a key, its page in the Workbench has the part **Se
 - **Secret** settings are stored encrypted and never shown again. The field then says "saved, stays hidden". To change one, type the new value.
 - As long as a needed one is missing, the site does not start and says **settings missing**.
 
-## Restart and remove
+## Restart, take offline and remove
 
 - **Restart** starts the current version again, for example when a site hangs. A site of files only has no server, so there is nothing to restart.
+- **Take offline** stops the site without deleting anything. It is gone from the apps, and its address opens for nobody, also not for you and not without sign-in. Versions, data, settings and rights stay. **Put online** brings it back.
 - **Remove site** deletes it **for good, with all versions and data**. The Workbench asks once more before it does.
+
+A site that is offline stays offline, also when DomusPagina restarts. New versions from the inbox, from an upload or from the assistant are only stored; the assistant cannot put it online. **Put online** then starts the current version. If it does not start, the site stays offline and the page says why. If you want an older version instead, press **Go back to this** first.
+
+If a ZIP file waits in the inbox for a site that is offline, its button is **Take over** instead of **Put online**: it stores the version, and the site stays offline.
 
 ## Limits
 

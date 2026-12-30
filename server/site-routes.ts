@@ -112,7 +112,7 @@ export function createSiteRoutes({
       return json(await sites.takeOver(decodeURIComponent(waiting[1] ?? "")), 201);
 
     const [, id = "", what] =
-      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings|inbox))?$/u.exec(
+      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings|inbox|offline))?$/u.exec(
         pathname,
       ) ?? [];
     if (!id) return null;
@@ -128,6 +128,11 @@ export function createSiteRoutes({
       const { mode } = await body();
       if (mode !== null && !isInboxMode(mode)) throw new SiteError("There is no such choice.");
       return json(await sites.setInbox(id, mode));
+    }
+    if (what === "offline" && method === "PUT") {
+      const { offline } = await body();
+      if (typeof offline !== "boolean") throw new SiteError("There is no such choice.");
+      return json(await sites.setOffline(id, offline));
     }
     if (what === "settings" && method === "PUT") {
       const values: Record<string, string | null> = {};
