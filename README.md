@@ -4,7 +4,7 @@
 
 One container for all the small pages of a home. Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
 
-**Status:** first version, in daily trial.
+**Status:** first version, not yet in daily use.
 
 - **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
 - **Back with one click:** the last ten versions of every page stay.
@@ -53,6 +53,14 @@ The terminal shows the address and the first account with a password that is sho
 | `server/` | Accounts, versions, running pages, tools for the assistant         |
 | `src/`    | The Workbench in the browser                                       |
 | `docs/`   | [How a page is built](docs/sites.md), [personas](docs/personas.md) |
+
+## Rules
+
+- Code and docs in English, German is the first further language of every text.
+- No personal data, ever: examples, tests and pictures use made-up data.
+- Every issue starts from a [persona](docs/personas.md); labels are code in `.github/labels.yml`.
+- The protection of `main` is code in `.github/rulesets/main.json`.
+- How we work: [AGENTS.md](AGENTS.md). Report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## Licence
 
