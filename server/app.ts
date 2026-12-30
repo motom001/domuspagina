@@ -251,6 +251,7 @@ export function createApp({
     rules: [
       rule("*", "/api/sites*", "sites"),
       rule("*", "/api/roles*", "roles"),
+      rule("*", "/api/rights*", "rights"),
       rule("*", "/api/inbox", "inbox"),
       rule("*", "/api/assistant", "assistant"),
       ...versions.rules,

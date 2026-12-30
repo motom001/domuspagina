@@ -1,12 +1,12 @@
-# Roles and access
+# Roles and rights
 
 **English** · [Deutsch](roles.de.md)
 
-A **role** is a group of users, such as "Parents" or "Kids". For every site you choose which roles may open it. DomusPagina only decides whether somebody gets in; what a person may do inside a site is up to the site.
-
-![The matrix: sites as rows, roles as columns](images/roles-en.png)
+A **role** is a group of users, such as "Parents" or "Kids". Under **Rights** you choose for every site which roles may open it. DomusPagina only decides whether somebody gets in; what a person may do inside a site is up to the site.
 
 ## Make a role
+
+![The page Roles with the users of one role](images/roles-en.png)
 
 1. **Workbench → Roles → + Role**, enter a name, then **Create role**.
 2. Tick who is in this role. It holds at once.
@@ -19,23 +19,25 @@ Roles have nothing to do with managing: who may open the Workbench is still deci
 
 ## Choose who may open what
 
-**Workbench → Roles → Access to the sites** shows a table: the sites as rows, the roles as columns. Click a field to change it.
+**Workbench → Rights** shows a table: the sites as rows, the roles as columns. Click a field to change it.
 
-| Field           | What it means                                               |
-| --------------- | ----------------------------------------------------------- |
-| green, **Yes**  | This role may open the site.                                |
-| framed, **No**  | It may not, unless another role allows it.                  |
-| dashed, **Yes** | A column further left already allows it, such as All users. |
-| yellow, **Yes** | The site is open without sign-in.                           |
+![The page Rights: sites as rows, roles as columns](images/rights-en.png)
+
+| Field           | What it means                                   |
+| --------------- | ----------------------------------------------- |
+| green, **Yes**  | This role may open the site.                    |
+| framed, **No**  | It may not, unless another role allows it.      |
+| dashed, **Yes** | All users or Without sign-in already allows it. |
+| yellow, **Yes** | The site is open without sign-in.               |
 
 - **For some people only:** switch **All users** off for the site, then switch the roles on.
 - **It holds for everyone, for you too.** If you may manage, you can always change the table.
-- A **new site** starts open to all users. After that your choice stays, also when a new version comes. If you remove a site and publish it again later, it starts from the beginning.
+- A **new site** starts open to all users, and never without sign-in. After that your choice stays, also when a new version comes. If you remove a site and publish it again later, it starts from the beginning.
 - Whoever may not open a site does not see its tile, and its address answers as if there were no such site.
 
 ## Open a site without sign-in
 
-Switch on the column **Without sign-in**. DomusPagina asks once more, because then **everybody who can reach the address** opens the site. If your DomusPagina can be reached from the internet, that means strangers too. Your other sites stay closed.
+The last column, **Without sign-in**, is off for every site until you switch it on. DomusPagina asks once more, because then **everybody who can reach the address** opens the site. If your DomusPagina can be reached from the internet, that means strangers too. Your other sites stay closed.
 
 Before you do it, look at three things:
 

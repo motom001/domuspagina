@@ -109,7 +109,7 @@ describe("the server", () => {
     return people.find((p) => p.name === "Alex")?.id ?? "";
   };
   const allow = (site: string, column: string, on: unknown) =>
-    send(`/api/roles/_access/${site}`, "PUT", { column, on });
+    send(`/api/rights/${site}`, "PUT", { column, on });
   const makeRole = (name: string) => json<Role>(send("/api/roles", "POST", { name }));
   const visit = async (path = "/s/garden/api") =>
     json<Record<string, unknown>>(call(path)) as Promise<Record<string, unknown>>;
@@ -282,7 +282,7 @@ describe("the server", () => {
     expect(await status("/s/garden/")).toBe(200);
     for (const [path, method] of [
       ["/api/roles", "GET"],
-      ["/api/roles/_access/garden", "PUT"],
+      ["/api/rights/garden", "PUT"],
       [`/api/roles/${parents.id}/people/${alex}`, "PUT"],
     ] as const)
       expect((await call(path, { method }))?.ok, path).toBe(false);
@@ -387,6 +387,7 @@ describe("the server", () => {
       [" parents ", 409],
       ["Alle Nutzer", 409],
       ["all users", 409],
+      ["ohne Anmeldung", 409],
       ["", 422],
       ["x".repeat(41), 422],
     ] as const)
@@ -399,11 +400,11 @@ describe("the server", () => {
     expect(await status(allow("attic", role.id, true))).toBe(404);
     expect(await status(allow("garden", "public", "yes"))).toBe(422);
     expect(app.sites.access("garden").public).toBe(false);
-    await Promise.all(["Kids", "Guests", "Garden"].map(makeRole));
+    await Promise.all(["Kids", "Friends", "Garden"].map(makeRole));
     expect((await json<RolesAnswer>(call("/api/roles"))).roles.map((r) => r.name)).toEqual([
       "Parents",
       "Kids",
-      "Guests",
+      "Friends",
       "Garden",
     ]);
   });
@@ -650,7 +651,7 @@ describe("the server", () => {
         { method: "PUT", path: "/api/sites/garden/settings" },
         { method: "POST", path: "/api/sites/_check" },
         { method: "PUT", path: "/api/inbox" },
-        { method: "PUT", path: "/api/roles/_access/garden" },
+        { method: "PUT", path: "/api/rights/garden" },
         { method: "PUT", path: "/api/roles/some/people/one" },
         { method: "PUT", path: "/api/sites/garden/inbox" },
         { method: "POST", path: "/api/assistant" },

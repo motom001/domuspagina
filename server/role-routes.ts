@@ -1,4 +1,4 @@
-/** The JSON routes of the area "roles". The Workbench's guard has checked the right before. */
+/** The JSON routes of the areas "roles" and "rights" (the matrix). The Workbench's guard has checked the right before. */
 import type { Store } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
 import { EVERYONE, PUBLIC, type RolesAnswer } from "../shared/access.ts";
@@ -49,18 +49,18 @@ export function createRoleRoutes({
       return value;
     };
 
+    if (method === "GET" && (pathname === "/api/roles" || pathname === "/api/rights"))
+      return json({
+        roles: await roles.list(),
+        people: (await accounts.list()).map(({ id, name, email, locked }) => ({
+          id,
+          name,
+          email,
+          locked,
+        })),
+        sites: sites.list().map(({ id, name, access }) => ({ id, name, access })),
+      } satisfies RolesAnswer);
     if (pathname === "/api/roles") {
-      if (method === "GET")
-        return json({
-          roles: await roles.list(),
-          people: (await accounts.list()).map(({ id, name, email, locked }) => ({
-            id,
-            name,
-            email,
-            locked,
-          })),
-          sites: sites.list().map(({ id, name, access }) => ({ id, name, access })),
-        } satisfies RolesAnswer);
       if (method === "POST") {
         const role = await roles.create((await body()).name);
         record(logger, "info", "role-new", { role: role.name });
@@ -68,7 +68,7 @@ export function createRoleRoutes({
       }
       return null;
     }
-    const [, site] = /^\/api\/roles\/_access\/([a-z][a-z0-9-]*)$/u.exec(pathname) ?? [];
+    const [, site] = /^\/api\/rights\/([a-z][a-z0-9-]*)$/u.exec(pathname) ?? [];
     if (site) {
       if (method !== "PUT") return null;
       const { column, on } = await body();

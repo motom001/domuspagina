@@ -60,7 +60,7 @@ createServer((request, response) => {
 
 ## Wer gerade da ist
 
-Wer eine Seite öffnen darf, legt ein Mensch in der Werkbank fest ([Rollen und Zugriff](manual/roles.de.md)). DomusPagina prüft das vor jeder Anfrage, bei Dateien wie beim Server. Die Seite braucht also keine eigene Anmeldung. Will sie verschiedenen Menschen Verschiedenes zeigen oder erlauben, kann sie erfahren, wer da ist.
+Wer eine Seite öffnen darf, legt ein Mensch in der Werkbank fest ([Rollen und Berechtigungen](manual/roles.de.md)). DomusPagina prüft das vor jeder Anfrage, bei Dateien wie beim Server. Die Seite braucht also keine eigene Anmeldung. Will sie verschiedenen Menschen Verschiedenes zeigen oder erlauben, kann sie erfahren, wer da ist.
 
 **Der Server** findet es in den Kopfzeilen jeder Anfrage. Kopfzeilen mit diesen Namen, die von außen kommen, entfernt DomusPagina.
 

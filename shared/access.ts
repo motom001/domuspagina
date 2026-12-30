@@ -2,12 +2,12 @@
 
 /** The role that is always there: everyone with an account is in it, nobody can leave it. */
 export const EVERYONE = "everyone";
-/** The column of the matrix for people without an account. */
+/** The last column of the matrix: open without sign-in, so to everybody. It is no role. */
 export const PUBLIC = "public";
 
 export const ROLE_LIMITS = { roles: 30, name: 40 } as const;
 
-/** A role made by a person. `EVERYONE` is not kept anywhere, it is always true. */
+/** A role made by a person. `EVERYONE` is not kept anywhere, it is always there. */
 export interface Role {
   readonly id: string;
   readonly name: string;
@@ -45,7 +45,7 @@ export interface Visitor {
 }
 export const NOBODY: Visitor = { signedIn: false, name: null, email: null, roles: [] };
 
-/** What `GET /api/roles` answers. */
+/** What `GET /api/roles` and `GET /api/rights` answer. */
 export interface RolesAnswer {
   readonly roles: readonly Role[];
   readonly people: readonly {

@@ -1,12 +1,12 @@
-# Rollen und Zugriff
+# Rollen und Berechtigungen
 
 [English](roles.md) · **Deutsch**
 
-Eine **Rolle** ist eine Gruppe von Benutzern, etwa „Eltern“ oder „Kinder“. Für jede Seite legst du fest, welche Rollen sie öffnen dürfen. DomusPagina entscheidet nur, ob jemand hineinkommt; was ein Mensch in einer Seite tun darf, regelt die Seite selbst.
-
-![Die Matrix: Seiten als Zeilen, Rollen als Spalten](images/roles-de.png)
+Eine **Rolle** ist eine Gruppe von Benutzern, etwa „Eltern“ oder „Kinder“. Unter **Berechtigungen** legst du für jede Seite fest, welche Rollen sie öffnen dürfen. DomusPagina entscheidet nur, ob jemand hineinkommt; was ein Mensch in einer Seite tun darf, regelt die Seite selbst.
 
 ## Eine Rolle anlegen
+
+![Die Seite Rollen mit den Benutzern einer Rolle](images/roles-de.png)
 
 1. **Werkbank → Rollen → + Rolle**, einen Namen eintragen, dann **Rolle anlegen**.
 2. Hake an, wer in dieser Rolle ist. Das gilt sofort.
@@ -19,23 +19,25 @@ Mit dem Verwalten haben Rollen nichts zu tun: Wer die Werkbank öffnen darf, leg
 
 ## Festlegen, wer was öffnen darf
 
-**Werkbank → Rollen → Zugriff auf die Seiten** zeigt eine Tabelle: die Seiten als Zeilen, die Rollen als Spalten. Ein Klick auf ein Feld ändert es.
+**Werkbank → Berechtigungen** zeigt eine Tabelle: die Seiten als Zeilen, die Rollen als Spalten. Ein Klick auf ein Feld ändert es.
 
-| Feld                | Was es heißt                                                 |
-| ------------------- | ------------------------------------------------------------ |
-| grün, **Ja**        | Diese Rolle darf die Seite öffnen.                           |
-| Rahmen, **Nein**    | Sie darf es nicht, außer eine andere Rolle erlaubt es.       |
-| gestrichelt, **Ja** | Eine Spalte weiter links erlaubt es schon, etwa Alle Nutzer. |
-| gelb, **Ja**        | Die Seite ist ohne Anmeldung offen.                          |
+![Die Seite Berechtigungen: Seiten als Zeilen, Rollen als Spalten](images/rights-de.png)
+
+| Feld                | Was es heißt                                           |
+| ------------------- | ------------------------------------------------------ |
+| grün, **Ja**        | Diese Rolle darf die Seite öffnen.                     |
+| Rahmen, **Nein**    | Sie darf es nicht, außer eine andere Rolle erlaubt es. |
+| gestrichelt, **Ja** | Alle Nutzer oder Ohne Anmeldung erlaubt es schon.      |
+| gelb, **Ja**        | Die Seite ist ohne Anmeldung offen.                    |
 
 - **Nur für bestimmte Menschen:** Schalte bei der Seite **Alle Nutzer** aus, dann die Rollen ein.
 - **Es gilt für alle, auch für dich.** Wer verwalten darf, kann die Tabelle immer ändern.
-- Eine **neue Seite** ist zuerst für alle Nutzer offen. Danach bleibt deine Wahl, auch wenn eine neue Fassung kommt. Entfernst du eine Seite und veröffentlichst sie später wieder, fängt sie von vorn an.
+- Eine **neue Seite** ist zuerst für alle Nutzer offen, aber nie ohne Anmeldung. Danach bleibt deine Wahl, auch wenn eine neue Fassung kommt. Entfernst du eine Seite und veröffentlichst sie später wieder, fängt sie von vorn an.
 - Wer eine Seite nicht öffnen darf, sieht ihre Kachel nicht, und ihre Adresse antwortet, als gäbe es die Seite nicht.
 
 ## Eine Seite ohne Anmeldung öffnen
 
-Schalte die Spalte **Ohne Anmeldung** ein. DomusPagina fragt noch einmal nach, denn dann öffnet **jeder, der die Adresse erreicht**, die Seite. Ist dein DomusPagina aus dem Internet erreichbar, sind das auch Fremde. Deine anderen Seiten bleiben geschlossen.
+Die letzte Spalte, **Ohne Anmeldung**, ist bei jeder Seite aus, bis du sie einschaltest. DomusPagina fragt noch einmal nach, denn dann öffnet **jeder, der die Adresse erreicht**, die Seite. Ist dein DomusPagina aus dem Internet erreichbar, sind das auch Fremde. Deine anderen Seiten bleiben geschlossen.
 
 Schau vorher auf drei Dinge:
 

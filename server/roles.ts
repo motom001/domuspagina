@@ -6,8 +6,8 @@ import { TEXTS } from "../shared/texts.ts";
 import { SiteError } from "./sites.ts";
 
 const NAME = "domuspagina.roles";
-/** The fixed role has this name on the screen, so no other role may look like it. */
-const TAKEN = [TEXTS.en["roles.everyone"], TEXTS.de["roles.everyone"]];
+/** The fixed role and the last column have these names on the screen, so no role may look like them. */
+const TAKEN = [TEXTS.en, TEXTS.de].flatMap((t) => [t["roles.everyone"], t["rights.public"]]);
 
 export function createRoles(settings: Store["settings"]) {
   const list = async () => ((await settings.get(NAME)) as readonly Role[] | null | undefined) ?? [];

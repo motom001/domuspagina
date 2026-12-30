@@ -1,4 +1,7 @@
-/** The area "roles": the roles in the middle; on the right the matrix of sites and roles, or one role with its users. */
+/**
+ * The area "roles": the roles in the middle, one role with its users on the right. The area "rights": the matrix of
+ * sites and roles over the whole width.
+ */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Button,
@@ -20,12 +23,10 @@ import {
 } from "../shared/access.ts";
 import { send } from "./api.ts";
 
-/** The matrix as an entry of the list. */
-const MATRIX = "access";
 const NEW = "new";
 const CHANGED = "app:roles";
 
-function useRoles(texts: Texts) {
+function useRoles(texts: Texts, from: "roles" | "rights" = "roles") {
   const { reloadCounts } = useWorkbench();
   const [state, setState] = useState<RolesAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +34,11 @@ function useRoles(texts: Texts) {
   const failed = texts.t("sites.failed");
   const load = useCallback(async () => {
     try {
-      setState(await send("GET", "/api/roles"));
+      setState(await send("GET", `/api/${from}`));
     } catch {
       setError(failed);
     }
-  }, [failed]);
+  }, [failed, from]);
   useEffect(() => {
     void load();
     window.addEventListener(CHANGED, load);
@@ -78,8 +79,8 @@ export function RoleList({
   const { t } = texts;
   const { state, error } = useRoles(texts);
   const count = (n: number) => t("roles.count", { count: n });
-  const entry = (id: string, title: string, sub: string, open = current === id) => (
-    <ListEntry key={id} title={title} sub={sub} current={open} href={hrefOf(id)} />
+  const entry = (id: string, title: string, sub: string) => (
+    <ListEntry key={id} title={title} sub={sub} current={current === id} href={hrefOf(id)} />
   );
   return (
     <>
@@ -93,12 +94,6 @@ export function RoleList({
       {!state && !error && <p className="app-quiet">{t("sites.loading")}</p>}
       {state && (
         <EntryList label={t("workbench.area.roles.name")}>
-          {entry(
-            MATRIX,
-            t("roles.access"),
-            t("roles.access.sub"),
-            current === undefined || current === MATRIX,
-          )}
           {entry(EVERYONE, t("roles.everyone"), count(state.people.length))}
           {state.roles.map((role) => entry(role.id, role.name, count(inRole(state, role).length)))}
         </EntryList>
@@ -111,13 +106,18 @@ export function RoleList({
 const inRole = (state: RolesAnswer, role: Role) =>
   state.people.filter((p) => role.people.includes(p.id));
 
-export function RolePage({ id = MATRIX, ...props }: PageProps & { readonly id?: string }) {
+export function RolePage({ id, ...props }: PageProps & { readonly id?: string }) {
   const { t } = props.texts;
   const roles = useRoles(props.texts);
   const { state, error } = roles;
   if (!state) return <p className="app-quiet">{error ?? t("sites.loading")}</p>;
   const page = { ...props, ...roles, state };
-  if (id === MATRIX) return <Matrix {...page} />;
+  if (id === undefined)
+    return (
+      <PageHead title={t("workbench.area.roles.name")} narrow={props.narrow} texts={props.texts}>
+        {t("roles.lead")}
+      </PageHead>
+    );
   if (id === NEW) return <NewRole {...page} />;
   if (id === EVERYONE) return <Everyone {...page} />;
   const role = state.roles.find((r) => r.id === id);
@@ -131,21 +131,24 @@ export function RolePage({ id = MATRIX, ...props }: PageProps & { readonly id?: 
 type Loaded = PageProps &
   Omit<ReturnType<typeof useRoles>, "state"> & { readonly state: RolesAnswer };
 
-function Matrix({ texts, narrow, hrefOf, state, error, busy, run }: Loaded) {
+/** The area "rights": sites as rows, roles as columns. */
+export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
   const { t } = texts;
+  const { state, error, busy, run } = useRoles(texts, "rights");
   const [asking, setAsking] = useState<string | null>(null);
+  if (!state) return <p className="app-quiet">{error ?? t("sites.loading")}</p>;
   const asked = state.sites.find((s) => s.id === asking);
   const set = (site: string, column: string, on: boolean) =>
-    run(() => send("PUT", `/api/roles/_access/${site}`, { column, on }));
+    run(() => send("PUT", `/api/rights/${site}`, { column, on }));
   const count = (n: number) => t("roles.count", { count: n });
   const columns = [
-    { id: PUBLIC, name: t("roles.public"), sub: t("roles.public.sub") },
     { id: EVERYONE, name: t("roles.everyone"), sub: count(state.people.length) },
     ...state.roles.map((r) => ({ id: r.id, name: r.name, sub: count(inRole(state, r).length) })),
+    { id: PUBLIC, name: t("rights.public"), sub: t("rights.public.sub") },
   ];
   return (
     <div className="app-form app-matrix-page">
-      <PageHead title={t("roles.access")} narrow={narrow} texts={texts}>
+      <PageHead title={t("workbench.area.rights.name")} narrow={narrow} texts={texts}>
         {t("roles.matrix.lead")}
       </PageHead>
       {error && <Notice tone="bad">{error}</Notice>}
@@ -176,7 +179,12 @@ function Matrix({ texts, narrow, hrefOf, state, error, busy, run }: Loaded) {
       {state.sites.length === 0 ? (
         <p className="app-quiet">{t("roles.matrix.none")}</p>
       ) : (
-        <div className="app-matrix" role="region" aria-label={t("roles.access")} tabIndex={0}>
+        <div
+          className="app-matrix"
+          role="region"
+          aria-label={t("workbench.area.rights.name")}
+          tabIndex={0}
+        >
           <table>
             <thead>
               <tr>
@@ -205,7 +213,7 @@ function Matrix({ texts, narrow, hrefOf, state, error, busy, run }: Loaded) {
                       )}
                     </th>
                     {columns.map((c) => {
-                      // A wider column already lets these people in; their own tick stays kept.
+                      // A wider column already lets these people in; their own field stays kept.
                       const implied =
                         c.id !== PUBLIC && (access.public || (c.id !== EVERYONE && everyone));
                       const on =
@@ -446,8 +454,8 @@ function Ticks({
 export function PersonRoles({
   texts,
   person,
-  hrefOf,
-}: Pick<PageProps, "texts" | "hrefOf"> & { readonly person: string }) {
+  rightsHref,
+}: Pick<PageProps, "texts"> & { readonly person: string; readonly rightsHref: string }) {
   const { t } = texts;
   const { state, error, busy, run } = useRoles(texts);
   if (!state?.people.some((p) => p.id === person)) return null;
@@ -455,7 +463,7 @@ export function PersonRoles({
     <section className="app-form app-person-roles">
       <SectionTitle>{t("roles.person")}</SectionTitle>
       <p className="app-quiet">
-        {t("roles.person.lead")} <a href={hrefOf(MATRIX)}>{t("roles.person.manage")}</a>
+        {t("roles.person.lead")} <a href={rightsHref}>{t("roles.person.manage")}</a>
       </p>
       {error && <Notice tone="bad">{error}</Notice>}
       {state.roles.length === 0 && <p>{t("roles.person.none")}</p>}

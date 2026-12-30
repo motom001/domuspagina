@@ -26,11 +26,12 @@ export const areas = createAreaList({
     {
       path: "roles",
       group: "accounts",
-      icon: "shield",
+      icon: "users",
       middle: true,
       counter: "roles",
       help: manualPage("roles"),
     },
+    { path: "rights", group: "accounts", icon: "shield", help: manualPage("roles") },
     { path: "inbox", group: "settings", icon: "archive", help: manualPage("publish") },
     { ...REGION_AREA, help: manualPage("customise") },
     { ...LANGUAGES_AREA, help: manualPage("customise") },
