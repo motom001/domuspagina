@@ -30,8 +30,8 @@ describe("the version of the build", () => {
   };
 
   it("is the image's own, so an open page notices a new image", async () => {
-    vi.stubEnv("DOMUSPAGINA_VERSION", "0.1.1-next.202601020304");
-    expect(await reported()).toBe("0.1.1-next.202601020304");
+    vi.stubEnv("DOMUSPAGINA_VERSION", "98.7.6");
+    expect(await reported()).toBe("98.7.6");
   });
 
   it("is the one of package.json without an image", async () => {

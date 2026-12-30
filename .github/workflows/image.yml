@@ -1,7 +1,7 @@
 name: Image
 
 # The DomusPagina image, built by the shared image workflow of basis-app (docs/guides/ci.md).
-# Pull requests build only (once ready or labelled "preview"); main pushes ghcr.io/motom001/domuspagina:next.
+# Only a trial build for pull requests (once ready or labelled "preview"); release.yml pushes the image.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
@@ -17,35 +17,22 @@ on:
       - "Dockerfile"
       - ".dockerignore"
       - ".github/workflows/image.yml"
-  push:
-    branches: [main]
-    paths:
-      - "public/**"
-      - "server/**"
-      - "shared/**"
-      - "src/**"
-      - "index.html"
-      - "vite.config.ts"
-      - "package.json"
-      - "package-lock.json"
-      - "Dockerfile"
-      - ".dockerignore"
-      - ".github/workflows/image.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   image:
     name: Image
+    # The release pull request changes only the version; its image is built right after the merge.
+    if: "!startsWith(github.head_ref, 'release-please--')"
     uses: motom001/basis-app/.github/workflows/image.yml@fa2c37c030b31b130c9979cd207ddc4e5c1ae38c # workflows/v2.0.0
     with:
       image: domuspagina
     permissions:
       contents: read
-      packages: write
+      packages: write # asked for by the shared workflow; a pull request pushes nothing

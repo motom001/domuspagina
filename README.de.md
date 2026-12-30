@@ -61,6 +61,7 @@ Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur e
 - Code und Doku auf Englisch, Deutsch ist die erste weitere Sprache jedes Textes.
 - Niemals personenbezogene Daten: Beispiele, Tests und Bilder nutzen ausgedachte Daten.
 - Jedes Issue geht von einer [Persona](docs/personas.de.md) aus; die Labels stehen als Code in `.github/labels.yml`.
+- Aus jeder Neuerung und jeder Korrektur wird von selbst ein [Release](https://github.com/motom001/domuspagina/releases) mit eigenem Image.
 - Der Schutz von `main` steht als Code in `.github/rulesets/main.json`.
 - So arbeiten wir: [AGENTS.de.md](AGENTS.de.md). Eine Sicherheitslücke melden: [SECURITY.de.md](SECURITY.de.md).
 

@@ -1,0 +1,64 @@
+name: Release
+
+# Every feature and every fix becomes a release, and every image is one, so an image carries a plain version
+# such as 0.2.0 and an open page still notices a new one.
+#
+#   merge on main → release-please opens or updates the release pull request (version in package.json,
+#   CHANGELOG.md) and turns on auto-merge → its checks pass, it merges → this workflow tags the release,
+#   writes it on GitHub and pushes ghcr.io/motom001/domuspagina with the tags "next" and the version.
+#
+# fix: raises the last number, feat: the middle one; docs, ci and chore alone make no release.
+#
+# The token: checks do not start for a pull request made with the workflow's own GITHUB_TOKEN, so the release
+# pull request would wait forever. The secret RELEASE_TOKEN is a fine-grained token of the maintainer for this
+# repository only (contents and pull requests: read and write).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One after the other: an older image must not end up as "next" after a newer one.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      released: ${{ steps.please.outputs.release_created }}
+    steps:
+      - name: Token
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then echo "::error::The secret RELEASE_TOKEN is missing."; exit 1; fi
+      - id: please
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }}
+          config-file: .github/release-please-config.json
+          manifest-file: .github/release-please-manifest.json
+      - name: Merge automatically once the checks pass
+        if: steps.please.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          PR_JSON: ${{ steps.please.outputs.pr }}
+        run: gh pr merge "$(jq -r .number <<<"$PR_JSON")" --repo "$GITHUB_REPOSITORY" --auto --squash
+
+  image:
+    name: Image
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: motom001/basis-app/.github/workflows/image.yml@c4c6a563db5c40377a4654a67a5916694351cd89 # after workflows/v2.1.0, for basis-app #584
+    with:
+      image: domuspagina
+      release: true
+    permissions:
+      contents: read
+      packages: write
