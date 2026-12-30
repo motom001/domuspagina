@@ -61,6 +61,7 @@ The terminal shows the address and the first account with a password that is sho
 - Code and docs in English, German is the first further language of every text.
 - No personal data, ever: examples, tests and pictures use made-up data.
 - Every issue starts from a [persona](docs/personas.md); labels are code in `.github/labels.yml`.
+- Every feature and fix becomes a [release](https://github.com/motom001/domuspagina/releases) with its own image, by itself.
 - The protection of `main` is code in `.github/rulesets/main.json`.
 - How we work: [AGENTS.md](AGENTS.md). Report a vulnerability: [SECURITY.md](SECURITY.md).
 
