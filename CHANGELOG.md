@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/motom001/domuspagina/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* roles that say who may open which site, and sites without sign-in ([#20](https://github.com/motom001/domuspagina/issues/20)) ([57a0162](https://github.com/motom001/domuspagina/commit/57a0162f2101e00c7dfdb55f059f48c6cbaf359f)), refs [#19](https://github.com/motom001/domuspagina/issues/19)
+
+
+### Bug Fixes
+
+* open a new site that waits in the inbox ([#22](https://github.com/motom001/domuspagina/issues/22)) ([3ff08d7](https://github.com/motom001/domuspagina/commit/3ff08d743ad9be2644464448386e064333a853ae)), refs [#21](https://github.com/motom001/domuspagina/issues/21)
+
 ## [0.3.0](https://github.com/motom001/domuspagina/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 
