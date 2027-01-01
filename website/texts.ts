@@ -33,7 +33,12 @@ interface Texts {
     readonly together: string;
     readonly say: string;
   };
-  readonly pages: { readonly heading: string; readonly lead: string; readonly end: string };
+  readonly pages: {
+    readonly heading: string;
+    readonly lead: string;
+    readonly end: string;
+    readonly turn: string;
+  };
   readonly sheets: readonly Sheet[];
   readonly how: {
     readonly heading: string;
@@ -125,8 +130,9 @@ export const texts: Readonly<Record<Language, Texts>> = {
     },
     pages: {
       heading: "Für alles, wofür eine App zu viel wäre",
-      lead: "Eine Seite darf winzig sein. Sie muss nur eine Frage beantworten, die bei euch ständig jemand stellt.",
+      lead: "Früher hing so etwas am schwarzen Brett, am Kiosk oder an der Litfaßsäule. Eine Seite darf winzig sein. Sie muss nur eine Frage beantworten, die bei euch ständig jemand stellt.",
       end: "Alle Seiten hier sind ausgedacht. Deine kommen von dir, aus deinem Texteditor oder von einem KI-Assistenten.",
+      turn: "Säule weiterdrehen",
     },
     sheets: [
       ["bin", "Müllkalender", "Welche Tonne kommt morgen raus?", "Morgen: Papier"],
@@ -279,8 +285,9 @@ export const texts: Readonly<Record<Language, Texts>> = {
     },
     pages: {
       heading: "For everything an app would be too much for",
-      lead: "A page may be tiny. All it has to do is answer one question that somebody at home keeps asking.",
+      lead: "It used to hang on the notice board, at the kiosk or on an advertising column. A page may be tiny. All it has to do is answer one question that somebody at home keeps asking.",
       end: "All the pages here are made up. Yours come from you, from your text editor or from an AI assistant.",
+      turn: "Turn the column",
     },
     sheets: [
       ["bin", "Bin day", "Which bin goes out tomorrow?", "Tomorrow: paper"],

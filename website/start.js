@@ -149,6 +149,42 @@ play.addEventListener("click", async ({ target }) => {
   }
 });
 
+/* The column turns by itself; the mouse, a finger or the button turns it further. */
+const drum = document.querySelector(".column__drum");
+const further = document.querySelector(".column__button");
+let turned = 0;
+let from = null;
+/* Where the mouse was a moment ago, while it is over the column. */
+let before = null;
+const turnColumn = (degrees) => {
+  turned += degrees;
+  drum.style.setProperty("--turned", `${turned}deg`);
+};
+further.hidden = calm.matches;
+calm.addEventListener("change", () => (further.hidden = calm.matches));
+further.addEventListener("click", () => turnColumn(-45));
+drum.addEventListener("pointerleave", () => (before = null));
+drum.addEventListener("pointerdown", (event) => {
+  from = event.clientX;
+  drum.setPointerCapture(event.pointerId);
+});
+drum.addEventListener("pointermove", (event) => {
+  // A mouse turns it just by passing, a finger has to hold it.
+  if (event.pointerType !== "mouse" && from === null) return;
+  if (
+    event.pointerType === "mouse" &&
+    document.documentElement.hasAttribute("data-still") &&
+    from === null
+  )
+    return;
+  if (from !== null) {
+    turnColumn((event.clientX - from) * 0.35);
+    from = event.clientX;
+  } else if (before !== null) turnColumn((event.clientX - before) * 0.12);
+  before = event.clientX;
+});
+for (const end of ["pointerup", "pointercancel"]) drum.addEventListener(end, () => (from = null));
+
 /*
  * What follows the mouse: a paper plane, the eyes of the sun and the cats, the letters of the name, and the house and
  * the folded page lean towards it. Only with a real mouse, and never while the animations are stopped.

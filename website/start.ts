@@ -45,8 +45,10 @@ export function startPage(language: Language): string {
     `<button type="button" class="window window--${index}" aria-pressed="false"${index ? "" : " data-live"}><span class="window__turn"><span class="window__front">${art(picture)}<span>${escape(title)}</span></span><span class="window__back">${escape(answer)}</span></span></button>`;
 
   const sheet = ([picture, title, question]: (typeof t.sheets)[number], index: number) =>
-    `<li class="sheet sheet--${index % 4}">${art(picture)}<strong>${escape(title)}</strong><span>${escape(question)}</span></li>`;
+    `<li class="sheet sheet--${index % 4}" style="--nr: ${index}">${art(picture)}<strong>${escape(title)}</strong><span>${escape(question)}</span></li>`;
   const sheets = t.sheets.map(sheet).join("\n");
+  // The lower ring shows the same posters again, half a turn further.
+  const below = [...t.sheets.slice(4), ...t.sheets.slice(0, 4)].map(sheet).join("\n");
 
   const said = escape(JSON.stringify({ ...hero.said, bins: hero.bins }));
 
@@ -75,6 +77,7 @@ ${PLANE.replace("<svg", '<svg class="pilot" aria-hidden="true" focusable="false"
 <div class="toy">
 <div class="house">
 <svg class="house__roof" viewBox="0 0 600 220" aria-hidden="true" focusable="false"><defs><pattern id="tiles" width="50" height="44" patternUnits="userSpaceOnUse"><path d="M0 0h50v44H0z" fill="#4f6690"/><path d="M0 0h50v22a25 22 0 0 1-50 0z" fill="#5f78a6"/><path d="M0 22a25 22 0 0 0 50 0" fill="none" stroke="#3b4a73" stroke-width="4"/></pattern></defs><g class="smoke"><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/></g><path d="M436 60h58v110h-58z" fill="#d9825b"/><path d="M428 52h74v20h-74z" fill="#b8654a"/><path d="M300 14 586 214H14z" fill="url(#tiles)" stroke="#3b4a73" stroke-width="14" stroke-linejoin="round"/><circle cx="300" cy="140" r="36" fill="#f0d48c" stroke="#3b4a73" stroke-width="10"/><path d="M300 106v68M266 140h68" stroke="#3b4a73" stroke-width="7"/></svg>
+<svg class="awning" viewBox="0 0 540 62" aria-hidden="true" focusable="false">${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 60} 0h60v34a30 26 0 0 1-60 0z" fill="${i % 2 ? "#e5ab57" : "#fdf7ea"}"/>`).join("")}<path d="M0 0h540v7H0z" fill="#3b4a73" opacity="0.25"/></svg>
 <div class="house__walls">
 ${t.sheets.slice(0, 6).map(window).join("\n")}
 <p class="plate"><span>${hero.version}</span> <b>3</b></p>
@@ -106,18 +109,26 @@ ${name.words
 <p>${name.say}</p>
 </div></section>
 ${roofs("mint")}
-<section class="pages" id="pages"><div class="ba-site-wrap">
+<section class="pages" id="pages"><div class="ba-site-wrap pages__grid">
+<div>
 <h2>${pages.heading}</h2>
 <p class="big">${pages.lead}</p>
+<p class="pages__end">${pages.end}</p>
 </div>
-<div class="line"><ul class="line__part">
+<div class="column">
+<svg class="column__roof" viewBox="0 0 600 130" aria-hidden="true" focusable="false"><path d="M300 0v24" stroke="#3f6b66" stroke-width="10" stroke-linecap="round"/><circle cx="300" cy="12" r="11" fill="#e5ab57"/><path d="M90 88Q120 22 300 22t210 66z" fill="#5d8d86"/><path d="M180 88Q200 34 300 22M420 88Q400 34 300 22M300 22v66" fill="none" stroke="#3f6b66" stroke-width="5"/><rect x="40" y="84" width="520" height="22" rx="8" fill="#3f6b66"/><path d="M60 106h480v24H60z" fill="#5d8d86"/></svg>
+<div class="column__drum"><div class="column__spin"><div class="column__turn">
+<ul class="ring">
 ${sheets}
-</ul><ul class="line__part line__part--again" aria-hidden="true">
-${sheets}
-</ul><ul class="line__part line__part--again" aria-hidden="true">
-${sheets}
-</ul></div>
-<p class="ba-site-wrap pages__end">${pages.end}</p>
+</ul>
+<ul class="ring ring--below" aria-hidden="true">
+${below}
+</ul>
+</div></div></div>
+<div class="column__foot" aria-hidden="true"></div>
+<button type="button" class="fat column__button" hidden>${pages.turn}</button>
+</div>
+</div>
 </section>
 ${roofs("night")}
 <section class="how" id="how"><div class="ba-site-wrap">
