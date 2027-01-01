@@ -66,6 +66,7 @@ import { record } from "./events.ts";
 import { notFromHome } from "./home.ts";
 import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
+import { manual } from "./manual.ts";
 import { foreignChange } from "./origin.ts";
 import { createRescue } from "./rescue.ts";
 import { createRoleRoutes } from "./role-routes.ts";
@@ -381,6 +382,7 @@ export function createApp({
       version,
       repository: `https://github.com/${repository}`,
       manualUrl: MANUAL_URL,
+      sponsorUrl: APP.sponsor,
     },
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
@@ -422,6 +424,34 @@ export function createApp({
       reports.overview,
       health.overview,
     ],
+    // What the search of the Workbench finds besides its areas and settings; never a password or key.
+    search: {
+      entries: [
+        {
+          area: "sites",
+          entries: async () =>
+            sites.list().map(({ id, name, description }) => ({
+              id,
+              title: name,
+              ...(description ? { text: description } : {}),
+            })),
+        },
+        {
+          area: "roles",
+          entries: async () => (await roles.list()).map(({ id, name }) => ({ id, title: name })),
+        },
+        {
+          area: "users",
+          entries: async () =>
+            (await store.accounts.list()).map(({ id, name, email }) => ({
+              id,
+              title: name,
+              text: email,
+            })),
+        },
+      ],
+      manual,
+    },
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
       rule("*", "/api/sites*", "sites"),

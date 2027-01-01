@@ -16,6 +16,7 @@ import {
   type Reachability,
 } from "@basis-app/ui";
 import {
+  AboutDialog,
   BrandMark,
   CustomisePage,
   DesignEditor,
@@ -57,21 +58,24 @@ import {
   useLook,
   useNarrow,
   useOverview,
+  usePageBelow,
   useRegion,
   useUsers,
   useView,
+  useWorkbenchSearch,
   usersApi,
   viewApi,
   type AreaContent,
   type Router,
   type Texts,
+  type Where,
 } from "@basis-app/workbench";
 import { isAccountPage } from "../shared/account.ts";
 import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
-import { MANUAL_URL } from "../shared/manual.ts";
 import { TEXTS } from "../shared/texts.ts";
-import { AccountPage } from "./Account.tsx";
+import { aboutApp, manualIn } from "./about.ts";
+import { AccountWindow } from "./Account.tsx";
 import { AssistantPage } from "./Assistant.tsx";
 import { BackupArea } from "./Backup.tsx";
 import { Home } from "./Home.tsx";
@@ -84,6 +88,8 @@ import { repository, version } from "./version.ts";
 /** What `GET /api/account` says about the signed-in person. */
 export interface Me {
   readonly account: { readonly id: string; readonly name: string; readonly email: string };
+  /** Address of the profile picture; null shows the initials. */
+  readonly picture?: string | null | undefined;
   readonly adminAreas: readonly string[] | null;
   /** Required by the sign-in protection and not set up yet. */
   readonly setUp?: "passkey" | "second-factor" | null;
@@ -115,17 +121,20 @@ const idOf = (entry: string | undefined) => (entry === undefined ? {} : { id: en
 export function App({
   router,
   reachability,
-  me,
+  me: start,
 }: {
   readonly router: Router;
   readonly reachability: Reachability;
   readonly me: Me;
 }) {
-  const where = router.useLocation();
+  // Name and picture may change in "My account".
+  const [me, setMe] = useState(start);
+  // "My account" is a window: the page below stays the one the person came from.
+  const where = usePageBelow(router, isAccountPage, "/");
+  const account = where.covered;
   const manages = me.adminAreas === null || me.adminAreas.length > 0;
-  const account = isAccountPage(where.pathname);
   // Without the right to manage anything there are only the work area and My account.
-  const atHome = !account && (where.pathname === "/" || !manages);
+  const atHome = where.pathname === "/" || !manages;
   const look = useLook(api.look);
   const own = useLanguage(api.language);
   const { look: chosen, texts: packs } = own;
@@ -134,7 +143,10 @@ export function App({
   const german = language.startsWith("de");
   const { area } = parseLocation(areas, where.pathname, where.search);
 
-  const [reporting, setReporting] = useState(false);
+  const search = useWorkbenchSearch({ areas, texts, managed: me.adminAreas });
+  const brand = look.look?.brand;
+  // The two windows of the menu under the person's name.
+  const [open, setOpen] = useState<"report" | "about" | null>(null);
 
   useEffect(() => trail.visit(where.pathname), [where.pathname]);
   useEffect(() => {
@@ -149,8 +161,8 @@ export function App({
         : areas.get(area)
           ? `workbench.area.${area}.name`
           : "workbench.name";
-    document.title = brandTitle(look.look?.brand, APP.name, texts.t(title));
-  }, [account, area, atHome, language, look.look?.brand, texts]);
+    document.title = brandTitle(brand, APP.name, texts.t(title));
+  }, [account, area, atHome, language, brand, texts]);
 
   return (
     <div className="app">
@@ -169,7 +181,7 @@ export function App({
         texts={german ? MAINTENANCE_BAR_TEXTS_DE : MAINTENANCE_BAR_TEXTS_EN}
       />
       <AppBar
-        brand={<BrandMark brand={look.look?.brand} name={APP.name} />}
+        brand={<BrandMark brand={brand} name={APP.name} />}
         home="/"
         appName={APP.name}
         areas={[
@@ -178,44 +190,37 @@ export function App({
             ? [{ id: "workbench", label: texts.t("workbench.name"), href: "/workbench" }]
             : []),
         ]}
-        {...(account ? {} : { current: atHome ? "home" : "workbench" })}
+        current={atHome ? "home" : "workbench"}
+        {...(atHome ? {} : { search })}
         account={{
           name: me.account.name,
           detail: me.account.email,
+          id: me.account.id,
+          picture: me.picture ?? null,
           accountHref: "/account",
           items: [
             {
               id: "manual",
+              icon: "book-open",
               label: texts.t("manual.name"),
               // A tab of its own, like the apps: nobody loses their place.
-              onSelect: () =>
-                window.open(
-                  MANUAL_URL.replace("{lang}", german ? "de" : "en"),
-                  "_blank",
-                  "noopener",
-                ),
+              onSelect: () => window.open(manualIn(language), "_blank", "noopener"),
             },
           ],
-          report: { onSelect: () => setReporting(true) },
+          report: { onSelect: () => setOpen("report") },
+          about: { onSelect: () => setOpen("about") },
           signOut: () => void signOut(),
         }}
         texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
       />
       <SetUpNotice texts={texts} needs={me.setUp} />
       <main className="app-main">
-        {account ? (
-          <AccountPage
-            texts={texts}
-            router={router}
-            person={me.account.id}
-            look={look}
-            language={own}
-          />
-        ) : atHome ? (
+        {atHome ? (
           <Home texts={texts} search={where.search} person={me.account.id} />
         ) : (
           <WorkbenchPage
             router={router}
+            where={where}
             reachability={reachability}
             me={me}
             texts={texts}
@@ -223,8 +228,29 @@ export function App({
           />
         )}
       </main>
-      {reporting && (
-        <ReportDialog texts={texts} details={reportDetails} onClose={() => setReporting(false)} />
+      {account && (
+        <AccountWindow
+          texts={texts}
+          router={router}
+          below={where.path}
+          onAccount={({ account: { id, name, email }, picture }) =>
+            setMe((old) => ({ ...old, account: { id, name, email }, picture }))
+          }
+          person={me.account.id}
+          look={look}
+          language={own}
+        />
+      )}
+      {open === "report" && (
+        <ReportDialog texts={texts} details={reportDetails} onClose={() => setOpen(null)} />
+      )}
+      {open === "about" && (
+        <AboutDialog
+          texts={texts}
+          app={aboutApp(texts)}
+          logo={brand?.logo}
+          onClose={() => setOpen(null)}
+        />
       )}
       {/* `ask()` of @basis-app/ui shows its questions here. */}
       <Questions texts={german ? QUESTION_TEXTS_DE : QUESTION_TEXTS_EN} />
@@ -235,18 +261,19 @@ export function App({
 /** The Workbench with the app's own areas and the standard ones; it loads only what admins may see. */
 function WorkbenchPage({
   router,
+  where,
   reachability,
   me,
   texts,
   look,
 }: {
   readonly router: Router;
+  readonly where: Where;
   readonly reachability: Reachability;
   readonly me: Me;
   readonly texts: Texts;
   readonly look: ReturnType<typeof useLook>;
 }) {
-  const where = router.useLocation();
   const location = parseLocation(areas, where.pathname, where.search);
   const { area } = location;
   const frame = useFrame(loadFrame);

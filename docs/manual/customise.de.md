@@ -18,6 +18,12 @@ Deutsch und Englisch sind eingebaut. Wähle, welche davon erlaubt sind und welch
 
 Wähle links ein Design, um es anzusehen und bei einem eigenen die Farben zu ändern. Hell, dunkel und hoher Kontrast sind dabei; „Automatisch“ richtet sich nach dem Gerät.
 
+## In der Werkbank suchen
+
+Die Suche oben in der Mitte findet Bereiche, einzelne Einstellungen mit ihren Werten, deine Seiten, Rollen und Benutzer und die Seiten dieses Handbuchs. Gib ein Wort wie „Passwort“ oder den Namen einer Seite ein. Du bekommst nur, was du öffnen darfst.
+
+![Die Suche findet die Einstellung und die Seiten des Handbuchs](images/search-de.png)
+
 ## Die Werkbank anpassen
 
 Unten in der Leiste blendet **Werkbank anpassen** Bereiche aus, die du nicht brauchst. Sie sind nur ausgeblendet: Alles läuft weiter, und die Suche findet sie noch.

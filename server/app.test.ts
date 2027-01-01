@@ -231,6 +231,27 @@ describe("the server", () => {
     expect((await call("/api/accounts"))?.status).toBe(200);
   });
 
+  it("prepares the search of the Workbench: sites, roles, users and the manual", async () => {
+    await signIn();
+    await upload({ "site.json": manifest(), "index.html": "<h1>Garden</h1>" });
+    const { entries } = await json<{ entries: { area: string; title: string }[] }>(
+      call("/api/workbench/search?lang=en"),
+    );
+    expect(entries).toContainEqual(expect.objectContaining({ area: "users", title: "Sam" }));
+    expect(entries).toContainEqual(expect.objectContaining({ area: "sites", title: "Garden" }));
+    for (const [language, title] of [
+      ["en", "What is in it"],
+      ["de", "Was drin ist"],
+    ]) {
+      const manual = await json<{ href: string; sections: { path: string; title: string }[] }>(
+        call(`/api/workbench/search/manual?lang=${language}`),
+      );
+      expect(manual.href).toContain(`/${language}/manual/`);
+      const backup = manual.sections.filter((s) => s.path.startsWith("backup/#"));
+      expect(backup.map((s) => s.title)).toContain(title);
+    }
+  });
+
   it("leaves My account to the page in the browser, after sign-in", async () => {
     const closed = await call("/account/security/devices");
     expect(closed?.status).toBe(303);

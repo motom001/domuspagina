@@ -35,10 +35,14 @@ At the top right, behind your name, is **Report an error**. Write in a sentence 
 
 ## My account
 
-At the top right, behind your name, is **My account**:
+At the top right, behind your name, is **My account**. It opens as a window over the page you are on:
 
-- **Account:** your name, your language and your e-mail address.
+![My account with the picture](images/account-en.png)
+
+- **Account:** your name, your picture, your language and your e-mail address. Without a picture the circle beside your name shows your initials.
 - **Security:** change the password, add a **passkey** (fingerprint, face or PIN instead of the password) or a **second factor** (a code from an authenticator app), and see the devices you are signed in on. Lost a phone? Sign it out here.
 - **Display:** font size and look, for this device.
 
 Forgotten your password? Ask an admin for a new link.
+
+In the same menu, **About DomusPagina** tells you the version and leads to this manual, to what is new and to the source code.

@@ -173,6 +173,8 @@ const en = {
     "Copy this block into the settings of the DomusPagina package in CustosHome. It is shown only now.",
   "home.name": "Apps",
   "manual.name": "Manual",
+  "about.text":
+    "DomusPagina brings the small pages of a home online from one container: each with its own people, versions and, if it needs one, a small server.",
   "account.back": "Back to the apps",
   "home.empty":
     "There is nothing here for you yet. An admin publishes sites and opens them to you.",
@@ -543,6 +545,8 @@ const de: Record<keyof typeof en, string> = {
     "Kopiere diesen Block in die Einstellungen des Pakets DomusPagina in CustosHome. Er wird nur jetzt gezeigt.",
   "home.name": "Anwendungen",
   "manual.name": "Handbuch",
+  "about.text":
+    "DomusPagina bringt die kleinen Seiten eines Zuhauses aus einem Container online: jede mit eigenen Leuten, Versionen und, wenn sie einen braucht, einem kleinen Server.",
   "account.back": "Zurück zu den Anwendungen",
   "home.empty": "Hier ist noch nichts für dich. Ein Admin veröffentlicht Seiten und gibt sie frei.",
   "home.failed":

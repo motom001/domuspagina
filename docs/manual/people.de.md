@@ -50,7 +50,7 @@ Ein Passkey ist eine Anmeldung mit Fingerabdruck, Gesicht oder der PIN des Gerä
 Unter **Werkbank → Anmeldeschutz** steht alles beisammen:
 
 - **Fehlversuche:** nach wie vielen falschen Passwörtern eine Anmeldung gesperrt wird und wie lange. Adressen, die du unter **Nie sperren** einträgst, sind ausgenommen.
-- **Zwei-Faktor-Anmeldung und Passkeys:** ob du sie von allen verlangst, die verwalten dürfen, oder auch von allen anderen. Wer noch nichts davon hat, richtet es bei der nächsten Anmeldung ein.
+- **Zwei-Faktor-Anmeldung und Passkeys:** ob du sie von allen verlangst, die verwalten dürfen, oder auch von allen anderen. Wer noch nichts davon hat, richtet es bei der nächsten Anmeldung ein, bevor sich etwas anderes öffnet; wer schon angemeldet ist, kann bis dahin weiterarbeiten. Aussperren kannst du dich nicht: Auf der Seite zum Einrichten kann ein Admin die Pflicht für Admins wieder ausschalten.
 - **Anmeldung über einen Anbieter:** Betreibst du zu Hause einen Dienst wie Authentik oder Keycloak, können sich alle darüber anmelden (OpenID Connect).
 - **Gesperrte Anmeldungen:** wer gerade gesperrt ist. Mit **Freigeben** geht es sofort wieder.
 
