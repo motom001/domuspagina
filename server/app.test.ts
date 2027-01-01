@@ -19,6 +19,7 @@ import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createApp } from "./app.ts";
+import { firstAdmin } from "./first-admin.ts";
 import { readHomePort } from "./settings.ts";
 
 const ORIGIN = "http://app.invalid";
@@ -93,7 +94,7 @@ describe("the server", () => {
       rescueDir: folder,
       out: () => {},
     });
-    await app.firstAccount("admin@example.org", PASSWORD);
+    await firstAdmin(app, ORIGIN, PASSWORD);
   });
 
   afterEach(() => {
@@ -149,6 +150,52 @@ describe("the server", () => {
     expect((await call("/api/sites"))?.status).toBe(401);
     expect((await call("/s/garden/"))?.status).toBe(401);
     expect(await (await call("/signin"))?.text()).toContain(APP.name);
+  });
+
+  it("is set up in the browser once, without an account or a password made beforehand", async () => {
+    const lines: string[] = [];
+    const fresh = createApp({
+      store: memoryStore(),
+      key: randomBytes(32),
+      publicUrl: ORIGIN,
+      sitesDir: join(folder, "fresh-sites"),
+      inboxDir: join(folder, "fresh-inbox"),
+      rescueDir: folder,
+      out: (line) => lines.push(line),
+    });
+    const info = { address: "127.0.0.1", origin: ORIGIN, https: false };
+    const open = (path: string) =>
+      fresh.handler(new Request(`${ORIGIN}${path}`, { headers: { accept: "text/html" } }), info);
+    expect(await fresh.waiting()).toBe(true);
+    for (const path of ["/", "/signin", "/workbench/sites"])
+      expect((await open(path))?.headers.get("location"), path).toBe("/setup");
+    // The page itself comes from the browser's part.
+    expect(await open("/setup")).toBeNull();
+
+    await firstAdmin(fresh, ORIGIN, PASSWORD);
+    expect(await fresh.waiting()).toBe(false);
+    expect((await open("/setup"))?.headers.get("location")).toBe("/");
+    await expect(firstAdmin(fresh, ORIGIN, PASSWORD)).rejects.toThrow("409");
+    expect(lines.join("\n")).not.toContain(PASSWORD);
+    fresh.sites.stop();
+  });
+
+  it("offers passkeys and every part of the sign-in protection", async () => {
+    expect(await (await call("/signin"))?.text()).toContain("/signin/passkey");
+    await signIn();
+    for (const path of [
+      "/api/account/sign-in-protection",
+      "/api/account/second-factor/requirement",
+      "/api/passkeys/requirement",
+      "/api/oidc",
+    ])
+      expect((await call(path))?.status, path).toBe(200);
+    const foreign = await call("/api/passkeys/requirement", {
+      method: "PUT",
+      headers: { origin: "http://other.invalid", "content-type": "application/json" },
+      body: "{}",
+    });
+    expect(foreign?.status).toBe(403);
   });
 
   it("signs in and shows the Workbench with every area", async () => {
@@ -255,7 +302,7 @@ describe("the server", () => {
     expect((await upload(files("basil")))?.status).toBe(201);
     await visit("/s/garden/count");
     const first = await visit();
-    expect(first).toMatchObject({ word: "basil", visits: 1, user: "Admin", cookie: null });
+    expect(first).toMatchObject({ word: "basil", visits: 1, user: "Sam", cookie: null });
     expect(first.steal).toBe("closed");
     expect((await call("/s/garden/api"))?.headers.get("set-cookie")).toBeNull();
     const posted = await call("/s/garden/api", { method: "POST", body: "tea" });
@@ -363,7 +410,7 @@ describe("the server", () => {
     await allow("garden", "public", true);
     const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
     expect((await tool(key, "list_sites")).text).toMatch(/^garden.*without sign-in/mu);
-    expect(await visit()).toMatchObject({ signedIn: "yes", user: "Admin" });
+    expect(await visit()).toMatchObject({ signedIn: "yes", user: "Sam" });
 
     cookie = "";
     expect(await (await call("/s/garden/"))?.text()).toBe("Hi");
@@ -531,7 +578,7 @@ describe("the server", () => {
     expect(await check()).toEqual([]);
     expect((await log("en"))[0]).toMatchObject({
       text: "Looked for new versions, found nothing new",
-      account: "Admin",
+      account: "Sam",
     });
     expect((await log("de", "nichts neues")).map((e) => e.text)).toEqual([
       "Nach neuen Fassungen gesucht, nichts Neues gefunden",

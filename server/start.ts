@@ -1,12 +1,10 @@
 /** Opens the data folder and starts the app with it; for `main.ts` and for `npm run dev`. */
-import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadServerKey, sqliteStore, type ProxyTrust } from "@basis-app/server";
 import { createApp } from "./app.ts";
 import { reopenable } from "./reopenable.ts";
 import {
-  adminEmail,
   backupDir,
   backupMounted,
   dataDir,
@@ -35,14 +33,14 @@ export async function startApp({
     backup: { folder: backupDir, mounted: backupMounted, dataDir, database, restart },
     ...(trust === undefined ? {} : { trust }),
   });
-  const password = randomBytes(12).toString("base64url");
-  const signIn = (await app.firstAccount(adminEmail, password))
-    ? `${adminEmail} / ${password} (shown only now)`
-    : "with the account from the first start";
+  // No account and no password here: whoever opens the fresh app sets it up in the browser.
+  const hint = (await app.waiting())
+    ? "Open it in the browser now and set it up."
+    : "Set up already.";
   await app.backup?.start();
   // Before the sites, so that a site that starts slowly does not hold up the emergency access.
   await app.rescue.watch();
   await app.sites.startAll();
   app.sites.watch();
-  return { app, signIn };
+  return { app, hint };
 }

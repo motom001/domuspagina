@@ -22,7 +22,7 @@ import {
   Overview,
   PHONE_UP_TO,
   RegionPage,
-  SignInProtection,
+  SetUpNotice,
   UserDetail,
   UserList,
   UsersLead,
@@ -72,6 +72,8 @@ import { SiteList, SitePage } from "./Sites.tsx";
 export interface Me {
   readonly account: { readonly id: string; readonly name: string; readonly email: string };
   readonly adminAreas: readonly string[] | null;
+  /** Required by the sign-in protection and not set up yet. */
+  readonly setUp?: "passkey" | "second-factor" | null;
 }
 
 interface AreaProps {
@@ -173,6 +175,7 @@ export function App({
         }}
         texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
       />
+      <SetUpNotice texts={texts} needs={me.setUp} />
       <main className="app-main">
         {account ? (
           <AccountPage
@@ -384,11 +387,8 @@ function UsersPage({
         )}
       </>
     );
-  return (
-    <UsersLead texts={texts} narrow={narrow}>
-      <SignInProtection texts={texts} />
-    </UsersLead>
-  );
+  // Sign-in protection comes along with the users: the Workbench shows its page by itself.
+  return <UsersLead texts={texts} narrow={narrow} />;
 }
 
 function RegionArea({ texts }: AreaProps) {

@@ -42,8 +42,6 @@ export const home =
 export const dataDir = setting("DATA_DIR") ?? ".data";
 /** PUBLIC_URL: the address people use, for example your reverse proxy's. */
 export const publicUrl = (setting("PUBLIC_URL") ?? `http://localhost:${port}`).replace(/\/+$/u, "");
-/** ADMIN_EMAIL: the first account, made on the first start. */
-export const adminEmail = setting("ADMIN_EMAIL") ?? "admin@example.org";
 /** SITES_DIR: the sites with their versions and data; default `sites` in the data folder. */
 export const sitesDir = resolve(setting("SITES_DIR") ?? `${dataDir}/sites`);
 /** INBOX_DIR: where new ZIP files are dropped; default `inbox` in the data folder. */
