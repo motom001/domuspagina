@@ -89,7 +89,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar. Offene Seiten von DomusPagina zeigen oben einen Balken, solange der Server weg ist, und einen mit **Seite neu laden**, sobald die neue Version läuft.
+Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar. Offene Seiten von DomusPagina zeigen oben einen Balken, solange der Server weg ist, und einen mit **Seite neu laden**, sobald die neue Version läuft. **Werkbank → Versionen** sucht auf Knopfdruck nach einer neueren; dafür fragt es GitHub, endoflife.date und npm.
 
 **Wenn du die Zwei-Faktor-Anmeldung verlangst** und von einer Version vor 0.10.0 kommst: Wer noch keinen zweiten Faktor hat, richtet ihn gleich nach dem Update ein, auch wenn er gerade angemeldet ist. Weiterarbeiten bis zur nächsten Anmeldung kann nur, wer sich angemeldet hat, bevor du die Pflicht eingeschaltet hast. Ein Admin kann sich dabei nicht aussperren: Auf der Seite zum Einrichten kann er die Pflicht für Admins wieder ausschalten.
 

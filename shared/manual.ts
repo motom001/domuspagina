@@ -14,6 +14,7 @@ export const MANUAL_PAGES = [
   { slug: "roles", file: "manual/roles" },
   { slug: "assistant", file: "manual/assistant" },
   { slug: "backup", file: "manual/backup" },
+  { slug: "run-safely", file: "manual/run-safely" },
   { slug: "maintenance", file: "manual/maintenance" },
   { slug: "customise", file: "manual/customise" },
   { slug: "problems", file: "manual/problems" },

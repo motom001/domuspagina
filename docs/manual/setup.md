@@ -89,7 +89,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs.
+Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs. **Workbench → Versions** looks for a newer one when you press the button; it then asks GitHub, endoflife.date and npm.
 
 **When you require two-factor sign-in** and come from a version before 0.10.0: whoever has no second factor yet sets it up right after the update, also when signed in already. Only somebody who signed in before you switched the requirement on can go on until their next sign-in. An admin cannot be locked out: the page for setting it up lets them switch the requirement off for admins.
 
