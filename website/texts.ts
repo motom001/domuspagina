@@ -220,7 +220,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       setup: "Schritt für Schritt einrichten",
       first: "Die erste Seite bauen",
       state:
-        "DomusPagina ist noch jung und läuft im täglichen Versuch. Es ist freie Software und kostet nichts. Alle Seiten teilen sich eine Adresse, veröffentliche deshalb nur Code, dem du vertraust.",
+        "DomusPagina ist freie Software und kostet nichts. Alle Seiten teilen sich eine Adresse, veröffentliche deshalb nur Code, dem du vertraust.",
     },
   },
   en: {
@@ -368,7 +368,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       setup: "Set it up step by step",
       first: "Build the first page",
       state:
-        "DomusPagina is still young and in daily trial. It is free software and costs nothing. All pages share one address, so publish only code you trust.",
+        "DomusPagina is free software and costs nothing. All pages share one address, so publish only code you trust.",
     },
   },
 };

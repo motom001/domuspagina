@@ -14,8 +14,6 @@ Bilder, Handbuch und wie du es einrichtest: **<https://motom001.github.io/domusp
 
 Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen Node.js-Server mit eigener SQLite-Datenbank. Neue Fassungen gehen online, ohne dass ein Image gebaut oder der Container neu gestartet wird.
 
-**Stand:** erste Fassung, im täglichen Versuch.
-
 - **Eine neue Fassung in Sekunden:** eine ZIP-Datei schicken oder nur die geänderten Dateien. Die neue Fassung übernimmt, sobald sie antwortet; startet sie nicht, bleibt die alte.
 - **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
 - **Eine Anmeldung für alle Seiten, und du bestimmst, wer was sieht:** Rollen legen fest, wer welche Seite öffnen darf. Für jede Seite wählst du auch, ob sie im Heimnetz, im Internet oder in beidem veröffentlicht ist. Ohne Anmeldung ist sie nur offen, wenn du es so einstellst.
