@@ -55,7 +55,7 @@ jobs:
     name: Image
     needs: release
     if: needs.release.outputs.released == 'true'
-    uses: motom001/basis-app/.github/workflows/image.yml@c4c6a563db5c40377a4654a67a5916694351cd89 # after workflows/v2.1.0, for basis-app #584
+    uses: motom001/basis-app/.github/workflows/image.yml@ff4d400db6021327bf6d2115a2c9c801b460585b # workflows/v2.2.1
     with:
       image: domuspagina
       release: true
