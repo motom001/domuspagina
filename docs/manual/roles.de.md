@@ -2,7 +2,7 @@
 
 [English](roles.md) · **Deutsch**
 
-Eine **Rolle** ist eine Gruppe von Benutzern, etwa „Eltern“ oder „Kinder“. Unter **Berechtigungen** legst du für jede Seite fest, welche Rollen sie öffnen dürfen. DomusPagina entscheidet nur, ob jemand hineinkommt; was ein Mensch in einer Seite tun darf, regelt die Seite selbst.
+Eine **Rolle** ist eine Gruppe von Benutzern, etwa „Eltern“ oder „Kinder“. Unter **Berechtigungen** legst du für jede Seite fest, welche Rollen sie öffnen dürfen, im Heimnetz und von außen. DomusPagina entscheidet nur, ob jemand hineinkommt; was ein Mensch in einer Seite tun darf, regelt die Seite selbst.
 
 ## Eine Rolle anlegen
 
@@ -17,39 +17,53 @@ Die Rolle **Alle Nutzer** gibt es immer. Jeder mit einem Konto ist darin, heraus
 
 Mit dem Verwalten haben Rollen nichts zu tun: Wer die Werkbank öffnen darf, legst du weiterhin beim Benutzer fest, siehe [Jemanden verwalten lassen](people.de.md#jemanden-verwalten-lassen).
 
+## Intern und extern
+
+Jede Seite hat zwei Wege, und für jeden legst du fest, ob sie dort veröffentlicht ist und wer sie öffnen darf:
+
+- **Intern** ist dein Heimnetz, über [einen eigenen Port](setup.de.md#der-port-für-dein-heimnetz).
+- **Extern** ist die Adresse, die du unterwegs benutzt, also meist aus dem Internet.
+
+Beide sehen gleich aus: dieselbe Anmeldung, dieselben Anwendungen, dieselbe Werkbank. Nur die Adresse, die jemand benutzt, entscheidet über den Weg. Wer zu Hause die externe Adresse öffnet, kommt von extern.
+
+Die Schalter findest du auf der Seite selbst, unter **Werkbank → Seiten**:
+
+![Eine Seite mit den Schaltern für intern und extern](images/sites-de.png)
+
+- **Intern veröffentlichen** ist bei einer neuen Seite an, für alle Nutzer.
+- **Extern veröffentlichen** ist bei einer neuen Seite aus, und noch darf niemand hinein. Schalte es ein und lege dann unter **Berechtigungen** fest, wer sie öffnen darf.
+- **Was ausgeschaltet ist, bleibt für alle zu,** ob angemeldet oder nicht. Deine Wahl der Rollen bleibt für später gespeichert.
+
 ## Festlegen, wer was öffnen darf
 
-**Werkbank → Berechtigungen** zeigt eine Tabelle: die Seiten als Zeilen, die Rollen als Spalten. Ein Klick auf ein Feld ändert es.
+**Werkbank → Berechtigungen** zeigt eine Tabelle: die Seiten als Zeilen, die Rollen als Spalten. Klapp eine Seite mit dem Pfeil auf, dann siehst du **Veröffentlichung: Intern** und **Veröffentlichung: Extern**.
 
-![Die Seite Berechtigungen: Seiten als Zeilen, Rollen als Spalten](images/rights-de.png)
+![Die Seite Berechtigungen: Seiten mit ihren zwei Wegen als Zeilen, Rollen als Spalten](images/rights-de.png)
 
-| Feld                | Was es heißt                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| grün, **Ja**        | Diese Rolle darf die Seite öffnen.                              |
-| Rahmen, **Nein**    | Sie darf es nicht, außer eine andere Rolle erlaubt es.          |
-| gestrichelt, **Ja** | Alle Nutzer oder Ohne Anmeldung erlaubt es schon.               |
-| gelb, **Ja**        | Die Seite ist ohne Anmeldung offen, im Heimnetz oder für jeden. |
+| Feld einer Seite  | Was es heißt                                         |
+| ----------------- | ---------------------------------------------------- |
+| **✓**             | Diese Rolle darf die Seite intern und extern öffnen. |
+| gestrichelt **I** | Nur intern.                                          |
+| gestrichelt **E** | Nur extern.                                          |
+| **–**             | Gar nicht, außer eine andere Rolle erlaubt es.       |
 
+- **Ein Klick auf die Seite** setzt alle Wege, auf denen sie veröffentlicht ist. **Ein Klick darunter** setzt nur den einen.
+- **Ein Haken ohne grünes Feld** gilt schon durch **Alle Nutzer** oder **Ohne Anmeldung**, da gibt es nichts zu ändern.
+- **Eine blasse Zeile** ist ein Weg, auf dem die Seite nicht veröffentlicht ist.
 - **Nur für bestimmte Menschen:** Schalte bei der Seite **Alle Nutzer** aus, dann die Rollen ein.
 - **Es gilt für alle, auch für dich.** Wer verwalten darf, kann die Tabelle immer ändern.
-- Eine **neue Seite** ist zuerst für alle Nutzer offen, aber nie ohne Anmeldung. Danach bleibt deine Wahl, auch wenn eine neue Fassung kommt. Entfernst du eine Seite und veröffentlichst sie später wieder, fängt sie von vorn an.
-- Wer eine Seite nicht öffnen darf, sieht ihre Kachel nicht, und ihre Adresse antwortet, als gäbe es die Seite nicht.
+- Deine Wahl bleibt, auch wenn eine neue Fassung kommt. Entfernst du eine Seite und veröffentlichst sie später wieder, fängt sie von vorn an.
+- Wer eine Seite auf keinem der beiden Wege öffnen darf, sieht ihre Kachel nicht, und ihre Adresse antwortet, als gäbe es die Seite nicht.
 
-## Eine Seite nur im Heimnetz öffnen
-
-Für ein Tablet im Flur gibt es die Spalte **Ohne Anmeldung, nur im Heimnetz**. Sie ist bei jeder Seite aus, bis du sie einschaltest. Die Seite hat dann eine zweite Adresse, die nur in deinem Heimnetz funktioniert:
-
-`http://<Adresse von DomusPagina im Heimnetz>:3001/s/<Seite>/`
-
-- **Im Heimnetz** öffnet dort jeder die Seite ohne Anmeldung, auch Gäste im selben Netz.
-- **Aus dem Internet** ändert sich nichts: Die gewohnte Adresse verlangt weiterhin eine Anmeldung, auch wenn du sie zu Hause benutzt. Trage auf dem Tablet deshalb die Adresse mit `3001` ein.
-- **Angemeldet ist dort niemand.** Die Seite erfährt keinen Namen, und nichts anderes von DomusPagina ist erreichbar.
-
-Ein anderer Port, https und ein Name statt der Zahl: [Ein anderer Port und https im Heimnetz](setup.de.md#ein-anderer-port-und-https-im-heimnetz). Antwortet die Adresse nicht, ist Port `3001` noch nicht offen: [Der Port für dein Heimnetz](setup.de.md#der-port-für-dein-heimnetz).
+**Beispiel:** Das Tablet im Flur zeigt eine Seite ohne Anmeldung, und unterwegs darf sie nur ein bestimmter Mensch öffnen. Schalte beide Wege ein. Setz bei **Intern** den Haken unter **Ohne Anmeldung** und bei **Extern** nur den bei der Rolle dieses Menschen. Auf dem Tablet trägst du die interne Adresse ein; sie steht auf der Seite in der Werkbank.
 
 ## Eine Seite ohne Anmeldung öffnen
 
-Die letzte Spalte, **Ohne Anmeldung**, ist bei jeder Seite aus, bis du sie einschaltest. DomusPagina fragt noch einmal nach, denn dann öffnet **jeder, der die Adresse erreicht**, die Seite. Ist dein DomusPagina aus dem Internet erreichbar, sind das auch Fremde. Deine anderen Seiten bleiben geschlossen.
+Die letzte Spalte, **Ohne Anmeldung**, ist auf beiden Wegen aus, bis du sie einschaltest.
+
+**Intern** öffnet dann jeder in deinem Heimnetz die Seite, auch Gäste im selben Netz.
+
+**Extern** fragt DomusPagina noch einmal nach, denn dann öffnet **jeder, der die Adresse erreicht**, die Seite. Ist dein DomusPagina aus dem Internet erreichbar, sind das auch Fremde. Deine anderen Seiten bleiben geschlossen.
 
 Schau vorher auf drei Dinge:
 

@@ -8,11 +8,21 @@ import {
   EntryList,
   ListEntry,
   Notice,
+  SWITCH_TEXTS_DE,
+  SWITCH_TEXTS_EN,
   SectionTitle,
+  Switch,
   Tag,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
-import { EVERYONE, homeAddress } from "../shared/access.ts";
+import {
+  EVERYONE,
+  WAYS,
+  homeAddress,
+  siteAddress,
+  type Publication,
+  type Way,
+} from "../shared/access.ts";
 import {
   INBOX_MODES,
   KEEP,
@@ -22,6 +32,7 @@ import {
   type SitesAnswer,
   type Waiting,
 } from "../shared/sites.ts";
+import { askPublic } from "./Roles.tsx";
 import { send } from "./api.ts";
 
 const CHANGED = "app:sites";
@@ -137,7 +148,13 @@ export function SiteList({
             <ListEntry
               key={site.id}
               title={site.name}
-              sub={`${t(`sites.state.${site.state}`)} · ${t("sites.version")} ${site.current}`}
+              sub={[
+                t(`sites.state.${site.state}`),
+                `${t("sites.version")} ${site.current}`,
+                publishedOn(site, state)
+                  .map((way) => t(`way.${way}`))
+                  .join(", ") || t("roles.matrix.unpublished"),
+              ].join(" · ")}
               tag={
                 <>
                   {waitingFor(state.waiting, site.id).length > 0 && (
@@ -145,11 +162,13 @@ export function SiteList({
                       {t("sites.new")}
                     </Tag>
                   )}
-                  {site.access.public && site.state !== "offline" && (
-                    <Tag tone="warn" small>
-                      {t("rights.public")}
-                    </Tag>
-                  )}
+                  {site.access.external.on &&
+                    site.access.external.public &&
+                    site.state !== "offline" && (
+                      <Tag tone="warn" small>
+                        {t("rights.public")}
+                      </Tag>
+                    )}
                 </>
               }
               current={site.id === current}
@@ -235,14 +254,90 @@ function Problem({ text }: { readonly text: string }) {
   );
 }
 
-/** Who may open the site, in a few words. */
-function whoMayOpen({ access }: SiteInfo, { roles, home }: SitesAnswer, { t }: Texts): string {
-  if (access.public) return t("sites.access.public");
-  const names = access.roles.includes(EVERYONE)
+/** The ways a site is published on; without the port for the home network `internal` leads nowhere. */
+const publishedOn = ({ access }: SiteInfo, { home }: SitesAnswer): readonly Way[] =>
+  WAYS.filter((way) => access[way].on && (way === "external" || home));
+
+/** Who may open the site on one way, in a few words. */
+function whoMayOpen(at: Publication, { roles }: SitesAnswer, { t }: Texts): string {
+  if (at.public) return t("sites.access.public");
+  const names = at.roles.includes(EVERYONE)
     ? [t("roles.everyone")]
-    : roles.filter((r) => access.roles.includes(r.id)).map((r) => r.name);
-  if (access.home && home) names.push(t("sites.access.home"));
+    : roles.filter((r) => at.roles.includes(r.id)).map((r) => r.name);
   return names.join(", ") || t("sites.access.nobody");
+}
+
+/** The two switches: where the site is published, with who may open it there and the address. */
+function Published({
+  site,
+  state,
+  texts,
+  busy,
+  set,
+}: {
+  readonly site: SiteInfo;
+  readonly state: SitesAnswer;
+  readonly texts: Texts;
+  readonly busy: boolean;
+  readonly set: (way: Way, on: boolean) => Promise<void>;
+}) {
+  const { t } = texts;
+  const on = publishedOn(site, state);
+  const address = (way: Way): string => {
+    if (way === "internal")
+      return state.home ? homeAddress(state.home, t("sites.home.host"), site.id) : "";
+    const base = state.external ?? (state.here === "external" ? window.location.origin : null);
+    return base ? `${base}/s/${site.id}/` : "";
+  };
+  return (
+    <section className="app-form">
+      <SectionTitle>{t("sites.published")}</SectionTitle>
+      {on.length === 0 && <Notice tone="warn">{t("sites.published.nowhere")}</Notice>}
+      {WAYS.map((way) => {
+        const missing = way === "internal" && !state.home;
+        return (
+          <Switch
+            key={way}
+            label={t(`sites.published.${way}`)}
+            checked={on.includes(way)}
+            disabled={busy || missing}
+            texts={texts.language.startsWith("de") ? SWITCH_TEXTS_DE : SWITCH_TEXTS_EN}
+            hint={
+              <>
+                {t(missing ? "sites.published.internal.missing" : `sites.published.${way}.what`)}
+                {on.includes(way) && (
+                  <>
+                    <br />
+                    {t("sites.published.who", {
+                      who: whoMayOpen(site.access[way], state, texts),
+                    })}{" "}
+                    <a href="/workbench/rights">{t("sites.access.change")}</a>
+                    {address(way) && (
+                      <>
+                        <br />
+                        {t("sites.published.address")} <code>{address(way)}</code>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            }
+            onChange={async (next) => {
+              // The kept choice counts at once, so it is asked about here as under "rights".
+              if (
+                next &&
+                way === "external" &&
+                site.access.external.public &&
+                !(await askPublic(texts, site.name))
+              )
+                return;
+              await set(way, next);
+            }}
+          />
+        );
+      })}
+    </section>
+  );
 }
 
 export function SitePage({
@@ -313,6 +408,9 @@ export function SitePage({
     );
   const files = site.state === "files";
   const offline = site.state === "offline";
+  const ways = publishedOn(site, state);
+  const way = ways.includes(state.here) ? state.here : ways[0];
+  const open = way ? siteAddress(id, way, state) : null;
   const setOffline = (value: boolean) =>
     void run(() => send("PUT", `${path}/offline`, { offline: value }));
   return (
@@ -330,15 +428,6 @@ export function SitePage({
         {t("sites.state")}: <b>{t(`sites.state.${site.state}`)}</b>
       </p>
       {offline && <Notice tone="info">{t("sites.offline.text")}</Notice>}
-      <p>
-        {t("sites.access")}: <b>{whoMayOpen(site, state, texts)}</b>{" "}
-        <a href="/workbench/rights">{t("sites.access.change")}</a>
-      </p>
-      {site.access.home && state.home && !offline && (
-        <p>
-          {t("sites.home")}: <code>{homeAddress(state.home, t("sites.home.host"), site.id)}</code>
-        </p>
-      )}
       {waiting.map((w) => (
         <div key={w.file} className="app-new">
           <span>
@@ -362,9 +451,11 @@ export function SitePage({
           </Button>
         ) : (
           <>
-            <a className="ba-button" href={`/s/${id}/`} target="_blank" rel="noopener">
-              {t("sites.open")}
-            </a>
+            {open && (
+              <a className="ba-button" href={open} target="_blank" rel="noopener">
+                {t("sites.open")}
+              </a>
+            )}
             <Button
               disabled={busy || files}
               onClick={() => void run(() => send("POST", `${path}/restart`))}
@@ -422,6 +513,13 @@ export function SitePage({
           <b>{t("sites.remove")}</b> {t("sites.actions.remove")}
         </li>
       </ul>
+      <Published
+        site={site}
+        state={state}
+        texts={texts}
+        busy={busy}
+        set={(way, on) => run(() => send("PUT", `${path}/published`, { way, on }))}
+      />
       <SectionTitle>{t("sites.inbox")}</SectionTitle>
       <label className="app-field">
         <span>{t("sites.inbox.label")}</span>

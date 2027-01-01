@@ -183,7 +183,7 @@ export function App({
             language={own}
           />
         ) : atHome ? (
-          <Home texts={texts} />
+          <Home texts={texts} search={where.search} person={me.account.id} />
         ) : (
           <WorkbenchPage
             router={router}

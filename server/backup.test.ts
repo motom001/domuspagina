@@ -173,6 +173,9 @@ describe("the backup", () => {
     expect((await call("/api/sites", { method: "POST", body: zip as BodyInit }))?.status).toBe(201);
     const set = await json("/api/sites/garden/settings", "PUT", { TOKEN: "made-up-token" });
     expect(set.status).toBe(200);
+    // The choices are a part of the backup: without them nobody gets in this way afterwards.
+    await json("/api/sites/garden/published", "PUT", { way: "external", on: true });
+    await json("/api/rights/garden", "PUT", { column: "everyone", ways: ["external"], on: true });
   };
 
   it("brings accounts, settings and the database of a running site back", async () => {

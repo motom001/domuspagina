@@ -1,5 +1,5 @@
 /** What browser and server both know about sites. */
-import type { Access, HomePort } from "./access.ts";
+import type { Access, HomePort, Way } from "./access.ts";
 
 /** So many versions of a site stay. */
 export const KEEP = 10;
@@ -40,12 +40,24 @@ export interface Version {
 export type RunState =
   "files" | "running" | "starting" | "stopped" | "failed" | "needs-settings" | "offline";
 
-/** What everyone who is signed in sees of a site, as a tile of the work area. */
+/** What a person sees of a site they may open, as a tile of the work area. */
 export interface AppTile {
   readonly id: string;
   readonly name: string;
   readonly description: string;
   readonly state: RunState;
+  /** The ways this person may open it on. */
+  readonly ways: readonly Way[];
+  /** Where it opens; `null`: only on the other way, whose address nobody has set. */
+  readonly href: string | null;
+}
+/** What `GET /api/apps` answers. */
+export interface AppsAnswer {
+  readonly apps: readonly AppTile[];
+  /** Is there a port for the home network? Without it every app is an external one. */
+  readonly home: boolean;
+  /** The way this person came. */
+  readonly here: Way;
 }
 
 /** Can people open the site right now? */
@@ -78,6 +90,10 @@ export interface SitesAnswer {
   readonly roles: readonly { readonly id: string; readonly name: string }[];
   /** The port for the home network; `null`: there is none. */
   readonly home: HomePort | null;
+  /** The address from outside, when a person has set it. */
+  readonly external: string | null;
+  /** The way the person who asks came. */
+  readonly here: Way;
   /** The choice for sites without one of their own. */
   readonly inbox: InboxMode;
 }

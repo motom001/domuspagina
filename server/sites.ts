@@ -2,7 +2,7 @@
  * The sites on disk and what runs of them:
  *
  *     sites/<id>/state.json          current version, list of versions, settings (secrets sealed)
- *     sites/<id>/access.json         who may open it; missing: everyone who is signed in
+ *     sites/<id>/access.json         where it is published and who may open it there
  *     sites/<id>/versions/<n>/…      the files of a version, never changed afterwards
  *     sites/<id>/data/…              what the site writes itself; stays through every version
  *     inbox/                         a ZIP dropped here goes online or waits, as chosen; a folder always waits
@@ -23,7 +23,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { readZip } from "@basis-app/packages";
 import { seal, unseal, type ServerKey } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
-import { USUAL, type Access } from "../shared/access.ts";
+import { EVERYONE, NEW_SITE, readAccess, type Access, type Publication } from "../shared/access.ts";
 import {
   ID,
   KEEP,
@@ -204,34 +204,36 @@ export class Sites {
   }
 
   /**
-   * Who may open the site. In a file of its own, so a change holds at once, also while a new version starts, and
+   * Where the site is published and who may open it there. In a file of its own, so a change holds at once, also while a new version starts, and
    * ends with the site. A file that cannot be read opens the site to nobody.
    */
   access(id: string): Access {
     const path = this.at(id, "access.json");
-    if (!existsSync(path)) return USUAL;
+    // Releases up to 0.9 wrote none as long as nobody had decided: open to everyone with an account.
+    if (!existsSync(path)) return readAccess({ roles: [EVERYONE] });
     try {
-      const kept = JSON.parse(readFileSync(path, "utf8")) as Partial<Access>;
-      return {
-        public: kept.public === true,
-        home: kept.home === true,
-        roles: Array.isArray(kept.roles) ? kept.roles.filter((r) => typeof r === "string") : [],
-      };
+      return readAccess(JSON.parse(readFileSync(path, "utf8")));
     } catch {
-      return { public: false, home: false, roles: [] };
+      return readAccess(null);
     }
   }
   setAccess(id: string, change: (access: Access) => Access): void {
     this.state(id);
+    this.saveAccess(id, change(this.access(id)));
+  }
+  private saveAccess(id: string, access: Access): void {
     const path = this.at(id, "access.json");
-    writeFileSync(`${path}.new`, JSON.stringify(change(this.access(id)), null, 2), { mode: 0o600 });
+    writeFileSync(`${path}.new`, JSON.stringify(access, null, 2), { mode: 0o600 });
     renameSync(`${path}.new`, path);
   }
   /** A role is gone: no site names it any more. */
   forgetRole(role: string): void {
-    for (const id of this.ids())
-      if (this.access(id).roles.includes(role))
-        this.setAccess(id, (a) => ({ ...a, roles: a.roles.filter((r) => r !== role) }));
+    for (const id of this.ids()) {
+      const { internal, external } = this.access(id);
+      if (![internal, external].some((at) => at.roles.includes(role))) continue;
+      const without = (at: Publication) => ({ ...at, roles: at.roles.filter((r) => r !== role) });
+      this.saveAccess(id, { internal: without(internal), external: without(external) });
+    }
   }
 
   // Reading ------------------------------------------------------------------------------------------
@@ -380,6 +382,8 @@ export class Sites {
         },
       ];
       const keep = versions.slice(-KEEP);
+      // Before the state: without it there is no site yet, so a new one is never there with the access of an old one.
+      if (!state.current) this.saveAccess(id, NEW_SITE);
       this.save(id, { ...state, current: number, versions: keep });
       const event = state.offline ? "version-stored" : state.current ? "published" : "site-new";
       record(this.o.logger, "info", event, {

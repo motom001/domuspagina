@@ -60,7 +60,7 @@ createServer((request, response) => {
 
 ## Who is there
 
-A person decides in the Workbench who may open a page ([roles and rights](manual/roles.md)). DomusPagina checks that before every request, for files and server alike, so the page needs no sign-in of its own. If it wants to show or allow different things to different people, it can learn who is there.
+A person decides in the Workbench where a page is published, at home or from outside too, and who may open it ([roles and rights](manual/roles.md)). DomusPagina checks that before every request, for files and server alike, so the page needs no sign-in of its own. If it wants to show or allow different things to different people, it can learn who is there.
 
 **The server** finds it in the headers of each request. DomusPagina removes headers with these names that come from outside.
 
@@ -119,4 +119,4 @@ The server of a page runs as a process of its own behind Node's permission model
 
 This protects against mistakes, not against hostile code: all pages share one address, so the script of one page could call another page, or DomusPagina itself, in the name of the person who looks at it. The roles do not protect against that either. **Publish only pages whose code you trust.**
 
-A website at any other address, also at another port of the same server, cannot change anything in the name of a signed-in person: DomusPagina takes changes only from its own address. The same holds for the sites on the port for the home network.
+A website at any other address, also at another port of the same server, cannot change anything in the name of a signed-in person: DomusPagina takes changes only from its own address. The port for the home network counts as an address of its own.

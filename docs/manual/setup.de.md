@@ -30,10 +30,12 @@ Die Compose-Datei im Beispiel öffnet den Port nur für den Rechner selbst (`127
 
 ## Der Port für dein Heimnetz
 
-Port `3001` ist für Seiten, die [nur im Heimnetz ohne Anmeldung](roles.de.md#eine-seite-nur-im-heimnetz-öffnen) offen sein sollen, etwa auf einem Tablet im Flur. Er liefert diese Seiten und sonst nichts: keine Anmeldung, keine Werkbank. Solange du dort keine Seite geöffnet hast, zeigt er keine.
+Port `3001` ist der Weg aus dem Heimnetz. Er zeigt dasselbe wie Port `3000`, mit denselben Konten; der Port entscheidet nur, ob ein Zugriff als [intern oder extern](roles.de.md#intern-und-extern) zählt. Eine neue Seite öffnet sich zuerst an Port `3001`, über den Reverse Proxy erst, wenn du sie extern veröffentlichst.
 
-- **Im Heimnetz öffnen:** Entferne in der Compose-Datei das `#` vor `"3001:3001"`. Hat der Container eine eigene Adresse in deinem Netz, ist nichts zu tun.
+- **Im Heimnetz öffnen:** Die Compose-Datei im Beispiel tut das mit `"3001:3001"`. Hat der Container eine eigene Adresse in deinem Netz, ist nichts zu tun. Die Adresse lautet dann `http://<Adresse von DomusPagina im Heimnetz>:3001`.
 - **Leite ihn nie ins Internet weiter,** weder im Router noch im Reverse Proxy. Der Proxy bekommt nur Port `3000`.
+- **Ohne Zertifikat** geht alles unverschlüsselt durch dein Netz, auch Passwörter. Vertraust du darin nicht allen, [schalte https ein](#ein-anderer-port-und-https-im-heimnetz).
+- **Du willst nur einen Port?** Setz `DOMUSPAGINA_HOME_PORT` auf `off`. Dann zählt jeder Zugriff als extern, und du veröffentlichst jede neue Seite von Hand extern.
 
 DomusPagina richtet sich danach, an welchem Port ein Zugriff ankommt, nicht danach, was er über sich selbst sagt. Als zweites Schloss weist es an Port `3001` alles ab, was von einer Adresse außerhalb des Heimnetzes kommt oder Spuren eines Proxys trägt, und nennt es im Protokoll. Eine Weiterleitung, die beides verbirgt, etwa ein Stream im Nginx Proxy Manager, lässt sich nicht erkennen.
 
@@ -66,10 +68,10 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | `PUBLIC_URL`  | `http://localhost:3000` | Die Adresse für die Menschen                                           |
 | `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt                            |
 | `PORT`        | `3000`                  | Der Port für den Reverse Proxy                                         |
-| `HOME_PORT`   | `3001`                  | Der Port für Seiten, die nur im Heimnetz offen sind; `off` für keinen  |
+| `HOME_PORT`   | `3001`                  | Der Port für das Heimnetz, `off` für keinen                            |
 | `HOME_CERT`   | keine                   | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |
 | `HOME_KEY`    | keine                   | Datei mit dem privaten Schlüssel dazu                                  |
-| `HOME_URL`    | keine                   | Die Adresse dieses Ports, nur zum Anzeigen                             |
+| `HOME_URL`    | keine                   | Die Adresse dieses Ports, für Links von außen                          |
 | `DATA_DIR`    | `/data`                 | Datenbank, Server-Schlüssel, Seiten                                    |
 | `SITES_DIR`   | `sites` in den Daten    | Die Seiten mit ihren Fassungen und Daten                               |
 | `INBOX_DIR`   | `inbox` in den Daten    | Hier werden neue ZIP-Dateien abgelegt                                  |

@@ -20,14 +20,14 @@ Treat the key like a password: never paste it into a chat. If it got into the wr
 
 ## What it can and cannot do
 
-| It can                                           | It cannot                                  |
-| ------------------------------------------------ | ------------------------------------------ |
-| list sites, read their files and what they wrote | read secret settings                       |
-| publish changed files as a new version           | change settings                            |
-| get a link for a whole ZIP file                  | remove a site                              |
-| restart a site, go back to an earlier version    | see or change accounts                     |
-|                                                  | take a site offline or put it online again |
-|                                                  | change roles or who may open a site        |
+| It can                                           | It cannot                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| list sites, read their files and what they wrote | read secret settings                                       |
+| publish changed files as a new version           | change settings                                            |
+| get a link for a whole ZIP file                  | remove a site                                              |
+| restart a site, go back to an earlier version    | see or change accounts                                     |
+|                                                  | take a site offline or put it online again                 |
+|                                                  | change roles, where a site is published or who may open it |
 
 The link for a ZIP file works once and for ten minutes. You enter secret values yourself, in the Workbench: [Settings of a site](publish.md#settings-of-a-site).
 

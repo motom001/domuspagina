@@ -13,16 +13,19 @@ For everyone who uses the pages of the home. You need the address of your DomusP
 
 After you sign in, all apps that are open to you are there as tiles. Tap one: it opens in a new tab, and the tiles stay open behind it. New apps show up by themselves, you do not have to reload.
 
+Each tile says where the app opens: **Internal** is at home, **External** is also on the way. On the left, on the phone above the tiles, you can show only the one or the other.
+
 <img src="images/apps-phone-en.png" width="300" alt="The apps on the phone, one below the other">
 
 A tile without a link says why it cannot be opened right now:
 
-| On the tile          | What it means                                              |
-| -------------------- | ---------------------------------------------------------- |
-| **starting**         | One moment, it is about to be ready.                       |
-| **settings missing** | An admin still has to fill something in.                   |
-| **does not start**   | Something is broken. Tell the person who runs DomusPagina. |
-| **stopped**          | It is not running right now. An admin can start it again.  |
+| On the tile            | What it means                                              |
+| ---------------------- | ---------------------------------------------------------- |
+| **starting**           | One moment, it is about to be ready.                       |
+| **settings missing**   | An admin still has to fill something in.                   |
+| **does not start**     | Something is broken. Tell the person who runs DomusPagina. |
+| **opens only at home** | Use the address for the home network, when you are there.  |
+| **stopped**            | It is not running right now. An admin can start it again.  |
 
 Is a tile gone? Then the app was taken offline or is no longer open to you. An admin knows more.
 

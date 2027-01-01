@@ -16,14 +16,14 @@ export function readHomePort(value: string | undefined, taken: number): number |
 /** PORT: default 3000. The one the reverse proxy forwards to. */
 export const port = Number(setting("PORT") ?? 3000);
 /**
- * HOME_PORT: the port for the home network, default 3001; `off` for none. It serves only the sites that are open
- * without sign-in at home. Never forward it to the internet.
+ * HOME_PORT: the port for the home network, default 3001; `off` for none. It shows the same
+ * as PORT, but every visit counts as an internal one. Never forward it to the internet.
  */
 export const homePort = readHomePort(setting("HOME_PORT"), port);
 /** HOME_CERT, HOME_KEY: files with a certificate and its key; with them the port for the home speaks only https. */
 const homeFiles = { cert: setting("HOME_CERT"), key: setting("HOME_KEY") };
 export const homeCertificate = homeFiles.cert || homeFiles.key ? homeFiles : null;
-/** HOME_URL: the address of that port, only to show it, for example `https://hall.example.org`. */
+/** HOME_URL: the address of that port, for links to it, for example `https://hall.example.org`. */
 export const home =
   homePort === null
     ? null

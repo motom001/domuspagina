@@ -38,12 +38,12 @@ import {
   installedVersion,
   rule,
 } from "@basis-app/workbench/server";
-import { NOBODY, mayOpen, openAtHome, type HomePort } from "../shared/access.ts";
+import { NOBODY, WAYS, mayOpen, siteAddress, type HomePort, type Way } from "../shared/access.ts";
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import { MANUAL_URL } from "../shared/manual.ts";
-import type { AppTile } from "../shared/sites.ts";
+import type { AppsAnswer } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { createBackup, type BackupSetup } from "./backup.ts";
@@ -78,7 +78,7 @@ export interface AppOptions {
   readonly rescueDir: string;
   /** The folder for new ZIP files. */
   readonly inboxDir: string;
-  /** The port for the home network, to show its address; without it there is none. */
+  /** The port for the home network, to show its address; without it every visit is an external one. */
   readonly homePort?: HomePort | null;
   /** What the backup needs; without it (in tests) there is none. */
   readonly backup?: BackupSetup;
@@ -138,6 +138,12 @@ export function createApp({
   const person = async (request: Request) => (await session(request))?.account.id ?? null;
   const actor = async (request: Request) => (await session(request))?.account.name ?? "unknown";
 
+  /** The port a request arrived at; only `handler` and `home` say so, never the request itself. */
+  const ways = new WeakMap<Request, Way>();
+  const wayOf = (request: Request): Way => ways.get(request) ?? "external";
+  // The default address leads nowhere on another device.
+  const external = /^https?:\/\/localhost(:|$)/u.test(publicUrl) ? null : publicUrl;
+
   const signedIn = async (request: Request) => (await session(request))?.account.name ?? "";
 
   const pages = pageRoutes({
@@ -194,6 +200,8 @@ export function createApp({
     roles,
     home: homePort,
     publicUrl,
+    external,
+    wayOf,
     authenticate,
     logger: log.module("sites"),
   });
@@ -201,6 +209,7 @@ export function createApp({
     sites,
     keys,
     publicUrl: () => publicUrl,
+    home: homePort,
     version,
     logger: log.module("assistant"),
   });
@@ -303,13 +312,27 @@ export function createApp({
       headers: { "content-type": "application/json; charset=utf-8", ...signInHeaders(status) },
     });
 
-  /** The tiles of the work area: what this person may open, without settings and versions. */
-  const apps = async (account: string): Promise<AppTile[]> => {
+  /**
+   * The tiles of the work area: what this person may open on either way, without settings and versions. What opens
+   * only on the other way is there too, with the address of that way.
+   */
+  const apps = async (account: string, here: Way): Promise<AppsAnswer> => {
     const known = await roles.list();
-    return sites
-      .list()
-      .filter(({ access, state }) => state !== "offline" && mayOpen(access, account, known))
-      .map(({ id, name, description, state }) => ({ id, name, description, state }));
+    const usable = WAYS.filter((way) => way === "external" || homePort);
+    return {
+      home: homePort !== null,
+      here,
+      apps: sites
+        .list()
+        .filter(({ state }) => state !== "offline")
+        .map(({ id, name, description, state, access }) => {
+          const open = usable.filter((way) => mayOpen(access[way], account, known));
+          const way = open.includes(here) ? here : open[0];
+          const href = way ? siteAddress(id, way, { here, home: homePort, external }) : null;
+          return { id, name, description, state, ways: open, href };
+        })
+        .filter((app) => app.ways.length > 0),
+    };
   };
 
   const foreign = (request: Request) => {
@@ -333,7 +356,7 @@ export function createApp({
         (await accountApi(request)) ??
         (await workbench.handle(request)) ??
         (url.pathname === "/api/apps" && request.method === "GET"
-          ? json({ apps: await apps(who.account.id) })
+          ? json(await apps(who.account.id, wayOf(request)))
           : null) ??
         (await workbench.guard(request)) ??
         (await backup?.handler(request, info)) ??
@@ -358,12 +381,12 @@ export function createApp({
   };
 
   /** The same answer for a site that is not there and one that is not for this person. */
-  const notForYou = async (request: Request, atHome = false): Promise<Response> => {
+  const notForYou = async (request: Request): Promise<Response> => {
     const locale = (await workbench.language(request)).startsWith("de") ? "de" : "en";
     const t = TEXTS[locale];
     const body = html`<h1>${t["refused.title"]}</h1>
-      <p>${t[atHome ? "refused.home" : "refused.text"]}</p>
-      ${atHome ? "" : html`<p><a class="ba-button" href="/">${t["account.back"]}</a></p>`}`;
+      <p>${t["refused.text"]}</p>
+      <p><a class="ba-button" href="/">${t["account.back"]}</a></p>`;
     return htmlPage(
       404,
       layout(locale, t["refused.title"], APP.name, body, { logo: true, brand: true }),
@@ -373,10 +396,11 @@ export function createApp({
   /** The sites themselves, for people who may open them. */
   const pagesOfSites: Handler = async (request, info) => {
     const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
-    // A site that is offline is not there, for anybody.
-    const access = sites.has(id) && !sites.offline(id) ? sites.access(id) : null;
+    const way = wayOf(request);
+    // A site that is offline is not there, for anybody, and neither is one that is not published on this way.
+    const access = sites.has(id) && !sites.offline(id) ? sites.access(id)[way] : null;
     const who = await session(request);
-    if (!who && !access?.public) {
+    if (!who && !(access?.on && access.public)) {
       // Without sign-in nobody learns which sites there are.
       return request.headers.get("sec-fetch-mode") === "navigate" ||
         request.headers.get("accept")?.includes("text/html")
@@ -399,6 +423,7 @@ export function createApp({
             roles: known.filter((r) => r.people.includes(account.id)).map((r) => r.name),
           }
         : NOBODY,
+      way,
     );
   };
 
@@ -424,32 +449,8 @@ export function createApp({
     }
   };
 
-  /** Said at most once an hour, so that nobody can fill the log. */
-  let lastRefused = -Infinity;
-  /**
-   * The port for the home network: the sites that are open there, and nothing else. Nobody is signed in here, and
-   * `info.address` must be the address of the connection itself (`listenHome`).
-   */
-  const home: Handler = async (request, info: RequestInfo) => {
-    const reason = notFromHome(request.headers, info.address);
-    if (reason) {
-      if (clock() - lastRefused >= 3_600_000) {
-        lastRefused = clock();
-        record(log.module("sites"), "warn", `home-refused-${reason}`);
-      }
-      return new Response("Only for the home network.\n", { status: 403 });
-    }
-    if (backup?.busy())
-      return json({ error: "A backup is being restored. Please try again in a moment." }, 503);
-    const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
-    if (!sites.has(id) || sites.offline(id) || !openAtHome(sites.access(id)))
-      return notForYou(request, true);
-    // Being at home is what opens these sites, and a page from the internet must not use that.
-    if (foreignChange(request, info)) return json({ error: "foreign-address" }, 403);
-    return serveSite(sites, request, NOBODY);
-  };
-
-  const handler: Handler = async (request, info: RequestInfo) => {
+  const answer = async (request: Request, info: RequestInfo, way: Way) => {
+    ways.set(request, way);
     people.set(request, sessionOf(sessions, request, info));
     const path = new URL(request.url).pathname;
     // While a backup is put back nothing may change; its own page goes on.
@@ -478,6 +479,25 @@ export function createApp({
           start,
         )(request, info),
     );
+  };
+
+  /** The port the reverse proxy forwards to. */
+  const handler: Handler = (request, info) => answer(request, info, "external");
+
+  /** Said at most once an hour, so that nobody can fill the log. */
+  let lastRefused = -Infinity;
+  /**
+   * The port for the home network: the same app, but every visit is an internal one. `info.address` must be the
+   * address of the connection itself (`listenHome`).
+   */
+  const home: Handler = async (request, info) => {
+    const reason = notFromHome(request.headers, info.address);
+    if (!reason) return answer(request, info, "internal");
+    if (clock() - lastRefused >= 3_600_000) {
+      lastRefused = clock();
+      record(log.module("sites"), "warn", `home-refused-${reason}`);
+    }
+    return new Response("Only for the home network.\n", { status: 403 });
   };
 
   return {

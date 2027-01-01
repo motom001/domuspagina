@@ -6,7 +6,7 @@
 import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 import { Readable } from "node:stream";
-import type { Visitor } from "../shared/access.ts";
+import type { Visitor, Way } from "../shared/access.ts";
 import { safePath } from "../shared/sites.ts";
 import type { Sites } from "./sites.ts";
 
@@ -45,7 +45,13 @@ const HOP = new Set([
   "accept-encoding",
 ]);
 
-function file(sites: Sites, id: string, path: string, head: boolean): Response | null {
+function file(
+  sites: Sites,
+  id: string,
+  path: string,
+  head: boolean,
+  open: boolean,
+): Response | null {
   const folder = sites.publicFolder(id);
   const name = path === "" || path.endsWith("/") ? `${path}index.html` : path;
   if (!safePath(name)) return null;
@@ -60,7 +66,7 @@ function file(sites: Sites, id: string, path: string, head: boolean): Response |
       "content-type": TYPES[extname(at).toLowerCase()] ?? "application/octet-stream",
       "content-length": String(size),
       "last-modified": new Date(mtimeMs).toUTCString(),
-      "cache-control": sites.access(id).public ? "no-cache" : "private, no-cache",
+      "cache-control": open ? "no-cache" : "private, no-cache",
     },
   });
 }
@@ -69,6 +75,7 @@ export async function serveSite(
   sites: Sites,
   request: Request,
   visitor: Visitor,
+  way: Way,
 ): Promise<Response> {
   const url = new URL(request.url);
   const [, id = "", rest] = /^\/s\/([^/]+)(\/.*)?$/u.exec(url.pathname) ?? [];
@@ -86,7 +93,7 @@ export async function serveSite(
     } catch {
       return new Response("Not found.", { status: 404 });
     }
-    const found = file(sites, id, path, method === "HEAD");
+    const found = file(sites, id, path, method === "HEAD", sites.access(id)[way].public);
     if (found) return found;
   }
   if (!sites.manifest(id).start) return new Response("Not found.", { status: 404 });

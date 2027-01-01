@@ -4,7 +4,7 @@
 
 Every way of publishing makes a new version. If the site has a server, the new version takes over only once it answers; until then, and if it does not start, the old one stays online.
 
-![A site in the Workbench with its settings and versions](images/sites-en.png)
+![A site in the Workbench with its switches and versions](images/sites-en.png)
 
 ## Three ways for people
 

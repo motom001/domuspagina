@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createTexts } from "@basis-app/workbench";
-import { USUAL } from "../shared/access.ts";
+import { NEW_SITE } from "../shared/access.ts";
 import type { SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { SiteList, SitePage } from "./Sites.tsx";
@@ -20,7 +20,7 @@ const garden: SiteInfo = {
   state: "running",
   current: 2,
   inbox: "ask",
-  access: USUAL,
+  access: NEW_SITE,
   versions: [
     { ...version, number: 2 },
     { ...version, number: 1 },
@@ -47,6 +47,8 @@ const answer: SitesAnswer = {
   roles: [],
   home: { port: 3001, https: false, url: null },
   inbox: "publish",
+  external: "https://pages.example.org",
+  here: "internal",
 };
 
 describe("the area Sites", () => {
@@ -81,6 +83,18 @@ describe("the area Sites", () => {
     expect(screen.queryByRole("button", { name: "Remove site" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Put online" }));
     await vi.waitFor(() => expect(calls).toContain("POST /api/sites/_inbox/pond.zip"));
+  });
+
+  it("has a switch for each way, external off at first", async () => {
+    render(<SitePage id="garden" texts={texts} narrow={false} go={() => {}} />);
+    const external = await screen.findByRole("switch", { name: /Publish externally/u });
+    expect(external.getAttribute("aria-checked")).toBe("false");
+    const internal = screen.getByRole("switch", { name: /Publish internally/u });
+    expect(internal.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("http://address-of-domuspagina:3001/s/garden/")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open" }).getAttribute("href")).toBe("/s/garden/");
+    fireEvent.click(external);
+    await vi.waitFor(() => expect(calls).toContain("PUT /api/sites/garden/published"));
   });
 
   it("takes a site offline, and shows one that is offline with the way back", async () => {

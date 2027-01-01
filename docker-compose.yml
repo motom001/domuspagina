@@ -18,8 +18,8 @@ services:
       TZ: Europe/Berlin
     ports:
       - "127.0.0.1:3000:3000"
-      # For sites that are open without sign-in at home only (Workbench → Rights). Never forward it to the internet.
-      # - "3001:3001"
+      # The port for the home network: what opens here counts as internal. Never forward it to the internet.
+      - "3001:3001"
     volumes:
       - ./data:/data
       - ./backup:/backup
