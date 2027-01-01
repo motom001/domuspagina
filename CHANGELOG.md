@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/motom001/domuspagina/compare/v0.8.0...v0.9.0) (2027-01-01)
+
+
+### Features
+
+* give DomusPagina its own logo ([#39](https://github.com/motom001/domuspagina/issues/39)) ([5a5a22f](https://github.com/motom001/domuspagina/commit/5a5a22fdbfb7cd0a942f9023fb195f0bcf58df07))
+
+
+### Bug Fixes
+
+* take changes only from the app's own address ([#40](https://github.com/motom001/domuspagina/issues/40)) ([9d98487](https://github.com/motom001/domuspagina/commit/9d98487e2d7c16444d536cc97fb9e226ec097204))
+
 ## [0.8.0](https://github.com/motom001/domuspagina/compare/v0.7.0...v0.8.0) (2026-12-30)
 
 

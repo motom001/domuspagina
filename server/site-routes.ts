@@ -1,4 +1,5 @@
 /** The JSON routes of the areas "sites", "inbox" and "assistant". The Workbench's guard has checked the right before. */
+import { requireFresh, type Actor } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
 import type { HomePort } from "../shared/access.ts";
 import { isInboxMode, type SitesAnswer } from "../shared/sites.ts";
@@ -59,6 +60,7 @@ export function createSiteRoutes({
   roles,
   home,
   publicUrl,
+  authenticate,
   logger,
 }: {
   readonly sites: Sites;
@@ -67,8 +69,20 @@ export function createSiteRoutes({
   readonly roles: Roles;
   readonly home: HomePort | null;
   readonly publicUrl: string;
+  readonly authenticate: (request: Request) => Promise<Actor | null>;
   readonly logger: Logger;
 }) {
+  const isFresh = async (request: Request): Promise<boolean> => {
+    const actor = await authenticate(request);
+    if (!actor) return false;
+    try {
+      requireFresh(actor);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   return inWords(logger, async (request) => {
     const { pathname } = new URL(request.url);
     const method = request.method;
@@ -76,6 +90,8 @@ export function createSiteRoutes({
 
     if (pathname === "/api/assistant") {
       if (method === "GET") return json({ made: await keys.made(), address: publicUrl });
+      // Whoever has the key can publish sites, so an old session is not enough to replace or remove it.
+      if (!(await isFresh(request))) return json({ error: "not-fresh" }, 403);
       if (method === "POST") {
         const key = await keys.create();
         record(logger, "info", "key-made");

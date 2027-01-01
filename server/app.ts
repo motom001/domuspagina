@@ -31,6 +31,7 @@ import {
 } from "@basis-app/server";
 import {
   createLog,
+  createTexts,
   createLogServer,
   createVersionsServer,
   createWorkbenchServer,
@@ -46,10 +47,11 @@ import type { AppTile } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
 import { createBackup, type BackupSetup } from "./backup.ts";
-import { germanLog, record } from "./events.ts";
+import { record } from "./events.ts";
 import { notFromHome } from "./home.ts";
 import { createInboxChoice } from "./inbox.ts";
 import { createKeys } from "./keys.ts";
+import { foreignChange } from "./origin.ts";
 import { createRescue } from "./rescue.ts";
 import { createRoleRoutes } from "./role-routes.ts";
 import { createRoles } from "./roles.ts";
@@ -84,6 +86,8 @@ export interface AppOptions {
   readonly trust?: ProxyTrust;
   /** Where the technical log goes besides the Workbench; default the console. */
   readonly out?: (line: string) => void;
+  /** The time; only tests set another. */
+  readonly clock?: () => number;
 }
 
 type Session = Awaited<ReturnType<typeof sessionOf>>;
@@ -99,10 +103,14 @@ export function createApp({
   backup: backupSetup,
   trust,
   out,
+  clock = Date.now,
 }: AppOptions) {
-  const clock = Date.now;
   const settings = store.settings;
-  const log = createLog({ modules: ["sites", "assistant", "backup"], ...(out ? { out } : {}) });
+  const log = createLog({
+    modules: ["sites", "assistant", "backup"],
+    texts: (language) => createTexts(language, TEXTS),
+    ...(out ? { out } : {}),
+  });
 
   // Accounts and sign-in.
   const audit = new AuditLog(store, clock);
@@ -186,6 +194,7 @@ export function createApp({
     roles,
     home: homePort,
     publicUrl,
+    authenticate,
     logger: log.module("sites"),
   });
   const assistant = createAssistant({
@@ -219,7 +228,6 @@ export function createApp({
     logger: log.module("workbench"),
   });
   const logServer = createLogServer({ log, store: settings, actor });
-  const germanLogServer = createLogServer({ log: germanLog(log), store: settings, actor });
   const workbench = createWorkbenchServer({
     areas,
     store: settings,
@@ -304,6 +312,14 @@ export function createApp({
       .map(({ id, name, description, state }) => ({ id, name, description, state }));
   };
 
+  const foreign = (request: Request) => {
+    record(log.module("system"), "warn", "foreign-refused", {
+      path: new URL(request.url).pathname,
+      from: request.headers.get("origin") ?? "?",
+    });
+    return json({ error: "foreign-address" }, 403);
+  };
+
   /** The JSON routes, for signed-in people only. */
   const api: Handler = async (request, info) => {
     const url = new URL(request.url);
@@ -311,6 +327,7 @@ export function createApp({
     if (url.pathname === "/api/status") return json({ state: "running", version });
     const who = await session(request);
     if (!who) return json({ error: "not-signed-in" }, 401);
+    if (foreignChange(request, info)) return foreign(request);
     try {
       return (
         (await accountApi(request)) ??
@@ -322,9 +339,7 @@ export function createApp({
         (await backup?.handler(request, info)) ??
         (await siteRoutes(request)) ??
         (await roleRoutes(request)) ??
-        (await (
-          (await workbench.language(request)).startsWith("de") ? germanLogServer : logServer
-        ).handle(request)) ??
+        (await logServer.handle(request)) ??
         (await versions.handle(request)) ??
         json({ error: "not-found" }, 404)
       );
@@ -356,7 +371,7 @@ export function createApp({
   };
 
   /** The sites themselves, for people who may open them. */
-  const pagesOfSites: Handler = async (request) => {
+  const pagesOfSites: Handler = async (request, info) => {
     const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
     // A site that is offline is not there, for anybody.
     const access = sites.has(id) && !sites.offline(id) ? sites.access(id) : null;
@@ -371,6 +386,8 @@ export function createApp({
     const known = await roles.list();
     const account = who?.account ?? null;
     if (!access || !mayOpen(access, account?.id ?? null, known)) return notForYou(request);
+    // Without sign-in a page of another address could do nothing that its visitor could not do alone.
+    if (who && foreignChange(request, info)) return foreign(request);
     return serveSite(
       sites,
       request,
@@ -427,6 +444,8 @@ export function createApp({
     const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
     if (!sites.has(id) || sites.offline(id) || !openAtHome(sites.access(id)))
       return notForYou(request, true);
+    // Being at home is what opens these sites, and a page from the internet must not use that.
+    if (foreignChange(request, info)) return json({ error: "foreign-address" }, 403);
     return serveSite(sites, request, NOBODY);
   };
 

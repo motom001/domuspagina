@@ -118,3 +118,5 @@ A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files.
 The server of a page runs as a process of its own behind Node's permission model: it reads only its own version and its data, starts no other programs and does not see the settings of other pages or DomusPagina's database. It may use the network, because most pages fetch something.
 
 This protects against mistakes, not against hostile code: all pages share one address, so the script of one page could call another page, or DomusPagina itself, in the name of the person who looks at it. The roles do not protect against that either. **Publish only pages whose code you trust.**
+
+A website at any other address, also at another port of the same server, cannot change anything in the name of a signed-in person: DomusPagina takes changes only from its own address. The same holds for the sites on the port for the home network.

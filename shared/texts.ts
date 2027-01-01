@@ -168,6 +168,8 @@ const en = {
   "assistant.create": "Create key",
   "assistant.renew": "Create new key, the old one stops",
   "assistant.remove": "Remove key",
+  "assistant.fresh": "Your sign-in is a while ago. Confirm it is you, then click again.",
+  "assistant.fresh.link": "Confirm it is you",
   "assistant.once":
     "Copy this block into the settings of the DomusPagina package in CustosHome. It is shown only now.",
   "home.name": "Apps",
@@ -207,6 +209,7 @@ const en = {
   "log.refused": "{file} from the inbox was refused",
   "log.uploaded": "A ZIP file was uploaded ({size}, files: {files})",
   "log.change-refused": "A change was refused",
+  "log.foreign-refused": "A change sent by a page of another address ({from}) was refused",
   "log.unpacked": "{name}: version {version} stored (files: {files}, {size})",
   "log.answers": "{name}: version {version} answers after {ms} ms",
   "log.site-new": "New site {name}: version {version} is online",
@@ -501,6 +504,9 @@ const de: Record<keyof typeof en, string> = {
   "assistant.create": "Schlüssel anlegen",
   "assistant.renew": "Neuen Schlüssel anlegen, der alte gilt nicht mehr",
   "assistant.remove": "Schlüssel entfernen",
+  "assistant.fresh":
+    "Deine Anmeldung ist schon eine Weile her. Bestätige, dass du es bist, und klicke dann noch einmal.",
+  "assistant.fresh.link": "Bestätigen, dass du es bist",
   "assistant.once":
     "Kopiere diesen Block in die Einstellungen des Pakets DomusPagina in CustosHome. Er wird nur jetzt gezeigt.",
   "home.name": "Anwendungen",
@@ -541,6 +547,8 @@ const de: Record<keyof typeof en, string> = {
   "log.refused": "{file} aus dem Eingang wurde abgelehnt",
   "log.uploaded": "ZIP-Datei hochgeladen ({size}, Dateien: {files})",
   "log.change-refused": "Eine Änderung wurde abgelehnt",
+  "log.foreign-refused":
+    "Eine Änderung, die eine Seite von einer anderen Adresse ({from}) geschickt hat, wurde abgelehnt",
   "log.unpacked": "{name}: Fassung {version} abgelegt (Dateien: {files}, {size})",
   "log.answers": "{name}: Fassung {version} antwortet nach {ms} ms",
   "log.site-new": "Neue Seite {name}: Fassung {version} ist online",
