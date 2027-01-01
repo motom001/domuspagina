@@ -64,10 +64,6 @@ const en = {
 
   "workbench.area.inbox.name": "Inbox",
   "workbench.area.inbox.when": "choose whether new ZIP files go online by themselves",
-  "workbench.area.log.name": "Log",
-  "workbench.area.log.when": "read the technical log, switch on debug mode",
-  "workbench.area.versions.name": "Versions",
-  "workbench.area.versions.when": "the running version and the check for newer ones",
 
   "sites.lead":
     "Every site is a folder with files and, if it needs one, a small server. A new version replaces the old one only once it works.",
@@ -306,6 +302,8 @@ const en = {
   "sites.home.host": "address-of-domuspagina",
   "sites.access.nobody": "nobody",
   "sites.access.change": "Change",
+  "resting.title": "Back soon",
+  "resting.text": "DomusPagina is being maintained. Please try again later.",
   "refused.title": "Not open to you",
   "refused.text":
     "This page is not there, or it is not open to your account. The person who runs DomusPagina can change that.",
@@ -401,10 +399,6 @@ const de: Record<keyof typeof en, string> = {
 
   "workbench.area.inbox.name": "Eingang",
   "workbench.area.inbox.when": "festlegen, ob neue ZIP-Dateien von selbst online gehen",
-  "workbench.area.log.name": "Protokoll",
-  "workbench.area.log.when": "das technische Protokoll lesen, Fehlersuche einschalten",
-  "workbench.area.versions.name": "Versionen",
-  "workbench.area.versions.when": "die laufende Version und die Suche nach neueren",
 
   "sites.lead":
     "Jede Seite ist ein Ordner mit Dateien und, wenn nötig, einem kleinen Server. Eine neue Fassung löst die alte erst ab, wenn sie läuft.",
@@ -648,6 +642,8 @@ const de: Record<keyof typeof en, string> = {
   "sites.home.host": "adresse-von-domuspagina",
   "sites.access.nobody": "niemand",
   "sites.access.change": "Ändern",
+  "resting.title": "Gleich wieder da",
+  "resting.text": "DomusPagina wird gerade gewartet. Bitte versuch es später noch einmal.",
   "refused.title": "Für dich nicht offen",
   "refused.text":
     "Diese Seite gibt es nicht, oder sie ist für dein Konto nicht freigegeben. Ändern kann das der Mensch, der DomusPagina betreibt.",

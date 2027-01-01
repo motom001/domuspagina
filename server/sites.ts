@@ -153,6 +153,8 @@ export class Sites {
   private inboxProblem = "";
   /** A backup is being put back: nothing changes meanwhile. */
   private held = false;
+  /** Maintenance mode: what lies in the inbox waits there. */
+  private paused = false;
   /** The inbox is left alone meanwhile. */
   private quiet = false;
 
@@ -737,7 +739,7 @@ export class Sites {
   }
   private async look(): Promise<Found[]> {
     const found: Found[] = [];
-    if (this.quiet) return found;
+    if (this.quiet || this.paused) return found;
     // The oldest first, so that the newest of several files for one site is online in the end.
     const zips = readdirSync(this.o.inbox, { withFileTypes: true })
       .filter((e) => e.isFile() && /\.zip$/iu.test(e.name) && !e.name.startsWith("."))
@@ -852,6 +854,11 @@ export class Sites {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     void this.halt();
+  }
+
+  /** While paused nothing is taken over from the inbox by itself. */
+  pauseInbox(paused: boolean): void {
+    this.paused = paused;
   }
 
   // Backup -------------------------------------------------------------------------------------------
