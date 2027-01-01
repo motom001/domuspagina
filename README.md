@@ -84,4 +84,4 @@ Open <http://localhost:3000> and set it up. To start over, delete the folder `.d
 
 ## Licence
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). The image also holds the work of others: their licences and notices are in `/app/THIRD-PARTY-NOTICES.txt`, in `third-party-notices.txt` of the app in the browser, and in `/usr/share/licenses`. Every part with its licence: [licenses.basis-app.de](https://licenses.basis-app.de/en/).
