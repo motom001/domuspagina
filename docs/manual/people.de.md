@@ -2,7 +2,7 @@
 
 [English](people.md) · **Deutsch**
 
-Alle mit einem Konto sehen die Anwendungen, die für sie offen sind, zuerst also alle. Wie du eine Anwendung nur bestimmten Menschen zeigst oder jedem ohne Anmeldung, steht unter [Rollen und Berechtigungen](roles.de.md). Nur wer verwalten darf, sieht die Werkbank.
+Alle mit einem Konto sehen die Anwendungen, die für sie offen sind, zuerst also alle im Heimnetz. Wie du eine Anwendung nur bestimmten Menschen zeigst, auch von außen oder jedem ohne Anmeldung, steht unter [Rollen und Berechtigungen](roles.de.md). Nur wer verwalten darf, sieht die Werkbank.
 
 ![Der Bereich „Benutzer“ in der Werkbank](images/people-de.png)
 

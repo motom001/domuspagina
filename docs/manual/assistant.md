@@ -33,14 +33,14 @@ Leave the switch **off for CustosHome**. Otherwise you are asked twice, and hand
 
 ## What it can and cannot do
 
-| It can                                           | It cannot                                  |
-| ------------------------------------------------ | ------------------------------------------ |
-| list sites, read their files and what they wrote | read secret settings                       |
-| publish changed files as a new version           | change settings                            |
-| get a link for a whole ZIP file                  | remove a site                              |
-| restart a site, go back to an earlier version    | see or change accounts                     |
-|                                                  | take a site offline or put it online again |
-|                                                  | change roles or who may open a site        |
+| It can                                           | It cannot                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| list sites, read their files and what they wrote | read secret settings                                       |
+| publish changed files as a new version           | change settings                                            |
+| get a link for a whole ZIP file                  | remove a site                                              |
+| restart a site, go back to an earlier version    | see or change accounts                                     |
+|                                                  | take a site offline or put it online again                 |
+|                                                  | change roles, where a site is published or who may open it |
 
 Each tool says whether it reads or writes, so an assistant app can tell them apart. Listing and reading are never asked about.
 

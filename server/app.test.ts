@@ -14,7 +14,7 @@ import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
 import { entryTitle } from "@basis-app/workbench";
 import { createTexts, unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
-import type { Role, RolesAnswer } from "../shared/access.ts";
+import { NEW_SITE, type Role, type RolesAnswer, type Way } from "../shared/access.ts";
 import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
 import { TEXTS } from "../shared/texts.ts";
@@ -89,6 +89,7 @@ describe("the server", () => {
       store: memoryStore(),
       key: randomBytes(32),
       publicUrl: ORIGIN,
+      homePort: { port: 3001, https: false, url: null },
       sitesDir: join(folder, "sites"),
       inboxDir: join(folder, "inbox"),
       rescueDir: folder,
@@ -102,8 +103,28 @@ describe("the server", () => {
     rmSync(folder, { recursive: true, force: true });
   });
 
-  const upload = (files: Record<string, string>) =>
-    call("/api/sites", { method: "POST", body: zip(files) as BodyInit });
+  /** Uploads a site. A new one is then published externally for all users too, as most tests come that way. */
+  const upload = async (files: Record<string, string>) => {
+    const before = app.sites.ids();
+    const answer = await call("/api/sites", { method: "POST", body: zip(files) as BodyInit });
+    for (const id of app.sites.ids()) if (!before.includes(id)) openOutside(id);
+    return answer;
+  };
+  const openOutside = (id: string) =>
+    app.sites.setAccess(id, (access) => ({
+      ...access,
+      external: { on: true, public: false, roles: ["everyone"] },
+    }));
+  const HOME = "http://192.168.1.5:3001";
+  /** The same app through the port for the home network. */
+  const atHome = (path: string, init: RequestInit = {}, address = "192.168.1.20") =>
+    app.home(
+      new Request(`${HOME}${path}`, {
+        ...init,
+        headers: { cookie, origin: HOME, ...init.headers },
+      }),
+      { address, origin: HOME, https: false },
+    );
   /** A second account without rights in the Workbench; the admin stays signed in afterwards. */
   const addAlex = async () => {
     const { link } = await json<{ link: { link: string } }>(
@@ -120,8 +141,10 @@ describe("the server", () => {
     const { people } = await json<RolesAnswer>(call("/api/roles"));
     return people.find((p) => p.name === "Alex")?.id ?? "";
   };
-  const allow = (site: string, column: string, on: unknown) =>
-    send(`/api/rights/${site}`, "PUT", { column, on });
+  const allow = (site: string, column: string, on: unknown, ways: unknown = ["external"]) =>
+    send(`/api/rights/${site}`, "PUT", { column, ways, on });
+  const publish = (site: string, way: Way, on: unknown) =>
+    send(`/api/sites/${site}/published`, "PUT", { way, on });
   const makeRole = (name: string) => json<Role>(send("/api/roles", "POST", { name }));
   const visit = async (path = "/s/garden/api") =>
     json<Record<string, unknown>>(call(path)) as Promise<Record<string, unknown>>;
@@ -289,7 +312,18 @@ describe("the server", () => {
     expect((await signIn("alex@example.org"))?.status).toBe(303);
     expect((await call("/api/sites"))?.ok).toBe(false);
     expect(await json(call("/api/apps"))).toEqual({
-      apps: [{ id: "garden", name: "Garden", description: "Beds and herbs", state: "files" }],
+      home: true,
+      here: "external",
+      apps: [
+        {
+          id: "garden",
+          name: "Garden",
+          description: "Beds and herbs",
+          state: "files",
+          ways: ["internal", "external"],
+          href: "/s/garden/",
+        },
+      ],
     });
   });
 
@@ -335,7 +369,6 @@ describe("the server", () => {
     const seen = async () =>
       (await json<{ apps: { id: string }[] }>(call("/api/apps"))).apps.map((a) => a.id);
     const parents = await makeRole("Parents, all");
-    // A site nobody decided about is open to all users.
     await signIn("alex@example.org");
     expect(await status("/s/garden/")).toBe(200);
     for (const [path, method] of [
@@ -349,8 +382,9 @@ describe("the server", () => {
     expect((await allow("garden", "everyone", false))?.status).toBe(200);
     // Nobody, not even the admin; the answer is the one for a site that is not there.
     expect(await status("/s/garden/")).toBe(404);
+    await allow("garden", "everyone", false, ["internal"]);
     expect(await seen()).toEqual([]);
-    await allow("garden", parents.id, true);
+    await allow("garden", parents.id, true, ["internal", "external"]);
     await signIn("alex@example.org");
     for (const path of ["/s/garden/", "/s/garden/index.html", "/s/garden/api", "/s/garden/_person"])
       expect(await status(path), path).toBe(404);
@@ -390,7 +424,8 @@ describe("the server", () => {
     // Without the role the door is closed again.
     await signIn();
     expect((await call(`/api/roles/${parents.id}`, { method: "DELETE" }))?.status).toBe(200);
-    expect(app.sites.access("garden")).toEqual({ public: false, home: false, roles: [] });
+    const nobody = { on: true, public: false, roles: [] };
+    expect(app.sites.access("garden")).toEqual({ internal: nobody, external: nobody });
     await signIn("alex@example.org");
     expect(await status("/s/garden/")).toBe(404);
   });
@@ -437,53 +472,104 @@ describe("the server", () => {
     expect(await status("/s/attic/")).toBe(404);
   });
 
-  it("opens a site at home without sign-in, and only through the port for the home", async () => {
+  it("publishes a new site at home only, and the port says which way a visit came", async () => {
     await signIn();
-    const server = { start: "server.mjs" };
-    await upload({
-      "site.json": manifest(server),
-      "server.mjs": SERVER("basil"),
-      "public/index.html": "Hi",
+    const site = { "site.json": manifest({ start: "server.mjs" }), "server.mjs": SERVER("basil") };
+    await call("/api/sites", {
+      method: "POST",
+      body: zip({ ...site, "public/index.html": "Hi" }) as BodyInit,
     });
-    await upload({ "site.json": manifest({ id: "attic" }), "public/index.html": "Private" });
+    const status = async (answer: ReturnType<typeof call>) => (await answer)?.status;
+    const tile = async (answer: ReturnType<typeof call>) =>
+      (await json<{ apps: { ways: Way[]; href: string | null }[] }>(answer)).apps[0];
+    // The same app and the same sign-in on both ports.
+    expect(await (await atHome("/s/garden/"))?.text()).toBe("Hi");
+    expect(await json(atHome("/s/garden/api"))).toMatchObject({ signedIn: "yes", user: "Sam" });
+    expect(await status(atHome("/api/sites"))).toBe(200);
+    expect(await tile(atHome("/api/apps"))).toMatchObject({
+      ways: ["internal"],
+      href: "/s/garden/",
+    });
+    // From outside it is as if it were not there; the tile says that it opens at home.
+    expect(await status(call("/s/garden/"))).toBe(404);
+    expect(await tile(call("/api/apps"))).toMatchObject({ ways: ["internal"], href: null });
+    // Nothing a request says about itself makes it an internal one.
+    for (const name of ["x-forwarded-for", "x-real-ip", "host"])
+      expect(await status(call("/s/garden/", { headers: { [name]: "192.168.1.20" } }))).toBe(404);
+
+    // Who may open it is a choice of its own on each way, and none on a way that is off.
+    expect(await status(allow("garden", "public", true))).toBe(409);
+    expect(await status(allow("garden", "public", true, ["internal", "external"]))).toBe(409);
+    expect(app.sites.access("garden").internal.public).toBe(false);
+    expect(await status(publish("garden", "external", "yes"))).toBe(422);
+    expect(await status(publish("garden", "home" as Way, true))).toBe(422);
+    await publish("garden", "external", true);
+    expect(await status(call("/s/garden/"))).toBe(404);
+    await allow("garden", "public", true, ["internal"]);
     const admin = cookie;
-    const at = (path: string, address = "192.168.1.20", headers: Record<string, string> = {}) =>
-      app.home(new Request(`http://192.168.1.5:3001${path}`, { headers }), {
-        address,
-        origin: "http://192.168.1.5:3001",
-        https: false,
-      });
-    expect((await at("/s/garden/"))?.status).toBe(404);
-    await allow("garden", "home", true);
-    expect(app.sites.access("garden")).toMatchObject({ home: true, public: false });
+    cookie = "";
+    expect(await status(atHome("/s/garden/"))).toBe(200);
+    expect(await json(atHome("/s/garden/api"))).toMatchObject({ signedIn: "no", email: null });
+    expect(await status(call("/s/garden/"))).toBe(401);
+    for (const path of ["/api/apps", "/api/sites", "/s/attic/"])
+      expect(await status(atHome(path)), path).toBe(401);
 
-    expect(await (await at("/s/garden/"))?.text()).toBe("Hi");
-    // Even with the cookie of an admin nobody is signed in here.
-    const visitor = await json(at("/s/garden/api", "192.168.1.20", { cookie: admin }));
-    expect(visitor).toMatchObject({ signedIn: "no", email: null, cookie: null });
-    for (const path of ["/", "/signin", "/workbench", "/api/status", "/api/sites", "/mcp"])
-      expect((await at(path, "192.168.1.20", { cookie: admin }))?.status, path).toBe(404);
-    expect((await at("/s/attic/", "192.168.1.20", { cookie: admin }))?.status).toBe(404);
-    expect((await at("/s/garden/../../api/sites"))?.status).toBe(404);
+    // Off is off for everybody, and the choice is kept.
+    cookie = admin;
+    await publish("garden", "internal", false);
+    expect(await status(atHome("/s/garden/"))).toBe(404);
+    cookie = "";
+    expect(await status(atHome("/s/garden/"))).toBe(401);
+    cookie = admin;
+    await publish("garden", "internal", true);
+    cookie = "";
+    expect(await status(atHome("/s/garden/"))).toBe(200);
 
-    // From outside, or through a proxy, whatever address it claims.
-    expect((await at("/s/garden/", "203.0.113.7"))?.status).toBe(403);
-    for (const name of ["x-forwarded-for", "x-real-ip", "forwarded", "via"])
-      expect(
-        (await at("/s/garden/", "192.168.1.20", { [name]: "192.168.1.20" }))?.status,
-        name,
-      ).toBe(403);
+    // Removed and made anew, nothing of it is left.
+    cookie = admin;
+    await call("/api/sites/garden", { method: "DELETE" });
+    await call("/api/sites", { method: "POST", body: zip(site) as BodyInit });
+    expect(app.sites.access("garden")).toEqual(NEW_SITE);
+  });
+
+  it("refuses on the port for the home what did not come from there", async () => {
+    await signIn();
+    for (const path of ["/", "/signin", "/api/status", "/s/garden/"]) {
+      expect((await atHome(path, {}, "203.0.113.7"))?.status, path).toBe(403);
+      for (const name of ["x-forwarded-for", "x-real-ip", "forwarded", "via"])
+        expect(
+          (await atHome(path, { headers: { [name]: "192.168.1.20" } }))?.status,
+          `${path} ${name}`,
+        ).toBe(403);
+    }
     // Refusals are named once, not once per request.
     expect(app.log.entries({ search: "home network: the request" })).toHaveLength(1);
+  });
 
-    // Through the usual address nothing changed, also from home.
-    cookie = "";
-    expect((await call("/s/garden/"))?.status).toBe(401);
-
-    cookie = admin;
-    await call("/api/sites/garden/offline", { method: "POST" });
-    await allow("garden", "home", false);
-    expect((await at("/s/garden/"))?.status).toBe(404);
+  it("keeps the access of sites from earlier releases", async () => {
+    await signIn();
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    const path = join(folder, "sites", "garden", "access.json");
+    const all = { on: true, public: false, roles: ["everyone"] };
+    rmSync(path);
+    expect(app.sites.access("garden")).toEqual({ internal: all, external: all });
+    for (const [kept, internal, external] of [
+      [{ public: false, home: false, roles: ["r1"] }, { roles: ["r1"] }, { roles: ["r1"] }],
+      [{ public: false, home: true, roles: [] }, { public: true }, {}],
+      [{ public: true, home: false, roles: [] }, { public: true }, { public: true }],
+    ] as const) {
+      const usual = { on: true, public: false, roles: [] };
+      writeFileSync(path, JSON.stringify(kept));
+      expect(app.sites.access("garden")).toEqual({
+        internal: { ...usual, ...internal },
+        external: { ...usual, ...external },
+      });
+    }
+    for (const broken of ["null", "7", "{", '{"internal":{"on":"yes","public":true}}']) {
+      writeFileSync(path, broken);
+      const { internal, external } = app.sites.access("garden");
+      expect([internal.on, external.on], broken).toEqual([false, false]);
+    }
   });
 
   it("opens no port for the home when the setting is off or wrong", () => {
@@ -513,7 +599,11 @@ describe("the server", () => {
     expect(await status(allow("garden", "unknown", true))).toBe(404);
     expect(await status(allow("attic", role.id, true))).toBe(404);
     expect(await status(allow("garden", "public", "yes"))).toBe(422);
-    expect(app.sites.access("garden").public).toBe(false);
+    for (const ways of [undefined, [], ["home"], "external"])
+      expect(
+        await status(send("/api/rights/garden", "PUT", { column: "public", ways, on: true })),
+      ).toBe(422);
+    expect(app.sites.access("garden").external.public).toBe(false);
     await Promise.all(["Kids", "Friends", "Garden"].map(makeRole));
     expect((await json<RolesAnswer>(call("/api/roles"))).roles.map((r) => r.name)).toEqual([
       "Parents",
@@ -560,7 +650,7 @@ describe("the server", () => {
     writeFileSync(join(inbox, "draft", "site.json"), manifest());
     writeFileSync(join(inbox, "draft", "public", "index.html"), "Folder");
     expect((await send("/api/sites/_inbox/draft", "POST", {}))?.status).toBe(201);
-    expect(await (await call("/s/garden/"))?.text()).toBe("Folder");
+    expect(await (await atHome("/s/garden/"))?.text()).toBe("Folder");
   });
 
   it("writes sign-ins and changes into the log, with who did it", async () => {
@@ -592,23 +682,21 @@ describe("the server", () => {
     await signIn();
     await addAlex();
     await upload({ "site.json": manifest(), "public/index.html": "Hi" });
-    await allow("garden", "public", true);
-    await allow("garden", "home", true);
+    await publish("garden", "external", true);
+    await allow("garden", "public", true, ["internal", "external"]);
     expect((await send("/api/maintenance/now", "POST", {}))?.status).toBe(200);
 
     expect(await (await call("/s/garden/"))?.text()).toBe("Hi");
+    expect(await (await atHome("/s/garden/"))?.text()).toBe("Hi");
     const admin = cookie;
     cookie = "";
     expect((await call("/s/garden/"))?.status).toBe(503);
-    const home = await app.home(new Request("http://192.168.1.5:3001/s/garden/"), {
-      address: "192.168.1.20",
-      origin: "http://192.168.1.5:3001",
-      https: false,
-    });
-    expect(home?.status).toBe(503);
+    expect((await atHome("/s/garden/"))?.status).toBe(503);
+    expect((await atHome("/s/garden/", {}, "203.0.113.7"))?.status).toBe(403);
     expect((await call("/mcp", { method: "POST" }))?.status).toBe(503);
     await signIn("alex@example.org");
     expect((await call("/api/apps"))?.status).not.toBe(200);
+    expect((await atHome("/api/apps"))?.status).not.toBe(200);
 
     cookie = admin;
     const inbox = join(folder, "inbox");
@@ -684,7 +772,7 @@ describe("the server", () => {
       return app.sites.checkInbox();
     };
     const state = () => json<SitesAnswer>(call("/api/sites"));
-    const page = async () => (await call("/s/garden/"))?.text();
+    const page = async () => (await atHome("/s/garden/"))?.text();
     const notices = async () =>
       (await json<{ notices: { key: string }[] }>(call("/api/workbench/overview"))).notices.map(
         (n) => n.key,
@@ -845,7 +933,10 @@ describe("the server", () => {
         { path: "public/index.html", text: "One" },
       ],
     });
-    expect(made.text).toContain(`${ORIGIN}/s/garden/`);
+    expect(made.text).toContain("published inside the home network;");
+    expect(made.text).toContain("At home: http://<address of DomusPagina at home>:3001/s/garden/");
+    expect(made.text).not.toContain(ORIGIN);
+    openOutside("garden");
     await tool(key, "publish_files", {
       site: "garden",
       note: "second",
@@ -940,6 +1031,7 @@ describe("the server", () => {
     });
     const asked = await tool(key, "publish_files", change("One"));
     expect(asked.text).toContain('Creates the site "Garden" (garden)');
+    expect(asked.text).toContain("It opens at home only");
     expect(asked.text).toContain("New files (2): site.json, public/index.html");
     expect(app.sites.has("garden")).toBe(false);
     // The token holds for this input only, and a wrong try uses it up.
@@ -989,6 +1081,7 @@ describe("the server", () => {
         { method: "PUT", path: "/api/rights/garden" },
         { method: "PUT", path: "/api/roles/some/people/one" },
         { method: "PUT", path: "/api/sites/garden/inbox" },
+        { method: "PUT", path: "/api/sites/garden/published" },
         { method: "POST", path: "/api/assistant" },
       ]),
     ).toEqual([]);

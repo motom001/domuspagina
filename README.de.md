@@ -18,7 +18,7 @@ Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen
 
 - **Eine neue Fassung in Sekunden:** eine ZIP-Datei schicken oder nur die geänderten Dateien. Die neue Fassung übernimmt, sobald sie antwortet; startet sie nicht, bleibt die alte.
 - **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
-- **Eine Anmeldung für alle Seiten, und du bestimmst, wer was sieht:** Rollen legen fest, wer welche Seite öffnen darf. Ohne Anmeldung ist eine Seite nur offen, wenn du es so einstellst.
+- **Eine Anmeldung für alle Seiten, und du bestimmst, wer was sieht:** Rollen legen fest, wer welche Seite öffnen darf. Für jede Seite wählst du auch, ob sie im Heimnetz, im Internet oder in beidem veröffentlicht ist. Ohne Anmeldung ist sie nur offen, wenn du es so einstellst.
 - **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
 - **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 
@@ -41,7 +41,7 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | Einstellung    | Vorgabe                             | Was es ist                                                             |
 | -------------- | ----------------------------------- | ---------------------------------------------------------------------- |
 | `PORT`         | `3000`                              | Der Port für den Reverse Proxy                                         |
-| `HOME_PORT`    | `3001`                              | Der Port für Seiten, die nur im Heimnetz offen sind; `off` für keinen  |
+| `HOME_PORT`    | `3001`                              | Der Port für das Heimnetz, `off` für keinen                            |
 | `HOME_CERT`    | keine                               | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |
 | `HOME_KEY`     | keine                               | Datei mit dem privaten Schlüssel dazu                                  |
 | `HOME_URL`     | keine                               | Die Adresse dieses Ports, nur zum Anzeigen                             |

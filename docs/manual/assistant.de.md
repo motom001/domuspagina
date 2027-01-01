@@ -33,14 +33,14 @@ Lass den Schalter **für CustosHome aus**. Sonst wirst du zweimal gefragt, und d
 
 ## Was er kann und was nicht
 
-| Er kann                                                       | Er kann nicht                                        |
-| ------------------------------------------------------------- | ---------------------------------------------------- |
-| Seiten auflisten, ihre Dateien und Ausgaben lesen             | geheime Einstellungen lesen                          |
-| geänderte Dateien als neue Fassung veröffentlichen            | Einstellungen ändern                                 |
-| einen Link für eine ganze ZIP-Datei holen                     | eine Seite entfernen                                 |
-| eine Seite neu starten, zu einer früheren Fassung zurückgehen | Konten sehen oder ändern                             |
-|                                                               | eine Seite offline nehmen oder wieder online stellen |
-|                                                               | Rollen ändern oder wer eine Seite öffnen darf        |
+| Er kann                                                       | Er kann nicht                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Seiten auflisten, ihre Dateien und Ausgaben lesen             | geheime Einstellungen lesen                                              |
+| geänderte Dateien als neue Fassung veröffentlichen            | Einstellungen ändern                                                     |
+| einen Link für eine ganze ZIP-Datei holen                     | eine Seite entfernen                                                     |
+| eine Seite neu starten, zu einer früheren Fassung zurückgehen | Konten sehen oder ändern                                                 |
+|                                                               | eine Seite offline nehmen oder wieder online stellen                     |
+|                                                               | Rollen ändern, wo eine Seite veröffentlicht ist oder wer sie öffnen darf |
 
 Jedes Werkzeug sagt, ob es liest oder schreibt, damit eine Assistenten-App sie unterscheiden kann. Nach dem Auflisten und Lesen wird nie gefragt.
 

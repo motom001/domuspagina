@@ -4,7 +4,7 @@
 
 Jeder Weg legt eine neue Fassung an. Hat die Seite einen Server, übernimmt die neue Fassung erst, wenn sie antwortet; bis dahin, und wenn sie nicht startet, bleibt die alte online.
 
-![Eine Seite in der Werkbank mit Einstellungen und Fassungen](images/sites-de.png)
+![Eine Seite in der Werkbank mit ihren Schaltern und Fassungen](images/sites-de.png)
 
 ## Drei Wege für Menschen
 

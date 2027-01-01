@@ -1,6 +1,6 @@
 /**
- * The second port, for the home network only: it serves the sites that are open without sign-in at home, and nothing
- * else of DomusPagina. The reverse proxy forwards to the first port, so what arrives here did not come through it.
+ * The second port, for the home network only: the same app as on the first, but every visit counts as an internal
+ * one. The reverse proxy forwards to the first port, so what arrives here did not come through it.
  * Anything that does not look like a direct visit from home counts as the internet and is refused.
  *
  * With a certificate the port speaks https, and only https: when the certificate cannot be used, the port stays

@@ -227,9 +227,13 @@ body {
   margin-inline: auto;
 }
 
-.app-home h1 {
+.app-home :is(h1, h2) {
   margin-block: 0 20px;
   font-size: 1.5rem;
+}
+
+.app-places {
+  padding: 14px 8px;
 }
 
 .app-tiles {
@@ -263,7 +267,44 @@ a.app-tile:hover {
   font-size: 1.125rem;
 }
 
-.app-tile span {
+.app-tile > span {
+  color: var(--ba-muted);
+}
+
+.app-tile .app-tile__ways {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* On a phone the views stand in a row above the tiles. */
+.app-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.app-views a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ba-line-strong);
+  border-radius: var(--ba-radius);
+  color: var(--ba-ink);
+  text-decoration: none;
+}
+
+.app-views a[aria-current] {
+  border-color: var(--ba-accent);
+  background: var(--ba-accent-soft);
+  font-weight: 600;
+}
+
+.app-views span {
   color: var(--ba-muted);
 }
 
@@ -279,13 +320,6 @@ a.app-tile:hover {
 
 .app-found:not(:empty) {
   margin-bottom: 16px;
-}
-
-.app-sure ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding-left: 1.2em;
 }
 
 /* The matrix may be wider than its column: it scrolls, and the names of the sites stay. */
@@ -362,8 +396,10 @@ a.app-tile:hover {
   color: var(--ba-warn);
 }
 
-/* One field: green is allowed, a frame is not; a dashed one is allowed by a wider column. Never colour alone. */
+/* One field: a green tick is allowed, a dash is not, a dashed letter is one of the two ways. Never colour alone. */
 .app-mark {
+  display: inline-block;
+  box-sizing: border-box;
   min-width: 4.25rem;
   min-height: 36px;
   padding: 2px 8px;
@@ -393,9 +429,17 @@ a.app-tile:hover {
   color: var(--ba-good);
 }
 
+.app-mark--part {
+  border: 1px dashed currentColor;
+  color: var(--ba-good);
+}
+
 .app-mark--open {
-  background: var(--ba-warn-soft);
   color: var(--ba-warn);
+}
+
+.app-mark--open.app-mark--on {
+  background: var(--ba-warn-soft);
 }
 
 .app-mark--off {
@@ -403,10 +447,87 @@ a.app-tile:hover {
   color: var(--ba-muted);
 }
 
-.app-mark--implied {
-  border: 1px dashed currentColor;
-  color: var(--ba-good);
+/* A wider column allows it already: still green, but nothing to press. */
+.app-mark--implied.app-mark--on {
+  background: none;
+}
+
+.app-matrix .app-matrix__site > * {
+  background: var(--ba-accent-soft);
+}
+
+.app-matrix__kind {
+  color: var(--ba-muted);
+  font-size: 0.8125rem;
   font-weight: 400;
+}
+
+.app-matrix__fold {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.app-matrix__fold::before {
+  content: "▸";
+  color: var(--ba-muted);
+}
+
+.app-matrix__fold[aria-expanded="true"]::before {
+  content: "▾";
+}
+
+.app-matrix__fold:focus-visible {
+  outline: 2px solid var(--ba-accent);
+  outline-offset: 1px;
+}
+
+.app-matrix th.app-matrix__way {
+  padding-inline-start: 32px;
+  font-weight: 600;
+}
+
+/* A way the site is not published on: its choice is kept, but counts for nothing. */
+.app-matrix__closed :is(.app-mark, .app-matrix__kind) {
+  opacity: 0.45;
+}
+
+.app-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.app-legend .app-mark {
+  min-width: 2.25rem;
+  min-height: 0;
+  text-align: center;
+  cursor: default;
+}
+
+@media (max-width: 40rem) {
+  .app-mark,
+  .app-matrix__fold {
+    min-height: 44px;
+  }
+
+  .app-legend .app-mark {
+    min-height: 0;
+  }
 }
 
 .app-person-roles {

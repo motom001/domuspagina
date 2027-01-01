@@ -1,8 +1,8 @@
 /**
  * The area "roles": the roles in the middle, one role with its users on the right. The area "rights": the matrix of
- * sites and roles over the whole width.
+ * sites with their two ways and roles over the whole width.
  */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Button,
   ButtonRow,
@@ -11,17 +11,20 @@ import {
   ListEntry,
   Notice,
   SectionTitle,
+  ask,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
 import {
   EVERYONE,
-  HOME,
   PUBLIC,
   ROLE_LIMITS,
-  homeAddress,
+  WAYS,
+  implied,
+  own,
   sameName,
   type Role,
   type RolesAnswer,
+  type Way,
 } from "../shared/access.ts";
 import { send } from "./api.ts";
 
@@ -133,69 +136,140 @@ export function RolePage({ id, ...props }: PageProps & { readonly id?: string })
 type Loaded = PageProps &
   Omit<ReturnType<typeof useRoles>, "state"> & { readonly state: RolesAnswer };
 
-/** The area "rights": sites as rows, roles as columns. */
+/** Before a site opens to everybody from outside: what that means. True when the person agrees. */
+export const askPublic = ({ t }: Texts, name: string): Promise<boolean> =>
+  ask({
+    title: t("roles.public.ask", { name }),
+    text: (
+      <ul>
+        <li>{t("roles.public.who")}</li>
+        <li>{t("roles.public.data")}</li>
+        <li>{t("roles.public.code")}</li>
+      </ul>
+    ),
+    yes: t("roles.public.sure"),
+    danger: true,
+  });
+
+type Row = RolesAnswer["sites"][number];
+/** What stands in the field of a site: a tick for every way, the letter of the only one, or a dash. */
+const LOOKS = ["both", "internal", "external", "no"] as const;
+type Look = (typeof LOOKS)[number];
+const LETTER = {
+  both: "roles.matrix.both",
+  internal: "roles.matrix.internal",
+  external: "roles.matrix.external",
+  no: "roles.matrix.no",
+} as const;
+
+/** The area "rights": sites as rows, each with its two ways below it, roles as columns. */
 export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
   const { t } = texts;
   const { state, error, busy, run } = useRoles(texts, "rights");
-  const [asking, setAsking] = useState<{ site: string; column: string } | null>(null);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   if (!state) return <p className="app-quiet">{error ?? t("sites.loading")}</p>;
-  const asked = state.sites.find((s) => s.id === asking?.site);
-  const home = asking?.column === HOME;
-  const sure = t(home ? "roles.home.sure" : "roles.public.sure");
-  const set = (site: string, column: string, on: boolean) =>
-    run(() => send("PUT", `/api/rights/${site}`, { column, on }));
+  // Without the port for the home network there is one way, so nothing to fold.
+  const usable: readonly Way[] = state.home ? WAYS : ["external"];
+  const fold = (id: string) => {
+    const next = new Set(open);
+    if (!next.delete(id)) next.add(id);
+    setOpen(next);
+  };
+  const set = async (site: Row, column: string, ways: readonly Way[], on: boolean) => {
+    // At home it is a small step; from outside strangers get in.
+    if (
+      column === PUBLIC &&
+      on &&
+      ways.includes("external") &&
+      !(await askPublic(texts, site.name))
+    )
+      return;
+    await run(() => send("PUT", `/api/rights/${site.id}`, { column, ways, on }));
+  };
   const count = (n: number) => t("roles.count", { count: n });
   const columns = [
     { id: EVERYONE, name: t("roles.everyone"), sub: count(state.people.length) },
     ...state.roles.map((r) => ({ id: r.id, name: r.name, sub: count(inRole(state, r).length) })),
-    // Without the port for the home network the choice would do nothing.
-    ...(state.home === null
-      ? []
-      : [{ id: HOME, name: t("rights.home"), sub: t("rights.home.sub") }]),
     { id: PUBLIC, name: t("rights.public"), sub: t("rights.public.sub") },
   ];
+  const sign = (look: Look) =>
+    look === "both" ? "✓" : look === "no" ? "–" : t(`way.${look}.letter`);
+
+  /** One field: for a site with all ways it is published on, or for a single way. */
+  const field = (site: Row, column: (typeof columns)[number], way?: Way) => {
+    const published = (way ? [way] : usable).filter((w) => site.access[w].on);
+    const allows = (w: Way) => implied(site.access[w], column.id) || own(site.access[w], column.id);
+    const allowed = published.filter(allows);
+    // What a wider column allows already has no switch of its own here.
+    const free = published.filter((w) => !implied(site.access[w], column.id));
+    const on = published.length > 0 && allowed.length === published.length;
+    const single = way ?? (usable.length === 1 ? usable[0] : undefined);
+    const look: Look = single
+      ? allows(single)
+        ? "both"
+        : "no"
+      : allowed.length === usable.length
+        ? "both"
+        : (allowed[0] ?? "no");
+    const title = !published.length
+      ? t(way ? "roles.matrix.off.help" : "roles.matrix.unpublished")
+      : !free.length
+        ? t("roles.matrix.implied")
+        : single
+          ? t(look === "both" ? "roles.matrix.yes" : "roles.matrix.no")
+          : t(LETTER[look]);
+    // Open to strangers stands out.
+    const strangers = column.id === PUBLIC && allowed.includes("external");
+    return (
+      <td key={column.id}>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={on ? true : allowed.length ? "mixed" : false}
+          aria-label={t("roles.matrix.field", {
+            site: way ? `${site.name}, ${t(`way.${way}`)}` : site.name,
+            role: column.name,
+          })}
+          title={title}
+          className={[
+            "app-mark",
+            `app-mark--${look === "both" ? "on" : look === "no" ? "off" : "part"}`,
+            strangers && "app-mark--open",
+            published.length > 0 && !free.length && "app-mark--implied",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          disabled={busy || !free.length}
+          onClick={() =>
+            void set(site, column.id, free, !free.every((w) => own(site.access[w], column.id)))
+          }
+        >
+          {sign(look)}
+        </button>
+      </td>
+    );
+  };
+
   return (
     <div className="app-form app-matrix-page">
       <PageHead title={t("workbench.area.rights.name")} narrow={narrow} texts={texts}>
         {t("roles.matrix.lead")}
       </PageHead>
       {error && <Notice tone="bad">{error}</Notice>}
-      {asked && (
-        <div className="app-sure" role="group" aria-label={sure}>
-          <p>
-            <b>{t(home ? "roles.home.ask" : "roles.public.ask", { name: asked.name })}</b>
-          </p>
-          {home && state.home ? (
-            <ul>
-              <li>{t("roles.home.who")}</li>
-              <li>
-                {t("roles.home.address")}{" "}
-                <code>{homeAddress(state.home, t("sites.home.host"), asked.id)}</code>
-              </li>
-              <li>{t("roles.home.port", { port: String(state.home.port) })}</li>
-            </ul>
-          ) : (
-            <ul>
-              <li>{t("roles.public.who")}</li>
-              <li>{t("roles.public.data")}</li>
-              <li>{t("roles.public.code")}</li>
-            </ul>
-          )}
-          <div className="app-buttons">
-            <Button
-              kind="danger"
-              disabled={busy}
-              onClick={() =>
-                void set(asked.id, home ? HOME : PUBLIC, true).then(() => setAsking(null))
-              }
-            >
-              {sure}
-            </Button>
-            <Button autoFocus onClick={() => setAsking(null)}>
-              {t("sites.cancel")}
-            </Button>
-          </div>
-        </div>
+      {state.home && state.sites.length > 0 && (
+        <ul className="app-legend">
+          {LOOKS.map((look) => (
+            <li key={look}>
+              <span
+                aria-hidden="true"
+                className={`app-mark app-mark--${look === "both" ? "on" : look === "no" ? "off" : "part"}`}
+              >
+                {sign(look)}
+              </span>{" "}
+              {t(LETTER[look])}
+            </li>
+          ))}
+        </ul>
       )}
       {state.sites.length === 0 ? (
         <p className="app-quiet">{t("roles.matrix.none")}</p>
@@ -212,68 +286,67 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
                 <th scope="col">{t("roles.matrix.site")}</th>
                 {columns.map((c) => (
                   <th key={c.id} scope="col">
-                    {c.id === PUBLIC || c.id === HOME ? (
-                      c.name
-                    ) : (
-                      <a href={hrefOf(c.id)}>{c.name}</a>
-                    )}
+                    {c.id === PUBLIC ? c.name : <a href={hrefOf(c.id)}>{c.name}</a>}
                     <small>{c.sub}</small>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {state.sites.map(({ id, name, access }) => {
-                const everyone = access.roles.includes(EVERYONE);
-                const nobody =
-                  !access.public &&
-                  !access.home &&
-                  !everyone &&
-                  !state.roles.some((r) => access.roles.includes(r.id));
+              {state.sites.map((site) => {
+                const published = usable.filter((way) => site.access[way].on);
+                const nobody = !published.some(
+                  (way) =>
+                    site.access[way].public ||
+                    [EVERYONE, ...state.roles.map((r) => r.id)].some((id) =>
+                      site.access[way].roles.includes(id),
+                    ),
+                );
+                const name = (
+                  <>
+                    <span className="app-matrix__kind">{t("roles.matrix.row")}</span> {site.name}
+                    {nobody && (
+                      <small className="app-matrix__nobody">
+                        {t(published.length ? "roles.matrix.nobody" : "roles.matrix.unpublished")}
+                      </small>
+                    )}
+                  </>
+                );
+                const unfolded = usable.length > 1 && open.has(site.id);
                 return (
-                  <tr key={id}>
-                    <th scope="row">
-                      {name}
-                      {nobody && (
-                        <small className="app-matrix__nobody">{t("roles.matrix.nobody")}</small>
-                      )}
-                    </th>
-                    {columns.map((c) => {
-                      // A wider column already lets these people in; their own field stays kept.
-                      const implied =
-                        c.id !== PUBLIC &&
-                        (access.public || (c.id !== EVERYONE && c.id !== HOME && everyone));
-                      const open = c.id === PUBLIC || c.id === HOME;
-                      const own =
-                        c.id === PUBLIC
-                          ? access.public
-                          : c.id === HOME
-                            ? access.home
-                            : access.roles.includes(c.id);
-                      const on = implied || own;
-                      const look = implied ? "implied" : !on ? "off" : open ? "open" : "on";
-                      return (
-                        <td key={c.id}>
+                  <Fragment key={site.id}>
+                    <tr className="app-matrix__site">
+                      <th scope="row">
+                        {usable.length > 1 ? (
                           <button
                             type="button"
-                            role="checkbox"
-                            aria-checked={on}
-                            aria-label={t("roles.matrix.field", { site: name, role: c.name })}
-                            className={`app-mark app-mark--${look}`}
-                            disabled={busy || implied}
-                            {...(implied ? { title: t("roles.matrix.implied") } : {})}
-                            onClick={() =>
-                              open && !on
-                                ? setAsking({ site: id, column: c.id })
-                                : void set(id, c.id, !on)
-                            }
+                            className="app-matrix__fold"
+                            aria-expanded={unfolded}
+                            onClick={() => fold(site.id)}
                           >
-                            {t(on ? "roles.matrix.yes" : "roles.matrix.no")}
+                            <span>{name}</span>
                           </button>
-                        </td>
-                      );
-                    })}
-                  </tr>
+                        ) : (
+                          name
+                        )}
+                      </th>
+                      {columns.map((c) => field(site, c))}
+                    </tr>
+                    {unfolded &&
+                      WAYS.map((way) => (
+                        <tr
+                          key={way}
+                          className={site.access[way].on ? undefined : "app-matrix__closed"}
+                        >
+                          <th scope="row" className="app-matrix__way">
+                            <span className="app-matrix__kind">{t("roles.matrix.way")}</span>{" "}
+                            {t(`way.${way}`)}
+                            {!site.access[way].on && <small>{t("roles.matrix.off")}</small>}
+                          </th>
+                          {columns.map((c) => field(site, c, way))}
+                        </tr>
+                      ))}
+                  </Fragment>
                 );
               })}
             </tbody>

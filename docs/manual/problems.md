@@ -41,6 +41,12 @@ If there was a version before, it stays online in the meantime. Open **What the 
 - **It may not read or write something:** a site reads only its own files and writes only to the folder in `SITE_DATA`.
 - **A package is missing:** nothing is installed. What the server needs has to be in the ZIP file.
 
+## A site says "Not open to you"
+
+- **Only from outside?** A new site is published internally only. Open it in the Workbench and switch on **Publish externally**, then choose under **Rights** who may open it: [Internal and external](roles.md#internal-and-external).
+- **At home too?** Look at the address. With the external address you come from outside, also when you are at home.
+- **The address for home does not answer?** Port `3001` is not open yet: [The port for your home network](setup.md#the-port-for-your-home-network).
+
 ## The site was stopped
 
 Then it went over one of its [limits](../sites.md#limits-of-a-server). **What the site wrote** says which one.

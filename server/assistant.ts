@@ -10,6 +10,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/server";
 import type { Logger } from "@basis-app/workbench/server";
+import { WAYS, homeAddress, type HomePort } from "../shared/access.ts";
 import { ID, type SiteInfo } from "../shared/sites.ts";
 import { createConfirmations } from "./confirm.ts";
 import { record } from "./events.ts";
@@ -17,7 +18,7 @@ import type { Keys } from "./keys.ts";
 import { SiteError, type Files, type Sites } from "./sites.ts";
 
 const MANIFEST =
-  'Every site has a site.json at the top: {"id": "budget", "name": "Budget", "description": "…", "files": "public", "start": "server.mjs", "settings": [{"key": "API_TOKEN", "name": "…", "help": "…", "secret": true, "required": true}]}. "files" is the folder served as it is (index.html first). "start" is optional: one Node.js file that listens on 127.0.0.1 at process.env.SITE_PORT and answers what is no file; bundle npm packages into it, native modules do not run. It may write only to the folder process.env.SITE_DATA (node:sqlite works); settings arrive as environment variables. The page is reached at /s/<id>/, so use relative addresses. A person decides in the Workbench who may open it; some sites are open without sign-in, so show what visitors typed only as text, never as HTML. The server learns the visitor from the headers x-site-signed-in (yes or no) and, when signed in, x-site-user, x-site-email (each encodeURIComponent) and x-site-roles (names, each encodeURIComponent, joined by commas); the page in the browser gets the same from fetch("_person") as {signedIn, name, email, roles}.';
+  'Every site has a site.json at the top: {"id": "budget", "name": "Budget", "description": "…", "files": "public", "start": "server.mjs", "settings": [{"key": "API_TOKEN", "name": "…", "help": "…", "secret": true, "required": true}]}. "files" is the folder served as it is (index.html first). "start" is optional: one Node.js file that listens on 127.0.0.1 at process.env.SITE_PORT and answers what is no file; bundle npm packages into it, native modules do not run. It may write only to the folder process.env.SITE_DATA (node:sqlite works); settings arrive as environment variables. The page is reached at /s/<id>/, so use relative addresses. A person decides in the Workbench where it is published and who may open it: a new site is published only inside the home network; some sites are open without sign-in, so show what visitors typed only as text, never as HTML. The server learns the visitor from the headers x-site-signed-in (yes or no) and, when signed in, x-site-user, x-site-email (each encodeURIComponent) and x-site-roles (names, each encodeURIComponent, joined by commas); the page in the browser gets the same from fetch("_person") as {signedIn, name, email, roles}.';
 const site = { type: "string", pattern: "^[a-z][a-z0-9-]{0,39}$", description: "Id of the site." };
 const note = { type: "string", maxLength: 200, description: "One line: what is new." };
 
@@ -155,16 +156,25 @@ const say = (text: string, isError = false): CallToolResult => ({
   content: [{ type: "text", text }],
   ...(isError ? { isError: true } : {}),
 });
-const line = (s: SiteInfo) => {
+/** Where the site is published and who gets in without sign-in. */
+const published = ({ access }: SiteInfo, home: HomePort | null): string => {
+  const names = { internal: "inside the home network", external: "externally" };
+  const ways = WAYS.filter((way) => access[way].on && (way === "external" || home));
+  return ways.length
+    ? `published ${ways
+        .map(
+          (way) =>
+            `${names[way]}${access[way].public ? " (open to everybody without sign-in)" : ""}`,
+        )
+        .join(" and ")}`
+    : "published nowhere, so nobody can open it until a person switches that on in the Workbench";
+};
+const line = (s: SiteInfo, home: HomePort | null) => {
   const missing = s.settings.filter((x) => x.required && !x.set).map((x) => x.name);
   return `${s.id} (${s.name}): ${s.state}, version ${s.current}${
     missing.length ? `, a person must still fill in: ${missing.join(", ")}` : ""
   }${s.state === "offline" ? "; a person took it offline, nobody can open it until a person puts it online again" : ""}${
-    s.access.public && s.state !== "offline" ? "; open to everybody without sign-in" : ""
-  }${
-    s.access.home && !s.access.public && s.state !== "offline"
-      ? "; open without sign-in to everybody in the home network"
-      : ""
+    s.state === "offline" ? "" : `; ${published(s, home)}`
   }; earlier versions: ${
     s.versions
       .filter((v) => v.number !== s.current)
@@ -208,11 +218,20 @@ export interface AssistantOptions {
   readonly sites: Sites;
   readonly keys: Keys;
   readonly publicUrl: () => string;
+  /** The port for the home network; `null`: there is none. */
+  readonly home: HomePort | null;
   readonly version: string;
   readonly logger: Logger;
 }
 
-export function createAssistant({ sites, keys, publicUrl, version, logger }: AssistantOptions) {
+export function createAssistant({
+  sites,
+  keys,
+  publicUrl,
+  home,
+  version,
+  logger,
+}: AssistantOptions) {
   const confirmations = createConfirmations();
 
   /** What the call would change, in words for the person. Refuses what cannot work at all. */
@@ -227,7 +246,11 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
       const will = sites.foresee(id, files, remove);
       return [
         will.isNew
-          ? `Creates the site "${will.name}" (${id}) and puts it online.`
+          ? `Creates the site "${will.name}" (${id}) and puts it online. ${
+              home
+                ? "It opens at home only until a person publishes it externally."
+                : "Nobody can open it until a person publishes it externally."
+            }`
           : `Publishes a new version of "${will.name}" (${id}) in place of version ${info?.current}.`,
         noted(),
         ...listed("New files", will.added),
@@ -272,7 +295,13 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
   };
 
   const run = async (name: string, input: Record<string, unknown>): Promise<string> => {
-    if (name === "list_sites") return sites.list().map(line).join("\n") || "There is no site yet.";
+    if (name === "list_sites")
+      return (
+        sites
+          .list()
+          .map((s) => line(s, home))
+          .join("\n") || "There is no site yet."
+      );
     const id = string(input.site, "site");
     if (!ID.test(id)) throw new SiteError("The id of the site is not allowed.");
     switch (name) {
@@ -304,8 +333,14 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
           note: string(input.note, "note"),
         });
         if (info.state === "offline")
-          return `Stored as a new version, not online. It was not started, so it is not known whether it runs. ${line(info)}`;
-        return `Published. ${line(info)}\n${publicUrl()}/s/${id}/`;
+          return `Stored as a new version, not online. It was not started, so it is not known whether it runs. ${line(info, home)}`;
+        const addresses = [
+          ...(info.access.internal.on && home
+            ? [`At home: ${homeAddress(home, "<address of DomusPagina at home>", id)}`]
+            : []),
+          ...(info.access.external.on ? [`From outside: ${publicUrl()}/s/${id}/`] : []),
+        ];
+        return [`Published. ${line(info, home)}`, ...addresses].join("\n");
       }
       case "upload_link": {
         const { token, until } = keys.link(id, string(input.note, "note"));
@@ -313,9 +348,9 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
         return `${publicUrl()}/upload/${token}\nTakes one ZIP for "${id}" until ${new Date(until).toISOString()}.`;
       }
       case "restart_site":
-        return line(await sites.restart(id));
+        return line(await sites.restart(id), home);
       case "go_back":
-        return line(await sites.goBack(id, Number(input.version)));
+        return line(await sites.goBack(id, Number(input.version)), home);
       default:
         throw new SiteError("There is no such tool.");
     }
