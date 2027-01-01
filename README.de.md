@@ -2,6 +2,8 @@
 
 [English](README.md) · **Deutsch**
 
+<img src="public/logo.svg" alt="" width="96" height="96" />
+
 Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen Node.js-Server mit eigener SQLite-Datenbank. Neue Fassungen gehen online, ohne dass ein Image gebaut oder der Container neu gestartet wird.
 
 **Stand:** erste Fassung, im täglichen Versuch.
