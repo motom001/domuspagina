@@ -1,0 +1,1411 @@
+/*
+ * The start page: cut paper in loud colours. Its colours are the same by day and by night; only the sky of the
+ * hero changes. Everything that moves stops with "prefers-reduced-motion" and with the button (data-still).
+ */
+@font-face {
+  font-family: "Bagel Fat One";
+  src: url("bagel-fat-one.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink: #2b0f3d;
+  --pink: #ff8fc0;
+  --hot: #ff4fa0;
+  --sun: #ffd02e;
+  --mint: #2fd6be;
+  --night: #2a24c9;
+  --orange: #ff8a4c;
+  --lilac: #cdb8ff;
+  --cream: #fff6e3;
+  --fat: "Bagel Fat One", "Arial Rounded MT Bold", var(--ba-font);
+}
+
+.loud {
+  display: block;
+  overflow: clip;
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.loud p,
+.loud h2,
+.loud h3,
+.loud figure,
+.loud blockquote,
+.loud dd {
+  margin: 0;
+}
+
+.loud h1,
+.loud h2,
+.loud h3,
+.lost h1 {
+  font-family: var(--fat);
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.loud h2 {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 7vw, 5.25rem);
+}
+
+.loud h3 {
+  font-size: 1.75rem;
+}
+
+.loud section:not(.hero) {
+  padding-block: clamp(40px, 6vw, 80px) clamp(64px, 9vw, 128px);
+}
+
+.big {
+  max-width: 36em;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.45;
+}
+
+.loud h2 + .big {
+  margin-top: 20px;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Buttons: a press squashes them. */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ba-site .fat,
+.play button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 6px 26px;
+  box-sizing: border-box;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: start;
+  text-decoration: none;
+  background: var(--cream);
+  border: 0;
+  border-radius: 26px 26px 6px;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.3, 2.2, 0.5, 1),
+    border-radius 0.25s;
+}
+
+.ba-site .fat--main {
+  color: #ffffff;
+  background: var(--ink);
+}
+
+.ba-site .fat:hover,
+.play button:hover {
+  border-radius: 26px;
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+
+.ba-site .fat:active,
+.play button:active {
+  transform: scale(1.06, 0.88);
+}
+
+.loud :is(a, button, pre):focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/* Gables between the sections. */
+.roofs {
+  height: clamp(34px, 5vw, 64px);
+  margin-top: calc(-1 * clamp(34px, 5vw, 64px));
+  position: relative;
+  z-index: 1;
+  background: var(--next);
+  transform: translateY(1px);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='64' viewBox='0 0 480 64'%3E%3Cpath d='M0 64V40L40 8 80 40V30h60v14l34-36 34 36v-8h16V14h14v22h30V20l44-18 44 18v22h18L396 12l42 30V30h42v34z'/%3E%3C/svg%3E")
+    0 0 / auto 100% repeat-x;
+}
+
+/* Stop and play. */
+.still {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--ink);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.still[hidden],
+.play[hidden] {
+  display: none;
+}
+
+.still__sign {
+  width: 4px;
+  height: 14px;
+  border: solid currentcolor;
+  border-width: 0 4px;
+}
+
+[data-still] .still__sign {
+  width: 0;
+  height: 0;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent currentcolor;
+}
+
+/* Hero */
+.hero {
+  --sky: var(--pink);
+  --on-sky: var(--ink);
+  --pop: #2a24c9;
+  --pane: #fff6e3;
+  position: relative;
+  padding-block: clamp(32px, 5vw, 72px) clamp(90px, 11vw, 150px);
+  color: var(--on-sky);
+  background: var(--sky);
+  transition: background 0.8s;
+}
+
+.hero[data-night] {
+  --sky: #24104f;
+  --on-sky: #ffffff;
+  --pop: var(--sun);
+  --pane: #ffe79a;
+}
+
+.hero__grid {
+  position: relative;
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+
+.hero__words {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.4rem, 9.2vw, 8rem);
+  line-height: 0.9;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+/* Room for the tails of g and p. */
+.hero .big {
+  margin-top: 8px;
+}
+
+.hero__pop {
+  color: var(--pop);
+}
+
+.hero .fat--main {
+  color: var(--sky);
+  background: var(--on-sky);
+}
+
+.hero[data-night] .fat--main {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.hero__sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cloud {
+  position: absolute;
+  left: -260px;
+  width: 200px;
+  height: 52px;
+  background: #ffffff;
+  border-radius: 60px;
+  opacity: 0.85;
+  animation: drift 60s linear infinite;
+}
+
+.cloud::before {
+  content: "";
+  position: absolute;
+  bottom: 12px;
+  left: 42px;
+  width: 96px;
+  height: 78px;
+  background: inherit;
+  border-radius: 60px 60px 0 0;
+}
+
+.hero[data-night] .cloud {
+  background: #50389a;
+}
+
+.cloud--1 {
+  top: 8%;
+  animation-delay: -12s;
+}
+
+.cloud--2 {
+  top: 58%;
+  scale: 0.7;
+  animation-duration: 84s;
+  animation-delay: -50s;
+}
+
+.cloud--3 {
+  top: 82%;
+  scale: 1.15;
+  animation-duration: 105s;
+  animation-delay: -85s;
+}
+
+.plane {
+  position: absolute;
+  top: 30%;
+  left: -100px;
+  width: 84px;
+  animation: plane 19s linear infinite 2s;
+}
+
+.sun {
+  position: absolute;
+  top: clamp(8px, 2vw, 28px);
+  right: clamp(8px, 2.5vw, 40px);
+  z-index: 2;
+  width: clamp(92px, 13vw, 190px);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sun svg {
+  display: block;
+  width: 100%;
+}
+
+.sun__rays {
+  fill: #ff6b2c;
+  transform-origin: 100px 100px;
+  animation: spin 24s linear infinite;
+}
+
+.sun__face {
+  fill: var(--sun);
+}
+
+.sun__eyes {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+.sun__smile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.sun:hover svg {
+  transform: scale(1.08) rotate(8deg);
+}
+
+.hero[data-night] .sun__rays {
+  fill: #7a5fe0;
+}
+
+.hero[data-night] .sun__face {
+  fill: #f4f0ff;
+}
+
+.hero[data-night] .sun__eyes ellipse {
+  ry: 2px;
+}
+
+/* The house: the logo, large. Its lower right corner is turned up. */
+.toy {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.house {
+  position: relative;
+  container-type: inline-size;
+}
+
+.house__roof {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.smoke rect {
+  fill: #ffffff;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke 6s linear infinite;
+}
+
+.smoke rect:nth-child(2) {
+  animation-delay: -2s;
+}
+
+.smoke rect:nth-child(3) {
+  animation-delay: -4s;
+}
+
+.house__walls,
+.house__ear {
+  --ear: 15cqw;
+}
+
+.house__walls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 2.4cqw, 14px);
+  width: 90%;
+  margin: -6px auto 0;
+  padding: clamp(12px, 4cqw, 24px);
+  padding-bottom: clamp(14px, 3cqw, 20px);
+  box-sizing: border-box;
+  background: #ffffff;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--ear)),
+    calc(100% - var(--ear)) 100%,
+    0 100%
+  );
+}
+
+.house__ear {
+  position: absolute;
+  right: 5%;
+  bottom: 0;
+  width: var(--ear);
+  height: var(--ear);
+  background: #ffb01f;
+  border-top-left-radius: 14px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.window {
+  aspect-ratio: 1 / 1.08;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  perspective: 700px;
+  cursor: pointer;
+}
+
+.window__turn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.window:hover .window__turn {
+  transform: rotateY(-22deg);
+}
+
+.window[aria-pressed="true"] .window__turn {
+  transform: rotateY(-180deg);
+}
+
+.window__front,
+.window__back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  box-sizing: border-box;
+  font-size: clamp(0.72rem, 3.1cqw, 0.95rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  background: var(--glass);
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+
+.window__front .art {
+  width: 66%;
+}
+
+.window__back {
+  padding: 8px;
+  font-size: clamp(0.85rem, 3.9cqw, 1.2rem);
+  background: var(--pane);
+  box-shadow: inset 0 0 0 5px var(--glass);
+  transform: rotateY(180deg);
+}
+
+/* Hidden sides are not read aloud. */
+.window[aria-pressed="true"] .window__front,
+.window[aria-pressed="false"] .window__back {
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+
+.window--0 {
+  --glass: #ffd02e;
+}
+.window--1 {
+  --glass: #a8efcb;
+}
+.window--2 {
+  --glass: #ffc59f;
+}
+.window--3 {
+  --glass: #ff8fc0;
+}
+.window--4 {
+  --glass: #a9c6ff;
+}
+.window--5 {
+  --glass: #cdb8ff;
+}
+
+.plate {
+  justify-self: start;
+  grid-column: 1 / 3;
+  padding: 6px 16px;
+  color: #ffffff;
+  font-weight: 700;
+  background: #2a24c9;
+  border-radius: 8px;
+}
+
+.plate b {
+  font-family: var(--fat);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.zip {
+  width: 60px;
+}
+
+.house > .zip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bit {
+  position: absolute;
+  z-index: 4;
+  width: 11px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.play {
+  position: relative;
+  margin-top: 24px;
+  font-size: 1rem;
+}
+
+.play__try {
+  font-weight: 700;
+}
+
+.play__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 10px 12px;
+}
+
+.play button {
+  min-height: 44px;
+  padding: 6px 16px;
+  font-size: 0.9375rem;
+}
+
+.play button[data-do="good"] {
+  background: #7df0b4;
+}
+
+.play button[data-do="broken"] {
+  background: #ffb38a;
+}
+
+.play__said {
+  min-height: 3.1em;
+}
+
+/* The drawings move. */
+.art g {
+  transform-box: fill-box;
+}
+
+.a-lid {
+  transform-origin: 90% 100%;
+  animation: lid 4s infinite;
+}
+
+.a-sway {
+  transform-origin: 50% 100%;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+
+.a-steam {
+  animation: steam 2.4s ease-in-out infinite;
+}
+
+.a-roll {
+  transform-origin: center;
+  animation: roll 5s cubic-bezier(0.5, 0, 0.2, 1.4) infinite;
+}
+
+.a-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+
+.a-tail {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: tail 1.8s ease-in-out infinite alternate;
+}
+
+.a-blink {
+  transform-origin: center;
+  animation: blink 4s infinite;
+}
+
+.a-waves {
+  transform-origin: 50% 100%;
+  animation: waves 2s ease-in-out infinite;
+}
+
+/* The name */
+.name {
+  background: var(--sun);
+}
+
+.name__grid {
+  display: grid;
+  gap: 40px clamp(32px, 6vw, 80px);
+  align-items: start;
+  margin-block: clamp(32px, 5vw, 64px);
+}
+
+.word__latin {
+  font-family: var(--fat);
+  font-size: clamp(4.4rem, 15vw, 9.5rem);
+  line-height: 0.95;
+}
+
+.word__latin span {
+  display: inline-block;
+  animation: hop 4.5s calc(var(--at) * 0.11s) infinite;
+}
+
+.word--0 .word__latin {
+  color: #d9184f;
+}
+
+.word--1 .word__latin {
+  color: #2a24c9;
+}
+
+.word .word__means {
+  margin-block: 8px 10px;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.word p:last-child {
+  max-width: 30em;
+}
+
+.fold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.fold figcaption {
+  max-width: 24em;
+  font-weight: 600;
+}
+
+/* A page becomes a house: the same seven corners, the top ones fold down. */
+.fold__paper {
+  position: relative;
+  width: min(68vw, 270px);
+  aspect-ratio: 0.9;
+}
+
+.fold__sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9%;
+  padding: 24% 18% 0;
+  background: #ffffff;
+  clip-path: polygon(50% 0, 100% 36%, 100% 68%, 71% 100%, 0 100%, 0 36%);
+  animation: fold 7s ease-in-out infinite;
+}
+
+.fold__sheet i {
+  height: 7%;
+  background: #7a4a1f;
+  border-radius: 99px;
+}
+
+.fold__sheet i:last-child {
+  width: 42%;
+}
+
+.fold__ear {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 29%;
+  height: 32%;
+  background: #f0a93b;
+  border-top-left-radius: 12px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.loud .name__together {
+  max-width: 26em;
+  margin-bottom: 14px;
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Ideas: a washing line of pages */
+.pages {
+  background: var(--mint);
+}
+
+.line {
+  display: flex;
+  width: max-content;
+  margin-top: 48px;
+  padding-block: 14px 24px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 26px / 100% 4px no-repeat;
+  animation: line 70s linear infinite;
+}
+
+.line:hover {
+  animation-play-state: paused;
+}
+
+.line__part {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 230px;
+  margin: 14px 14px 0;
+  padding: 28px 22px 26px;
+  background: #ffffff;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%);
+  transform-origin: 50% 0;
+  animation: swing 3.6s ease-in-out infinite alternate;
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 26px;
+  background: #ff6b2c;
+  border-radius: 0 0 5px 5px;
+}
+
+.sheet::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  background: #ffb01f;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.sheet .art {
+  width: 120px;
+  margin-inline: auto;
+}
+
+.sheet strong {
+  font-family: var(--fat);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.sheet span {
+  padding-inline-end: 24px;
+  line-height: 1.35;
+}
+
+.sheet--1 {
+  background: #ffe3f0;
+  animation-delay: -1s;
+}
+
+.sheet--2 {
+  background: #fff3c4;
+  animation-delay: -2.2s;
+}
+
+.sheet--3 {
+  background: #e4dcff;
+  animation-delay: -3s;
+}
+
+.loud .pages__end {
+  margin-top: 28px;
+  margin-inline: auto;
+}
+
+/* How it works */
+.how {
+  color: #ffffff;
+  background: var(--night);
+}
+
+.how h2 {
+  color: var(--sun);
+}
+
+.steps {
+  display: grid;
+  gap: 40px 32px;
+  margin: clamp(32px, 5vw, 64px) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  margin-bottom: 20px;
+  color: var(--ink);
+  background: var(--mint);
+  border-radius: 28px 28px 6px;
+}
+
+.steps li:nth-child(2) .steps__art {
+  background: var(--hot);
+  border-radius: 110px;
+}
+
+.steps li:nth-child(3) .steps__art {
+  background: var(--sun);
+  border-radius: 6px 28px 28px;
+}
+
+.steps pre {
+  margin: 0;
+  font-family: var(--ba-mono);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.steps .zip {
+  width: 108px;
+  overflow: visible;
+  animation: throw 3.2s ease-in-out infinite;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px 14px 14px;
+  font-weight: 800;
+  background: #ffffff;
+  border-radius: 12px;
+  animation: drop 3.2s cubic-bezier(0.3, 1.8, 0.5, 1) infinite;
+}
+
+.tile .art {
+  width: 64px;
+}
+
+.steps h3 {
+  margin-bottom: 8px;
+}
+
+.promises {
+  display: grid;
+  gap: 28px 48px;
+  margin: 0 0 40px;
+}
+
+.promises dt {
+  font-family: var(--fat);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--sun);
+}
+
+.loud .promises dd {
+  margin-top: 6px;
+}
+
+.how .fat--main {
+  color: var(--ink);
+  background: var(--sun);
+}
+
+/* Who lives here */
+.who {
+  background: var(--orange);
+}
+
+.street {
+  display: grid;
+  gap: 32px 24px;
+  align-items: end;
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+.home {
+  --wall: #ffffff;
+  --roof: #d9184f;
+  transform-origin: 50% 100%;
+}
+
+.home__roof {
+  height: 90px;
+  background: var(--roof);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.home--1 {
+  --wall: #d5fff2;
+  --roof: #2a24c9;
+}
+
+.home--1 .home__roof {
+  height: 120px;
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+}
+
+.home--2 {
+  --wall: #fff3c4;
+  --roof: #7b2fd0;
+}
+
+.home--2 .home__roof {
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  clip-path: none;
+}
+
+.home__walls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-inline: 14px;
+  padding: 24px 22px 28px;
+  background: var(--wall);
+}
+
+.home h3 small {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--ba-font);
+  font-size: 1rem;
+}
+
+.home blockquote {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Pictures */
+.look {
+  background: var(--lilac);
+}
+
+.look__pictures {
+  display: grid;
+  gap: 40px 32px;
+  align-items: start;
+  margin-top: 48px;
+}
+
+.look figure a {
+  display: block;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 18px 18px 4px;
+  transform: rotate(-1deg);
+  transition: transform 0.3s cubic-bezier(0.3, 2.2, 0.5, 1);
+}
+
+.look figure:last-child a {
+  transform: rotate(0.8deg);
+}
+
+.look figure a:hover {
+  transform: rotate(0) scale(1.02);
+}
+
+.look img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+.look figcaption {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+/* Start */
+.start {
+  background: var(--pink);
+}
+
+.start .ba-site-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loud .start h2 + .big {
+  margin-top: 0;
+}
+
+.start p {
+  max-width: 40em;
+}
+
+.commands {
+  margin: 0;
+  padding: 22px 24px;
+  overflow-x: auto;
+  color: #ffffff;
+  font-family: var(--ba-mono);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  background: var(--ink);
+  border-radius: 24px 24px 24px 4px;
+}
+
+.start__state {
+  font-size: 1rem;
+}
+
+/* The pages without a frame: choosing the language, and "not found". */
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--ink);
+  font-size: 1.25rem;
+  text-align: center;
+  background: var(--sun);
+}
+
+.lost > * {
+  margin: 0;
+}
+
+.lost h1 {
+  font-size: clamp(3rem, 12vw, 8rem);
+}
+
+.ba-site .lost a {
+  color: var(--ink);
+}
+
+.lost img {
+  animation: sway 1.6s ease-in-out infinite alternate;
+}
+
+@media (min-width: 700px) {
+  .steps,
+  .street {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .promises,
+  .name__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fold {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 48px;
+  }
+
+  .fold figcaption {
+    font-size: 1.35rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .hero .toy {
+    margin-top: 72px;
+  }
+
+  .look__pictures {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .hero__words {
+    padding-top: clamp(72px, 12vw, 110px);
+  }
+}
+
+@media (max-width: 500px) {
+  .still__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .still {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+}
+
+/* Homes grow out of the ground while they come into view. */
+@supports (animation-timeline: view()) {
+  .home {
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: calc(100vw + 560px) 0;
+  }
+}
+
+@keyframes plane {
+  0% {
+    transform: translate(0, 60px) rotate(4deg);
+  }
+  25% {
+    transform: translate(28vw, -30px) rotate(-8deg);
+  }
+  40% {
+    transform: translate(46vw, 50px) rotate(16deg);
+  }
+  65%,
+  100% {
+    transform: translate(calc(100vw + 200px), -160px) rotate(-10deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 30px) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(70px, -130px) rotate(200deg) scale(1.2);
+  }
+}
+
+@keyframes lid {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78%,
+  90% {
+    transform: rotate(24deg);
+  }
+  84% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes roll {
+  0%,
+  55% {
+    transform: rotate(8deg);
+  }
+  75%,
+  100% {
+    transform: rotate(368deg);
+  }
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1) skewX(-5deg);
+  }
+  to {
+    transform: scale(0.85, 1.12) skewX(6deg);
+  }
+}
+
+@keyframes tail {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes waves {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes hop {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: translateY(-16%) rotate(-5deg);
+  }
+  9% {
+    transform: scale(1.08, 0.9);
+  }
+}
+
+@keyframes fold {
+  0%,
+  22% {
+    clip-path: polygon(50% 0, 100% 0, 100% 68%, 71% 100%, 0 100%, 0 0);
+  }
+  42%,
+  88% {
+    clip-path: polygon(50% 0, 100% 36%, 100% 68%, 71% 100%, 0 100%, 0 36%);
+  }
+  100% {
+    clip-path: polygon(50% 0, 100% 0, 100% 68%, 71% 100%, 0 100%, 0 0);
+  }
+}
+
+@keyframes line {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes throw {
+  0%,
+  100% {
+    transform: translateY(14px) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(10deg);
+  }
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-8deg);
+  }
+  22%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+
+[data-still] .loud *,
+[data-still] .loud *::before {
+  animation-play-state: paused !important;
+}
+
+/* Calm: nothing moves by itself, and every idea stands still in view. */
+@media (prefers-reduced-motion: reduce) {
+  .loud *,
+  .lost * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .plane,
+  .smoke,
+  .line__part--again {
+    display: none;
+  }
+
+  .cloud {
+    left: 8%;
+  }
+
+  .cloud--2 {
+    left: 44%;
+  }
+
+  .cloud--3 {
+    left: 78%;
+  }
+
+  .line {
+    width: auto;
+    background: none;
+  }
+
+  .line__part {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+}

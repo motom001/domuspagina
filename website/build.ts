@@ -1,10 +1,14 @@
 /**
- * Builds the manual for GitHub Pages from the Markdown in `docs/`: `npm run manual`, result in `site/`.
+ * Builds the website for GitHub Pages: `npm run website`, result in `site/`.
  *
- *     /            picks the language of the browser
- *     /de/ /en/    one folder per page, so the help links of the Workbench fit ("publish/")
+ *     /                    picks the language of the browser
+ *     /de/ /en/            the start page (start.ts)
+ *     /de/manual/ …        the manual from the Markdown in `docs/`, one folder per page, so the help links of the
+ *                          Workbench fit ("publish/")
+ *     /de/publish/ …       where the manual lay before; installed versions still link there, so they lead on
  *
- * The same files read well on GitHub. A link to a page, heading or picture that does not exist stops the build.
+ * The files of the manual read well on GitHub too. A link to a page, heading or picture that does not exist stops
+ * the build.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -12,17 +16,13 @@ import { fileURLToPath } from "node:url";
 import { Marked, type Token, type Tokens } from "marked";
 import { APP } from "../shared/app.ts";
 import { MANUAL_PAGES } from "../shared/manual.ts";
+import { escape, frame, LANGUAGES, REPOSITORY, SITE, type Language } from "./frame.ts";
+import { PICTURES, startPage } from "./start.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const REPOSITORY = "https://github.com/motom001/domuspagina";
-const LANGUAGES = ["de", "en"] as const;
-type Language = (typeof LANGUAGES)[number];
 
 const T = {
   de: {
-    manual: "Handbuch",
-    other: "English",
-    skip: "Zum Inhalt",
     start: "Überblick",
     pages: "Seiten des Handbuchs",
     before: "Zurück",
@@ -30,9 +30,6 @@ const T = {
     edit: "Diese Seite auf GitHub",
   },
   en: {
-    manual: "Manual",
-    other: "Deutsch",
-    skip: "Skip to the content",
     start: "Overview",
     pages: "Pages of the manual",
     before: "Back",
@@ -40,13 +37,6 @@ const T = {
     edit: "This page on GitHub",
   },
 } satisfies Record<Language, Record<string, string>>;
-
-const escape = (text: string) =>
-  text
-    .replace(/&/gu, "&amp;")
-    .replace(/</gu, "&lt;")
-    .replace(/>/gu, "&gt;")
-    .replace(/"/gu, "&quot;");
 
 /** The Markdown file of a page; German files end in `.de.md`. */
 const source = (file: string, language: Language) =>
@@ -65,6 +55,12 @@ export const anchor = (heading: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .replace(/\s/gu, "-");
+
+/** The first paragraph in plain words, for search engines and shared links. */
+const summary = (text: string) => {
+  const first = new Marked().lexer(text).find((t) => t.type === "paragraph");
+  return first && "tokens" in first && first.tokens ? plain(first.tokens) : "";
+};
 
 interface Page {
   readonly slug: string;
@@ -95,15 +91,15 @@ function readPage(slug: string, file: string, language: Language): Page {
 }
 
 /** Builds everything into `out` and returns the paths of the pages. */
-export function buildManual(out: string): string[] {
+export function buildWebsite(out: string): string[] {
   const pages = LANGUAGES.flatMap((language) =>
     MANUAL_PAGES.map(({ slug, file }) => readPage(slug, file, language)),
   );
   const byPath = new Map(pages.map((page) => [page.path, page]));
   const pictures = new Set<string>();
-  const up = (page: Page) => (page.slug ? "../../" : "../");
+  const up = (page: Page) => (page.slug ? "../../../" : "../../");
   const address = (from: Page, to: Page) =>
-    `${up(from)}${to.language}/${to.slug ? `${to.slug}/` : ""}`;
+    `${up(from)}${to.language}/manual/${to.slug ? `${to.slug}/` : ""}`;
 
   const link = (page: Page, href: string): string => {
     if (href.startsWith("https://")) return href;
@@ -157,32 +153,18 @@ export function buildManual(out: string): string[] {
     const t = T[page.language];
     const own = pages.filter((p) => p.language === page.language);
     const at = own.indexOf(page);
-    const other = pages.find((p) => p.slug === page.slug && p.language !== page.language)!;
     const step = (to: Page | undefined, label: string, rel: string) =>
       to
         ? `<a class="ba-site-button" rel="${rel}" href="${address(page, to)}"><span><small>${label}</small>${escape(to.slug ? to.title : t.start)}</span></a>`
         : "<span></span>";
-    const title = page.slug ? `${page.title} · ${APP.name}` : page.title;
-    return `<!doctype html>
-<html lang="${page.language}">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escape(title)}</title>
-<link rel="icon" href="${up(page)}logo.svg" />
-<link rel="alternate" hreflang="${other.language}" href="${address(page, other)}" />
-<link rel="stylesheet" href="${up(page)}manual.css" />
-</head>
-<body class="ba-site">
-<a class="ba-site-skip" href="#content">${t.skip}</a>
-<header class="ba-site-header"><div class="ba-site-wrap ba-site-header__bar">
-<a class="ba-site-brand" href="${address(page, own[0]!)}"><img src="${up(page)}logo.svg" alt="" />${APP.name}<span class="ba-site-brand__part">${t.manual}</span></a>
-<div class="ba-site-header__end manual-end">
-<a href="${address(page, other)}" lang="${other.language}" hreflang="${other.language}">${t.other}</a>
-<a href="${REPOSITORY}">GitHub</a>
-</div>
-</div></header>
-<div class="ba-site-wrap manual">
+    return frame({
+      language: page.language,
+      path: `manual/${page.slug ? `${page.slug}/` : ""}`,
+      title: page.slug ? `${page.title} · ${APP.name}` : page.title,
+      description: summary(page.text) || page.title,
+      current: "manual",
+      style: "manual.css",
+      main: `<div class="ba-site-wrap manual">
 <nav class="manual-nav" aria-label="${t.pages}"><ul>
 ${own
   .map(
@@ -196,58 +178,114 @@ ${body(page)}
 <nav class="manual-steps" aria-label="${t.before} / ${t.next}">${step(own[at - 1], t.before, "prev")}${step(own[at + 1], t.next, "next")}</nav>
 <p class="manual-source"><a href="${REPOSITORY}/blob/main/${relative(ROOT, page.path).split(sep).join("/")}">${t.edit}</a></p>
 </main>
-</div>
-</body>
-</html>
-`;
+</div>`,
+    });
   };
 
+  const leadOn = (to: string) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${APP.name}</title>
+<link rel="canonical" href="${SITE}${to}" />
+<meta http-equiv="refresh" content="0; url=../../${to}" />
+<script>location.replace("../../${to}" + location.hash);</script>
+</head>
+<body><a href="../../${to}">${APP.name}</a></body>
+</html>
+`;
+
   // Everything is worked out before the first file is written, so a mistake leaves the old result alone.
-  const done = pages.map((page) => ({
-    path: `${page.language}/${page.slug ? `${page.slug}/` : ""}index.html`,
-    text: html(page),
-  }));
+  const done = [
+    ...LANGUAGES.map((language) => ({
+      path: `${language}/index.html`,
+      text: startPage(language),
+    })),
+    ...pages.map((page) => ({
+      path: `${page.language}/manual/${page.slug ? `${page.slug}/` : ""}index.html`,
+      text: html(page),
+    })),
+  ];
+  const moved = pages
+    .filter((page) => page.slug)
+    .map((page) => ({
+      path: `${page.language}/${page.slug}/index.html`,
+      text: leadOn(`${page.language}/manual/${page.slug}/`),
+    }));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, "images"), { recursive: true });
-  for (const { path, text } of done) {
+  for (const { path, text } of [...done, ...moved]) {
     mkdirSync(dirname(join(out, path)), { recursive: true });
     writeFileSync(join(out, path), text);
   }
+  for (const name of PICTURES) pictures.add(join(ROOT, "docs/manual/images", name));
   for (const file of pictures) copyFileSync(file, join(out, "images", basename(file)));
-  copyFileSync(join(ROOT, "public/logo.svg"), join(out, "logo.svg"));
+  const font = "node_modules/@fontsource/bagel-fat-one";
+  for (const [from, to] of [
+    ["public/logo.svg", "logo.svg"],
+    ["public/social-preview.png", "social-preview.png"],
+    ["website/manual.css", "manual.css"],
+    ["website/start.css", "start.css"],
+    ["website/start.js", "start.js"],
+    [`${font}/files/bagel-fat-one-latin-400-normal.woff2`, "bagel-fat-one.woff2"],
+    [`${font}/LICENSE`, "bagel-fat-one.txt"],
+  ] as const)
+    copyFileSync(join(ROOT, from), join(out, to));
   const css = [
     "node_modules/@basis-app/ui/src/tokens.css",
     "node_modules/@basis-app/ui/src/web/web.css",
+    "website/frame.css",
   ]
     .map((file) => readFileSync(join(ROOT, file), "utf8"))
     .join("\n");
   const brand = (accent: string, ink: string) =>
     `--ba-accent: ${accent}; --ba-accent-ink: ${ink}; --ba-highlight: ${accent}; --ba-accent-soft: color-mix(in srgb, ${accent} 14%, var(--ba-surface));`;
   writeFileSync(
-    join(out, "manual.css"),
+    join(out, "frame.css"),
     `${css}
 :root { ${brand(APP.colour, APP.colourInk)} }
 @media (prefers-color-scheme: dark) { :root:root { ${brand(APP.colourDark, APP.colourDarkInk)} } }
-${readFileSync(join(ROOT, "scripts/manual.css"), "utf8")}`,
+`,
   );
-  writeFileSync(
-    join(out, "index.html"),
-    `<!doctype html>
+  // GitHub Pages shows 404.html at any depth, so its addresses are whole ones.
+  const small = (base: string, extra: string, body: string) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${APP.name}</title>
-<link rel="icon" href="logo.svg" />
-<link rel="stylesheet" href="manual.css" />
-<script>location.replace((navigator.language || "").toLowerCase().startsWith("de") ? "de/" : "en/");</script>
+<link rel="icon" href="${base}logo.svg" />
+<link rel="stylesheet" href="${base}frame.css" />
+<link rel="stylesheet" href="${base}start.css" />${extra}
 </head>
-<body class="ba-site"><main class="ba-site-wrap ba-site-band">
-<h1>${APP.name}</h1>
-<p><a href="de/" lang="de">Handbuch auf Deutsch</a> · <a href="en/">Manual in English</a></p>
+<body class="ba-site"><main class="lost">
+<img src="${base}logo.svg" alt="" width="120" height="120" />
+${body}
 </main></body>
 </html>
-`,
+`;
+  writeFileSync(
+    join(out, "index.html"),
+    small(
+      "",
+      `
+<meta property="og:title" content="${APP.name}" />
+<meta property="og:image" content="${SITE}social-preview.png" />
+<script>location.replace((navigator.language || "").toLowerCase().startsWith("de") ? "de/" : "en/");</script>`,
+      `<h1>${APP.name}</h1>
+<p><a href="de/" lang="de">Deutsch</a> · <a href="en/">English</a></p>`,
+    ),
+  );
+  const base = new URL(SITE).pathname;
+  writeFileSync(
+    join(out, "404.html"),
+    small(
+      base,
+      "",
+      `<h1>404</h1>
+<p lang="de">Hinter diesem Fenster wohnt keine Seite. <a href="${base}de/">Zur Startseite</a></p>
+<p>No page lives behind this window. <a href="${base}en/">To the start page</a></p>`,
+    ),
   );
   return done.map(({ path }) => path);
 }
@@ -255,6 +293,6 @@ ${readFileSync(join(ROOT, "scripts/manual.css"), "utf8")}`,
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = join(ROOT, "site");
   console.log(
-    `${buildManual(out).length} pages of the manual are in ${relative(process.cwd(), out)}/`,
+    `${buildWebsite(out).length} pages of the website are in ${relative(process.cwd(), out)}/`,
   );
 }
