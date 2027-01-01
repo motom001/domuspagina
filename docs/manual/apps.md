@@ -31,7 +31,7 @@ Is a tile gone? Then the app was taken offline or is no longer open to you. An a
 At the top right, behind your name, is **My account**:
 
 - **Account:** your name, your language and your e-mail address.
-- **Security:** change the password, add a **second factor** (a code from an authenticator app), and see the devices you are signed in on. Lost a phone? Sign it out here.
+- **Security:** change the password, add a **passkey** (fingerprint, face or PIN instead of the password) or a **second factor** (a code from an authenticator app), and see the devices you are signed in on. Lost a phone? Sign it out here.
 - **Display:** font size and look, for this device.
 
 Forgotten your password? Ask an admin for a new link.

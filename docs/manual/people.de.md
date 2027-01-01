@@ -41,9 +41,20 @@ Danach enden alle Sitzungen dieses Kontos, und sein zweiter Faktor ist entfernt;
 
 Öffne den Menschen unter **Benutzer**, dann **Rollen und Berechtigungen → Darf die App verwalten**, und speichere. Danach sieht er die Werkbank und kann Seiten veröffentlichen und entfernen.
 
+## Mit einem Passkey anmelden
+
+Ein Passkey ist eine Anmeldung mit Fingerabdruck, Gesicht oder der PIN des Geräts, ohne ein Passwort, das jemand erraten oder weitergeben könnte. Alle richten ihren eigenen unter **Mein Konto → Sicherheit → Passkeys** ein; danach reicht auf der Anmeldeseite **Mit Passkey anmelden**. Dafür muss in `DOMUSPAGINA_PUBLIC_URL` die Adresse mit https stehen.
+
 ## Die Anmeldung sicherer machen
 
-Auf der Seite **Benutzer** kannst du unter **Anmeldeschutz** einen zweiten Faktor verlangen: für alle, die verwalten dürfen, oder auch für alle anderen. Wer noch keinen hat, richtet ihn bei der nächsten Anmeldung ein.
+Unter **Werkbank → Anmeldeschutz** steht alles beisammen:
+
+- **Fehlversuche:** nach wie vielen falschen Passwörtern eine Anmeldung gesperrt wird und wie lange. Adressen, die du unter **Nie sperren** einträgst, sind ausgenommen.
+- **Zwei-Faktor-Anmeldung und Passkeys:** ob du sie von allen verlangst, die verwalten dürfen, oder auch von allen anderen. Wer noch nichts davon hat, richtet es bei der nächsten Anmeldung ein.
+- **Anmeldung über einen Anbieter:** Betreibst du zu Hause einen Dienst wie Authentik oder Keycloak, können sich alle darüber anmelden (OpenID Connect).
+- **Gesperrte Anmeldungen:** wer gerade gesperrt ist. Mit **Freigeben** geht es sofort wieder.
+
+![Der Bereich „Anmeldeschutz“](images/sign-in-protection-de.png)
 
 ## Wenn jemand geht
 

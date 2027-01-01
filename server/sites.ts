@@ -585,7 +585,7 @@ export class Sites {
       log,
       (what, reason) =>
         (this.o.apart ?? ((work) => work()))(() =>
-          record(this.o.logger, what === "crashed" ? "error" : "info", what, {
+          record(this.o.logger, what === "recovered" ? "info" : "error", what, {
             ...about,
             ...(reason ? { reason } : {}),
           }),

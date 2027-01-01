@@ -35,6 +35,13 @@ Gab es schon eine Fassung davor, bleibt sie solange online. Öffne **Was die Sei
 - **Sie darf etwas nicht lesen oder schreiben:** Eine Seite liest nur ihre eigenen Dateien und schreibt nur in den Ordner aus `SITE_DATA`.
 - **Ein Paket fehlt:** Es wird nichts installiert. Was der Server braucht, gehört in die ZIP-Datei.
 
+## Die Seite wurde angehalten
+
+Dann hat sie eine ihrer [Grenzen](../sites.de.md#grenzen-eines-servers) überschritten. Welche, steht unter **Was die Seite geschrieben hat**.
+
+- **Sie hat die CPU ausgelastet:** Meist ist es eine Endlosschleife. Nach ein paar Minuten startet sie von selbst neu. Passiert es wieder, geh zur vorherigen Fassung zurück.
+- **Im Datenordner liegt zu viel:** Räum `data/sites/<id>/data` auf oder erlaube mit `DOMUSPAGINA_SITE_DATA_MB` mehr. Drück danach auf **Neu starten**.
+
 ## Die Seite geht auf, aber ohne Bilder oder Gestaltung
 
 Die Verweise beginnen mit `/`. Schreib sie relativ: `style.css` statt `/style.css`.

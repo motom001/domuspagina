@@ -30,27 +30,28 @@ Take [docker-compose.yml](docker-compose.yml), set `DOMUSPAGINA_PUBLIC_URL` to t
 
 ```sh
 docker compose up -d
-docker compose logs domuspagina   # shows the first sign-in, once
 ```
+
+Open the address right away and set DomusPagina up: whoever opens it first becomes its admin.
 
 Put your reverse proxy with https in front. The folder `data` holds everything: accounts, pages with their versions and data, and the server key. DomusPagina makes encrypted backups by itself, into the folder `backup`: [Back up and restore](docs/manual/backup.md). The container finds the owner of that folder by itself and runs as that user.
 
 Every setting is optional and starts with `DOMUSPAGINA_`:
 
-| Setting       | Default                           | What it is                                                   |
-| ------------- | --------------------------------- | ------------------------------------------------------------ |
-| `PORT`        | `3000`                            | The port for the reverse proxy                               |
-| `HOME_PORT`   | `3001`                            | The port for sites open at home only, `off` for none         |
-| `HOME_CERT`   | none                              | File with the certificate for that port; with it, https only |
-| `HOME_KEY`    | none                              | File with its private key                                    |
-| `HOME_URL`    | none                              | The address of that port, only to show it                    |
-| `DATA_DIR`    | `.data`, image: `/data`           | Database, server key, pages                                  |
-| `SITES_DIR`   | `sites` in the data               | The pages with their versions and data                       |
-| `INBOX_DIR`   | `inbox` in the data               | Where new ZIP files are dropped                              |
-| `BACKUP_DIR`  | `.data/backups`, image: `/backup` | Where the encrypted backups go                               |
-| `PUBLIC_URL`  | `http://localhost:PORT`           | The address people use, such as your reverse proxy           |
-| `ADMIN_EMAIL` | `admin@example.org`               | The first account, made on the first start                   |
-| `TRUST_PROXY` | `auto`                            | Whose `X-Forwarded-For` counts                               |
+| Setting        | Default                           | What it is                                                   |
+| -------------- | --------------------------------- | ------------------------------------------------------------ |
+| `PORT`         | `3000`                            | The port for the reverse proxy                               |
+| `HOME_PORT`    | `3001`                            | The port for sites open at home only, `off` for none         |
+| `HOME_CERT`    | none                              | File with the certificate for that port; with it, https only |
+| `HOME_KEY`     | none                              | File with its private key                                    |
+| `HOME_URL`     | none                              | The address of that port, only to show it                    |
+| `DATA_DIR`     | `.data`, image: `/data`           | Database, server key, pages                                  |
+| `SITES_DIR`    | `sites` in the data               | The pages with their versions and data                       |
+| `SITE_DATA_MB` | `1024`                            | How many MB a page may keep in its data folder               |
+| `INBOX_DIR`    | `inbox` in the data               | Where new ZIP files are dropped                              |
+| `BACKUP_DIR`   | `.data/backups`, image: `/backup` | Where the encrypted backups go                               |
+| `PUBLIC_URL`   | `http://localhost:PORT`           | The address people use, such as your reverse proxy           |
+| `TRUST_PROXY`  | `auto`                            | Whose `X-Forwarded-For` counts                               |
 
 ## Try it without Docker
 
@@ -59,7 +60,7 @@ npm install
 npm run dev
 ```
 
-The terminal shows the address and the first account with a password that is shown only once. To start over, delete the folder `.data`.
+Open <http://localhost:3000> and set it up. To start over, delete the folder `.data`.
 
 ## What is where
 
