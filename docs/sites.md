@@ -56,7 +56,23 @@ createServer((request, response) => {
 - **`SITE_PORT`**: listen here. The server must answer within 20 seconds, then the new version takes over.
 - **`SITE_DATA`**: the only folder it may write to. It stays when a new version comes.
 - **`x-site-base`**: a header of each request with the address of the page, such as `/s/plants/`. Who is there is in [other headers](#who-is-there).
-- No packages are installed: put what you need into the ZIP file. Native code and other programs do not run. Each server has 256 MB of memory.
+- No packages are installed: put what you need into the ZIP file. Native code and other programs do not run. Each server has [limits](#limits-of-a-server).
+
+## Limits of a server
+
+They are wide enough for a page that works, and keep one that does not from slowing down or filling up everything else.
+
+| What              | Limit                                                                          | When it is reached                                                                           |
+| ----------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Memory            | 256 MB                                                                         | The server ends and starts again                                                             |
+| CPU               | Five minutes at full load without a break; DomusPagina always goes first       | The server is stopped and starts again after five minutes                                    |
+| Start             | 20 seconds until the first answer                                              | The version does not go online, the one before stays                                         |
+| Answer            | Two minutes until it begins; then it may go on, such as live values or a video | The visitor gets the error 504                                                               |
+| Data folder       | 1024 MB and 20,000 files; `DOMUSPAGINA_SITE_DATA_MB` sets another size         | The server is stopped until a person clears the folder or allows more, and restarts the page |
+| One file          | As large as the whole data folder may be                                       | Writing fails with `EFBIG`                                                                   |
+| Open at same time | 1024 files and connections                                                     | Opening another one fails with `EMFILE`                                                      |
+
+Which limit it was stands in **What the site wrote** and in the log of the Workbench.
 
 ## Who is there
 

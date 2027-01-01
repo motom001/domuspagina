@@ -41,6 +41,13 @@ Gab es schon eine Fassung davor, bleibt sie solange online. Öffne **Was die Sei
 - **Auch zu Hause?** Schau auf die Adresse. Mit der externen Adresse kommst du von außen, auch wenn du zu Hause bist.
 - **Die Adresse für das Heimnetz antwortet nicht?** Dann ist Port `3001` noch nicht offen: [Der Port für dein Heimnetz](setup.de.md#der-port-für-dein-heimnetz).
 
+## Die Seite wurde angehalten
+
+Dann hat sie eine ihrer [Grenzen](../sites.de.md#grenzen-eines-servers) überschritten. Welche, steht unter **Was die Seite geschrieben hat**.
+
+- **Sie hat die CPU ausgelastet:** Meist ist es eine Endlosschleife. Nach ein paar Minuten startet sie von selbst neu. Passiert es wieder, geh zur vorherigen Fassung zurück.
+- **Im Datenordner liegt zu viel:** Räum `data/sites/<id>/data` auf oder erlaube mit `DOMUSPAGINA_SITE_DATA_MB` mehr. Drück danach auf **Neu starten**.
+
 ## Die Seite geht auf, aber ohne Bilder oder Gestaltung
 
 Die Verweise beginnen mit `/`. Schreib sie relativ: `style.css` statt `/style.css`.

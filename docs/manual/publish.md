@@ -61,4 +61,4 @@ If a ZIP file waits in the inbox for a site that is offline, its button is **Tak
 
 ## Limits
 
-A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files. The server of a site has 256 MB of memory and 20 seconds to answer when it starts.
+A ZIP file may be 50 MB, unpacked 100 MB and 2,000 files. The server of a site has limits for memory, CPU, time and its data: [Limits of a server](../sites.md#limits-of-a-server).

@@ -29,6 +29,8 @@ const TYPES: Record<string, string> = {
   ".pdf": "application/pdf",
   ".webmanifest": "application/manifest+json",
 };
+/** So long the server of a site may take until its answer begins. How long the answer then goes on is its own business. */
+const ANSWER_MS = 120_000;
 const SAFE = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin" } as const;
 const HOP = new Set([
   "connection",
@@ -76,6 +78,7 @@ export async function serveSite(
   request: Request,
   visitor: Visitor,
   way: Way,
+  answerMs = ANSWER_MS,
 ): Promise<Response> {
   const url = new URL(request.url);
   const [, id = "", rest] = /^\/s\/([^/]+)(\/.*)?$/u.exec(url.pathname) ?? [];
@@ -111,13 +114,26 @@ export async function serveSite(
     headers.set("x-site-roles", visitor.roles.map(encodeURIComponent).join(","));
   }
   headers.set("x-site-base", `/s/${id}/`);
+  const late = new AbortController();
+  let answered = false;
+  let timer = setTimeout(() => late.abort(), answerMs);
+  // What the person sends may take longer: the time counts from its last piece.
+  const sent = request.body?.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(piece, out) {
+        clearTimeout(timer);
+        if (!answered) timer = setTimeout(() => late.abort(), answerMs);
+        out.enqueue(piece);
+      },
+    }),
+  );
   try {
     const answer = await fetch(`http://127.0.0.1:${port}${rest}${url.search}`, {
       method,
       headers,
       redirect: "manual",
-      signal: request.signal,
-      ...(method === "GET" || method === "HEAD" ? {} : { body: request.body, duplex: "half" }),
+      signal: AbortSignal.any([request.signal, late.signal]),
+      ...(method === "GET" || method === "HEAD" ? {} : { body: sent, duplex: "half" }),
     } as RequestInit);
     const out = new Headers(SAFE);
     for (const [key, value] of answer.headers)
@@ -125,6 +141,11 @@ export async function serveSite(
       if (!HOP.has(key) && key !== "set-cookie" && key !== "content-encoding") out.set(key, value);
     return new Response(answer.body, { status: answer.status, headers: out });
   } catch {
-    return new Response("The site did not answer.", { status: 502, headers: SAFE });
+    return late.signal.aborted
+      ? new Response("The site did not answer in time.", { status: 504, headers: SAFE })
+      : new Response("The site did not answer.", { status: 502, headers: SAFE });
+  } finally {
+    answered = true;
+    clearTimeout(timer);
   }
 }

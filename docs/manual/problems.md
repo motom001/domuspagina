@@ -41,6 +41,13 @@ If there was a version before, it stays online in the meantime. Open **What the 
 - **At home too?** Look at the address. With the external address you come from outside, also when you are at home.
 - **The address for home does not answer?** Port `3001` is not open yet: [The port for your home network](setup.md#the-port-for-your-home-network).
 
+## The site was stopped
+
+Then it went over one of its [limits](../sites.md#limits-of-a-server). **What the site wrote** says which one.
+
+- **It kept the CPU busy:** mostly an endless loop. It starts again by itself after a few minutes. If it happens again, go back to the version before.
+- **Its data folder holds too much:** clear `data/sites/<id>/data`, or allow more with `DOMUSPAGINA_SITE_DATA_MB`. Then press **Restart**.
+
 ## The page opens, but without pictures or styles
 
 The addresses start with `/`. Write them relative: `style.css` instead of `/style.css`.
