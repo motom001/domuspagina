@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/motom001/domuspagina/compare/v0.10.0...v0.11.0) (2027-01-01)
+
+
+### Features
+
+* an assistant's tools say what they change, and DomusPagina can ask first ([#64](https://github.com/motom001/domuspagina/issues/64)) ([08b6bbb](https://github.com/motom001/domuspagina/commit/08b6bbb2aba093d38db10d2ec66dee4f02f7a084))
+* keep the log, show system health, take reports and close for maintenance ([#68](https://github.com/motom001/domuspagina/issues/68)) ([901335f](https://github.com/motom001/domuspagina/commit/901335f5be2c5ce721ff13b872a9e9cd2935afbb))
+* limits for CPU, time and files of a page's server ([#63](https://github.com/motom001/domuspagina/issues/63)) ([c8722fd](https://github.com/motom001/domuspagina/commit/c8722fd7c1adb3c2689195eabef57bcac4d8deac))
+
+
+### Bug Fixes
+
+* put the image on the checked base of the family, with the licence texts of its parts ([#65](https://github.com/motom001/domuspagina/issues/65)) ([f05dfac](https://github.com/motom001/domuspagina/commit/f05dfac841e80694b167bb696cd43fb9c4841823))
+
 ## [0.10.0](https://github.com/motom001/domuspagina/compare/v0.9.0...v0.10.0) (2027-01-01)
 
 
