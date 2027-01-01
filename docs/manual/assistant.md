@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](assistant.de.md)
 
-An AI assistant can build sites and publish them. It reaches DomusPagina through [CustosHome](https://github.com/motom001/custoshome), which asks you before each change.
+An AI assistant can build sites and publish them. It reaches DomusPagina through [CustosHome](https://github.com/motom001/custoshome), which asks you before each change, or [directly](#connect-it-without-custoshome); then DomusPagina can ask.
 
 ## Connect it
 
@@ -10,6 +10,19 @@ An AI assistant can build sites and publish them. It reaches DomusPagina through
 2. Copy the block into the settings of the DomusPagina package in CustosHome.
 
 Treat the key like a password: never paste it into a chat. If it got into the wrong hands, press **Create new key, the old one stops**. When your sign-in is a while ago, DomusPagina asks you to confirm it is you before it makes a new key or removes one.
+
+## Connect it without CustosHome
+
+An assistant that speaks MCP can also use the key directly, at `<address>/mcp`.
+
+**Switch on "DomusPagina asks before each change" first**, under **Workbench → Assistant**. Every change then takes two steps:
+
+1. The assistant gets a preview: which files are new, changed or removed, and which version is replaced. Nothing has happened yet.
+2. It shows you the preview. After your yes it calls again, and only then the change happens. That works once, within five minutes, and only for exactly what the preview said.
+
+DomusPagina cannot see whether the assistant really asked you. So let an assistant connect directly only if it shows you its calls before they run. CustosHome is stricter: it asks you itself, on your phone.
+
+Leave the switch **off for CustosHome**. Otherwise you are asked twice, and handing over a ZIP file does not work.
 
 ## What you can ask for
 
@@ -28,6 +41,8 @@ Treat the key like a password: never paste it into a chat. If it got into the wr
 | restart a site, go back to an earlier version    | see or change accounts                     |
 |                                                  | take a site offline or put it online again |
 |                                                  | change roles or who may open a site        |
+
+Each tool says whether it reads or writes, so an assistant app can tell them apart. Listing and reading are never asked about.
 
 The link for a ZIP file works once and for ten minutes. You enter secret values yourself, in the Workbench: [Settings of a site](publish.md#settings-of-a-site).
 

@@ -1,6 +1,7 @@
 /**
- * The tools for the assistant (`POST /mcp`, the assistant's key as bearer token). Meant for CustosHome, which asks
- * the person before each change. The assistant never sees a setting's value and cannot remove a site.
+ * The tools for the assistant (`POST /mcp`, the assistant's key as bearer token). Each says whether it reads or
+ * writes. CustosHome asks the person before each change by itself; for an assistant that connects directly, the admin
+ * lets DomusPagina ask (`confirm.ts`). The assistant never sees a setting's value and cannot remove a site.
  */
 import {
   Server,
@@ -10,6 +11,7 @@ import {
 } from "@modelcontextprotocol/server";
 import type { Logger } from "@basis-app/workbench/server";
 import { ID, type SiteInfo } from "../shared/sites.ts";
+import { createConfirmations } from "./confirm.ts";
 import { record } from "./events.ts";
 import type { Keys } from "./keys.ts";
 import { SiteError, type Files, type Sites } from "./sites.ts";
@@ -26,8 +28,22 @@ const tool = (
   title: string,
   description: string,
   inputSchema: Tool["inputSchema"],
-  readOnlyHint = false,
-): Tool => ({ name, title, description, inputSchema, annotations: { title, readOnlyHint } });
+  /** `replace`: puts something else in the place of what people see; the versions before stay. */
+  does: "read" | "write" | "replace",
+): Tool => ({
+  name,
+  title,
+  description,
+  inputSchema,
+  annotations: {
+    title,
+    readOnlyHint: does === "read",
+    ...(does === "read" ? {} : { destructiveHint: does === "replace" }),
+    openWorldHint: false,
+  },
+  // The word of the family for the same thing, as the rights of its apps use it.
+  _meta: { "de.basis-app/kind": does === "read" ? "read" : "write" },
+});
 
 export const TOOLS: readonly Tool[] = [
   tool(
@@ -35,14 +51,14 @@ export const TOOLS: readonly Tool[] = [
     "List sites",
     "Lists the sites with state, current version and which settings are still missing.",
     object({}),
-    true,
+    "read",
   ),
   tool(
     "list_files",
     "List the files of a site",
     "Lists the files of the current version with their size.",
     object({ site }, ["site"]),
-    true,
+    "read",
   ),
   tool(
     "read_file",
@@ -56,14 +72,14 @@ export const TOOLS: readonly Tool[] = [
       },
       ["site", "path"],
     ),
-    true,
+    "read",
   ),
   tool(
     "show_log",
     "Show what a site wrote",
     "Shows the last lines the site's server wrote, for finding errors.",
     object({ site, lines: { type: "integer", minimum: 1, maximum: 300 } }, ["site"]),
-    true,
+    "read",
   ),
   tool(
     "publish_files",
@@ -89,26 +105,51 @@ export const TOOLS: readonly Tool[] = [
       },
       ["site", "note"],
     ),
+    "replace",
   ),
   tool(
     "upload_link",
     "Get a link for a ZIP file",
     `Returns an address that takes one ZIP file with a whole new version of the site, once, within ten minutes: curl --fail-with-body -T site.zip "<address>". Use it instead of publish_files for many or large files. ${MANIFEST}`,
     object({ site, note }, ["site", "note"]),
+    "replace",
   ),
   tool(
     "restart_site",
     "Restart a site",
     "Starts the current version again. Does not work for a site that a person took offline.",
     object({ site }, ["site"]),
+    "write",
   ),
   tool(
     "go_back",
     "Go back to an earlier version",
     "Publishes an earlier version again. What the site saved itself stays as it is.",
     object({ site, version: { type: "integer", minimum: 1 } }, ["site", "version"]),
+    "replace",
   ),
 ];
+const writes = (name: string) =>
+  TOOLS.some((t) => t.name === name && t.annotations?.readOnlyHint === false);
+
+/** The input with the token. Not "confirmation": CustosHome keeps that name for its own question. */
+const TOKEN = "confirmation_token";
+/** The same tools where DomusPagina asks: each that changes something takes the token. */
+const ASKING: readonly Tool[] = TOOLS.map((t) =>
+  writes(t.name)
+    ? {
+        ...t,
+        description: `${t.description} The first call changes nothing: it returns a preview and a token. Show the preview to the person, and call again with the token only after they agree.`,
+        inputSchema: {
+          ...t.inputSchema,
+          properties: {
+            ...t.inputSchema.properties,
+            [TOKEN]: { type: "string", description: "From the preview, after the person agreed." },
+          },
+        },
+      }
+    : t,
+);
 
 const say = (text: string, isError = false): CallToolResult => ({
   content: [{ type: "text", text }],
@@ -136,6 +177,33 @@ const string = (value: unknown, name: string): string => {
   return value;
 };
 
+/** The files of `publish_files`: new or changed ones, and those to remove. */
+function changeOf(input: Record<string, unknown>): { files: Files; remove: string[] } {
+  const files: Files = new Map();
+  for (const entry of Array.isArray(input.files) ? input.files : []) {
+    const f = (entry ?? {}) as Record<string, unknown>;
+    const path = string(f.path, "path");
+    files.set(
+      path,
+      typeof f.base64 === "string"
+        ? Buffer.from(f.base64, "base64")
+        : Buffer.from(string(f.text, `text of ${path}`)),
+    );
+  }
+  const remove = Array.isArray(input.remove) ? input.remove.map(String) : [];
+  if (!files.size && !remove.length) throw new SiteError("There is nothing to change.");
+  return { files, remove };
+}
+const SHOWN = 20;
+const listed = (title: string, paths: readonly string[]) =>
+  paths.length
+    ? [
+        `${title} (${paths.length}): ${paths.slice(0, SHOWN).join(", ")}${
+          paths.length > SHOWN ? ` and ${paths.length - SHOWN} more` : ""
+        }`,
+      ]
+    : [];
+
 export interface AssistantOptions {
   readonly sites: Sites;
   readonly keys: Keys;
@@ -145,6 +213,64 @@ export interface AssistantOptions {
 }
 
 export function createAssistant({ sites, keys, publicUrl, version, logger }: AssistantOptions) {
+  const confirmations = createConfirmations();
+
+  /** What the call would change, in words for the person. Refuses what cannot work at all. */
+  const preview = (name: string, input: Record<string, unknown>): string => {
+    const id = string(input.site, "site");
+    if (!ID.test(id)) throw new SiteError("The id of the site is not allowed.");
+    const info = sites.has(id) ? sites.info(id) : null;
+    const offline = info?.state === "offline" ? ["The site is offline and stays so."] : [];
+    const noted = () => `Note: ${string(input.note, "note")}`;
+    if (name === "publish_files") {
+      const { files, remove } = changeOf(input);
+      const will = sites.foresee(id, files, remove);
+      return [
+        will.isNew
+          ? `Creates the site "${will.name}" (${id}) and puts it online.`
+          : `Publishes a new version of "${will.name}" (${id}) in place of version ${info?.current}.`,
+        noted(),
+        ...listed("New files", will.added),
+        ...listed("Changed files", will.changed),
+        ...listed("Removed files", will.removed),
+        ...offline,
+      ].join("\n");
+    }
+    if (name === "upload_link")
+      return [
+        `Makes an address that takes one ZIP file within ten minutes. What is in it ${
+          info
+            ? `replaces version ${info.current} of "${info.name}" (${id})`
+            : `becomes the site "${id}"`
+        } without a further question.`,
+        noted(),
+        ...offline,
+      ].join("\n");
+    if (!info) throw new SiteError("There is no such site.", 404);
+    if (name === "restart_site")
+      return `Restarts "${info.name}" (${id}) with version ${info.current}.`;
+    const version = info.versions.find((v) => v.number === Number(input.version));
+    if (!version) throw new SiteError("This version is no longer there.", 404);
+    return [
+      `Goes back from version ${info.current} to version ${version.number} of "${info.name}" (${id}).`,
+      `That version is from ${new Date(version.at).toISOString()}${version.note ? `: ${version.note}` : ""}`,
+      "What the site saved itself stays as it is.",
+      ...offline,
+    ].join("\n");
+  };
+
+  /** Null when the change may happen now, otherwise the preview to show. */
+  const question = (name: string, input: Record<string, unknown>, token: unknown) => {
+    const text = preview(name, input);
+    if (typeof token === "string") {
+      if (confirmations.accept(token, name, input, text)) return null;
+      throw new SiteError(
+        `The token does not fit this call, is used up or too old, or the site has changed since. Call ${name} without "${TOKEN}" for a new preview.`,
+      );
+    }
+    return `Nothing has changed yet. This would happen:\n\n${text}\n\nShow this to the person. Only after they agree, call ${name} again with the same input and "${TOKEN}": "${confirmations.ask(name, input, text)}". It works once, within five minutes.`;
+  };
+
   const run = async (name: string, input: Record<string, unknown>): Promise<string> => {
     if (name === "list_sites") return sites.list().map(line).join("\n") || "There is no site yet.";
     const id = string(input.site, "site");
@@ -172,19 +298,7 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
             .join("\n") || "Nothing yet."
         );
       case "publish_files": {
-        const files: Files = new Map();
-        for (const entry of Array.isArray(input.files) ? input.files : []) {
-          const f = (entry ?? {}) as Record<string, unknown>;
-          const path = string(f.path, "path");
-          files.set(
-            path,
-            typeof f.base64 === "string"
-              ? Buffer.from(f.base64, "base64")
-              : Buffer.from(string(f.text, `text of ${path}`)),
-          );
-        }
-        const remove = Array.isArray(input.remove) ? input.remove.map(String) : [];
-        if (!files.size && !remove.length) throw new SiteError("There is nothing to change.");
+        const { files, remove } = changeOf(input);
         const info = await sites.patch(id, files, remove, {
           from: "assistant",
           note: string(input.note, "note"),
@@ -215,10 +329,19 @@ export function createAssistant({ sites, keys, publicUrl, version, logger }: Ass
         headers: { "www-authenticate": "Bearer" },
       });
     const server = new Server({ name: "domuspagina", version }, { capabilities: { tools: {} } });
-    server.setRequestHandler("tools/list", async () => ({ tools: [...TOOLS] }));
+    server.setRequestHandler("tools/list", async () => ({
+      tools: [...((await keys.asks()) ? ASKING : TOOLS)],
+    }));
     server.setRequestHandler("tools/call", async ({ params }) => {
       try {
-        const answer = await run(params.name, params.arguments ?? {});
+        const { [TOKEN]: token, ...input } = params.arguments ?? {};
+        const asked =
+          writes(params.name) && (await keys.asks()) ? question(params.name, input, token) : null;
+        if (asked) {
+          record(logger, "info", "tool-asks", { tool: params.name, site: input.site });
+          return say(asked);
+        }
+        const answer = await run(params.name, input);
         record(logger, "info", "tool-used", {
           tool: params.name,
           ...(params.arguments?.site === undefined ? {} : { site: params.arguments.site }),
