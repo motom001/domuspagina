@@ -2,6 +2,7 @@
  * `npm run dev`: one process and one address for the page and the server. Vite restarts by itself
  * when a file of the server changes, because this file imports it.
  */
+import { licenceNotices } from "@basis-app/licenses/vite";
 import { fromNode, toNode } from "@basis-app/server";
 import { defineConfig, type Plugin } from "vite";
 import { APP } from "./shared/app.ts";
@@ -28,7 +29,8 @@ const appServer = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [appServer()],
+  // Writes third-party-notices.txt beside the page: what went into it and under which licences.
+  plugins: [appServer(), licenceNotices({ app: APP.name })],
   server: { port, strictPort: true },
   // The Workbench comes in one piece; the page is for signed-in people, who load it once.
   build: { chunkSizeWarningLimit: 1000 },
