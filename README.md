@@ -2,6 +2,8 @@
 
 **English** · [Deutsch](README.de.md)
 
+<img src="public/logo.svg" alt="" width="96" height="96" />
+
 One container for all the small pages of a home. Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
 
 **Status:** first version, in daily trial.
