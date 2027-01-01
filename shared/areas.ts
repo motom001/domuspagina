@@ -4,6 +4,7 @@ import {
   DESIGNS_AREA,
   LANGUAGES_AREA,
   REGION_AREA,
+  SIGN_IN_PROTECTION_AREA,
   USERS_AREA,
 } from "@basis-app/workbench";
 import { manualPage } from "./manual.ts";
@@ -23,6 +24,7 @@ export const areas = createAreaList({
     },
     { path: "assistant", group: "own", icon: "plug", help: manualPage("assistant") },
     { ...USERS_AREA, help: manualPage("people") },
+    { ...SIGN_IN_PROTECTION_AREA, group: "accounts", help: manualPage("people") },
     {
       path: "roles",
       group: "accounts",

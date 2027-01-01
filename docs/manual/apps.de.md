@@ -31,7 +31,7 @@ Ist eine Kachel verschwunden? Dann wurde die Anwendung offline genommen oder ist
 Oben rechts hinter deinem Namen liegt **Mein Konto**:
 
 - **Benutzerkonto:** dein Name, deine Sprache und deine E-Mail-Adresse.
-- **Sicherheit:** Passwort ändern, einen **zweiten Faktor** einrichten (ein Code aus einer Authenticator-App) und sehen, auf welchen Geräten du angemeldet bist. Handy verloren? Melde es hier ab.
+- **Sicherheit:** Passwort ändern, einen **Passkey** (Fingerabdruck, Gesicht oder PIN statt Passwort) oder einen **zweiten Faktor** einrichten (ein Code aus einer Authenticator-App) und sehen, auf welchen Geräten du angemeldet bist. Handy verloren? Melde es hier ab.
 - **Darstellung:** Schriftgröße und Aussehen, für dieses Gerät.
 
 Passwort vergessen? Bitte einen Admin um einen neuen Link.

@@ -8,15 +8,18 @@ For the person who runs DomusPagina. You need a computer with Docker that is alw
 
 1. Make a folder for DomusPagina and put [docker-compose.yml](../../docker-compose.yml) into it.
 2. Make the folders `data` and `backup` beside it (`backup` best on another disk, see [Back up](backup.md)). The container runs as the owner of `data`, so make both as the user who should be able to put files into it later.
-3. In the compose file, set `DOMUSPAGINA_PUBLIC_URL` to the address people will use, such as `https://pages.example.org`, and `DOMUSPAGINA_ADMIN_EMAIL` to your own e-mail address.
-4. Start it and read the first password:
+3. In the compose file, set `DOMUSPAGINA_PUBLIC_URL` to the address people will use, such as `https://pages.example.org`.
+4. Start it:
 
    ```sh
    docker compose up -d
-   docker compose logs domuspagina
    ```
 
-5. Sign in and change the password under **My account → Security**. The first password is in the log only once.
+5. Open the address in the browser right away. DomusPagina asks for the language and your own account and shows everything once more; with **Set up now** you are signed in.
+
+**Whoever opens the fresh DomusPagina first sets it up** and becomes its admin. So do it right after the start, best before the address can be reached from the internet. Once there is an account, the assistant is closed for good.
+
+![The assistant of the first start](images/first-start-en.png)
 
 ## Put the reverse proxy in front
 
@@ -64,7 +67,6 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | Setting       | Default                 | What it is                                                   |
 | ------------- | ----------------------- | ------------------------------------------------------------ |
 | `PUBLIC_URL`  | `http://localhost:3000` | The address people use                                       |
-| `ADMIN_EMAIL` | `admin@example.org`     | The first account, made on the first start                   |
 | `PORT`        | `3000`                  | The port for the reverse proxy                               |
 | `HOME_PORT`   | `3001`                  | The port for sites open at home only, `off` for none         |
 | `HOME_CERT`   | none                    | File with the certificate for that port; with it, https only |

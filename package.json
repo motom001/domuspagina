@@ -22,10 +22,10 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@basis-app/packages": "0.16.0",
-    "@basis-app/server": "2.0.0",
-    "@basis-app/ui": "0.12.0",
-    "@basis-app/workbench": "0.13.0",
+    "@basis-app/packages": "0.16.1",
+    "@basis-app/server": "2.0.1",
+    "@basis-app/ui": "0.12.1",
+    "@basis-app/workbench": "0.13.1",
     "@modelcontextprotocol/server": "^2.6.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
