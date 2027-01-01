@@ -14,9 +14,9 @@ export function AssistantPage({
   const { t } = texts;
   const [state, setState] = useState<{ made: number | null; address?: string } | null>(null);
   const [key, setKey] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"failed" | "not-fresh" | null>(null);
   const run = async (method: string) => {
-    setFailed(false);
+    setFailed(null);
     try {
       const answer = await send<{ made: number | null; address?: string; key?: string }>(
         method,
@@ -24,8 +24,8 @@ export function AssistantPage({
       );
       setState((before) => ({ ...before, ...answer }));
       if (method !== "GET") setKey(answer.key ?? null);
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e instanceof Error && e.message === "not-fresh" ? "not-fresh" : "failed");
     }
   };
   useEffect(() => void run("GET"), []);
@@ -47,7 +47,15 @@ export function AssistantPage({
       <PageHead title={t("workbench.area.assistant.name")} narrow={narrow} texts={texts}>
         {t("assistant.lead")}
       </PageHead>
-      {failed && <Notice tone="bad">{t("sites.failed")}</Notice>}
+      {failed === "failed" && <Notice tone="bad">{t("sites.failed")}</Notice>}
+      {failed === "not-fresh" && (
+        <Notice tone="warn">
+          {t("assistant.fresh")}{" "}
+          <a href={`/signin/fresh?next=${encodeURIComponent("/workbench/assistant")}`}>
+            {t("assistant.fresh.link")}
+          </a>
+        </Notice>
+      )}
       {state && (
         <p>
           {state.made

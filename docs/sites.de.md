@@ -118,3 +118,5 @@ Eine ZIP-Datei darf 50 MB groß sein, entpackt 100 MB und 2.000 Dateien.
 Der Server einer Seite läuft als eigener Prozess hinter dem Rechtemodell von Node: Er liest nur seine eigene Fassung und seine Daten, startet keine anderen Programme und sieht weder die Einstellungen anderer Seiten noch die Datenbank von DomusPagina. Das Netz darf er benutzen, weil die meisten Seiten etwas abrufen.
 
 Das schützt vor Versehen, nicht vor bösem Code: Alle Seiten teilen sich eine Adresse. Das Skript einer Seite könnte also eine andere Seite oder DomusPagina selbst im Namen des Menschen aufrufen, der sie gerade ansieht. Auch die Rollen schützen davor nicht. **Veröffentliche nur Seiten, deren Code du vertraust.**
+
+Eine Website unter einer anderen Adresse, auch unter einem anderen Port desselben Servers, kann nichts im Namen eines angemeldeten Menschen ändern: DomusPagina nimmt Änderungen nur von der eigenen Adresse an. Dasselbe gilt für die Seiten am Heimnetz-Port.
