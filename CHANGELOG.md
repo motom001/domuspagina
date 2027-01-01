@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/motom001/domuspagina/compare/v0.9.0...v0.10.0) (2027-01-01)
+
+
+### Features
+
+* a website that shows what DomusPagina is ([#43](https://github.com/motom001/domuspagina/issues/43)) ([ffa8a0d](https://github.com/motom001/domuspagina/commit/ffa8a0d1a1fd8d725169470e2308b5b82988731e))
+* set up DomusPagina in the browser and protect the sign-in ([#61](https://github.com/motom001/domuspagina/issues/61)) ([1013901](https://github.com/motom001/domuspagina/commit/101390138a2c495316fd601791ad6aa022e4e163))
+
 ## [0.9.0](https://github.com/motom001/domuspagina/compare/v0.8.0...v0.9.0) (2027-01-01)
 
 
