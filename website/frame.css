@@ -98,37 +98,6 @@ html {
   transform: rotate(45deg);
 }
 
-/* DE | EN: the language of the page stands out, the other one is a link. */
-.ba-site-language {
-  display: flex;
-  overflow: hidden;
-  font-size: 0.875rem;
-  border: 1px solid var(--ba-line-strong);
-  border-radius: 999px;
-}
-
-.ba-site-language > *,
-.ba-site .ba-site-language a {
-  padding: 4px 11px;
-  color: var(--ba-muted);
-  text-decoration: none;
-}
-
-.ba-site .ba-site-language a:hover {
-  color: var(--ba-accent);
-}
-
-.ba-site .ba-site-language a:focus-visible {
-  outline-offset: -3px;
-  border-radius: 999px;
-}
-
-.ba-site-language > [aria-current] {
-  color: var(--ba-accent-ink);
-  font-weight: 700;
-  background: var(--ba-accent);
-}
-
 .footer__note {
   margin: 12px 0 0;
   font-size: 0.875rem;
@@ -140,10 +109,6 @@ html {
 
 /* For a finger: the links look as before, only the area to tap grows. */
 @media (pointer: coarse) {
-  .ba-site-brand {
-    min-height: 44px;
-  }
-
   .ba-site .head .head__links a {
     position: relative;
   }
@@ -152,16 +117,6 @@ html {
     position: absolute;
     inset: -8px 0;
     content: "";
-  }
-
-  .ba-site-language > *,
-  .ba-site .ba-site-language a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: 44px;
-    min-height: 44px;
   }
 
   .ba-site-footer ul {
