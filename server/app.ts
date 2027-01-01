@@ -2,7 +2,6 @@
  * The app's server, put together from the packages: accounts and sign-in pages, the Workbench, and the
  * sites (`sites.ts`, `serve.ts`) with the tools for the assistant (`assistant.ts`). It knows no port and no folder, so tests run it as a function.
  */
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   AdminAreas,
@@ -19,6 +18,7 @@ import {
   SignInGuard,
   accountRoutes,
   chain,
+  createMaintenance,
   firstSetupRoutes,
   html,
   layout,
@@ -37,18 +37,25 @@ import {
   type Store,
 } from "@basis-app/server";
 import {
+  auditToLog,
+  createErrorsServer,
   createLog,
-  createTexts,
   createLogServer,
+  createReportsServer,
+  createSystemHealth,
+  createTexts,
   createVersionsServer,
   createWorkbenchServer,
   installedVersion,
+  logRequests,
   rule,
+  type ErrorStore,
+  type ReportStore,
 } from "@basis-app/workbench/server";
 import { NOBODY, WAYS, mayOpen, siteAddress, type HomePort, type Way } from "../shared/access.ts";
 import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
-import { areas } from "../shared/areas.ts";
+import { START_LEVEL, areas } from "../shared/areas.ts";
 import { MANUAL_URL } from "../shared/manual.ts";
 import { SETUP } from "../shared/setup.ts";
 import type { AppsAnswer } from "../shared/sites.ts";
@@ -92,6 +99,15 @@ export interface AppOptions {
   readonly backup?: BackupSetup;
   /** Whose word counts for the address of a request, as the server has it. */
   readonly trust?: ProxyTrust;
+  /** Folders whose fill level System health shows; those mounted into the container come by themselves. */
+  readonly folders?: readonly { readonly id: string; readonly path: string }[];
+  /** Where errors of the app and reports of people are kept; default in memory (lost on restart). */
+  readonly errorStore?: ErrorStore;
+  readonly reportStore?: ReportStore;
+  /** Where the log may lie on the disk. */
+  readonly logFolder?: string;
+  /** LOG_LEVEL; counts until an admin chooses a level. */
+  readonly logLevel?: string;
   /** Where the technical log goes besides the Workbench; default the console. */
   readonly out?: (line: string) => void;
   /** The time; only tests set another. */
@@ -110,18 +126,27 @@ export function createApp({
   homePort = null,
   backup: backupSetup,
   trust,
+  folders = [],
+  errorStore,
+  reportStore,
+  logFolder,
+  logLevel,
   out,
   clock = Date.now,
 }: AppOptions) {
   const settings = store.settings;
   const log = createLog({
+    app: APP.name,
     modules: ["sites", "assistant", "backup"],
     texts: (language) => createTexts(language, TEXTS),
+    ...(logFolder ? { folder: logFolder } : {}),
     ...(out ? { out } : {}),
   });
 
   // Accounts and sign-in.
   const audit = new AuditLog(store, clock);
+  // Sign-ins and changes to accounts stand in the technical log too.
+  audit.observe(auditToLog(log));
   const accounts = new Accounts(store, audit, clock);
   const passwords = new PasswordSignIn(store, audit, clock);
   const sessions = new Sessions(store, audit, clock);
@@ -172,6 +197,19 @@ export function createApp({
   accounts.onAccessEnded((id) => sessions.endAccount(id));
   accounts.onAccessEnded((id) => links.end(id));
 
+  // Maintenance mode: only admins get in, everyone else sees why. Upload links belong to the interface for programs.
+  const maintenance = createMaintenance({
+    store,
+    sessions,
+    log: audit,
+    clock,
+    site: APP.name,
+    brand: true,
+    version,
+    timeZone: async () => (await workbench.region()).timeZone,
+    apiPrefixes: ["/mcp", "/upload/"],
+  });
+
   // Who is behind a request, looked up once.
   const people = new WeakMap<Request, Promise<Session>>();
   const session = async (request: Request) => (await people.get(request)) ?? null;
@@ -185,8 +223,6 @@ export function createApp({
   // The default address leads nowhere on another device.
   const external = /^https?:\/\/localhost(:|$)/u.test(publicUrl) ? null : publicUrl;
 
-  const signedIn = async (request: Request) => (await session(request))?.account.name ?? "";
-
   const pages = pageRoutes({
     site: APP.name,
     flow,
@@ -196,6 +232,7 @@ export function createApp({
     home: "/",
     passkeys: true,
     provider,
+    notice: maintenance.notice,
     account: { accounts, passwords, secondFactor },
     brand: {
       accent: APP.colour,
@@ -242,6 +279,11 @@ export function createApp({
     inboxMode: inbox.get,
     apart: (work) => log.withContext({}, work),
   });
+  maintenance.maintenance.registerPausable({
+    name: "inbox",
+    pause: () => sites.pauseInbox(true),
+    resume: () => sites.pauseInbox(false),
+  });
   const keys = createKeys(settings, clock);
   const roles = createRoles(settings);
   const roleRoutes = createRoleRoutes({
@@ -284,6 +326,25 @@ export function createApp({
         logger: log.module("backup"),
       })
     : null;
+  const errors = createErrorsServer({
+    version,
+    actor,
+    logger: log.module("workbench"),
+    ...(errorStore ? { store: errorStore } : {}),
+  });
+  // What people send with "Report an error"; it arrives in the same area of the Workbench.
+  const reports = createReportsServer({
+    account: person,
+    actor,
+    logger: log.module("workbench"),
+    ...(reportStore ? { store: reportStore } : {}),
+  });
+  // CPU, memory, network, processes (the servers of the sites among them) and folders.
+  const health = createSystemHealth({
+    store: settings,
+    folders,
+    logger: log.module("workbench"),
+  });
   const versions = createVersionsServer({
     build: { name: APP.name, version, built: build.built, commit: build.commit, repository },
     libraries: Object.fromEntries(
@@ -294,7 +355,12 @@ export function createApp({
     ),
     logger: log.module("workbench"),
   });
-  const logServer = createLogServer({ log, store: settings, actor });
+  const logServer = createLogServer({
+    log,
+    store: settings,
+    actor,
+    ...(logLevel ? { logLevel } : {}),
+  });
   const workbench = createWorkbenchServer({
     areas,
     store: settings,
@@ -303,7 +369,9 @@ export function createApp({
       // Everyone who is signed in may open the sites; only admins manage them.
       async managedAreas(request) {
         const who = await authenticate(request);
-        return who ? adminAreas.managedAreas(who) : false;
+        if (!who) return false;
+        const managed = await adminAreas.managedAreas(who);
+        return managed === false ? [] : managed;
       },
       actor,
       person,
@@ -316,6 +384,7 @@ export function createApp({
     },
     brand: { primary: APP.colour, logo: read("../public/logo.svg") },
     counters: {
+      errors: async () => (await errors.counter()) + (await reports.counter()),
       sites: async () => sites.ids().length,
       roles: async () => (await roles.list()).length + 1,
       users: async () => (await store.accounts.list()).filter((a) => !a.locked).length,
@@ -349,6 +418,9 @@ export function createApp({
         },
       },
       ...(backup ? [backup.overview] : []),
+      errors.overview,
+      reports.overview,
+      health.overview,
     ],
     // Every route of the app belongs to an area; without a rule only full admins get in.
     rules: [
@@ -360,7 +432,12 @@ export function createApp({
       ...(backup?.rules ?? []),
       ...versions.rules,
       ...logServer.rules,
+      ...errors.rules,
+      ...reports.rules,
+      ...health.rules,
+      rule("*", "/api/maintenance*", "maintenance-mode"),
     ],
+    defaultLevel: START_LEVEL,
     languages: { texts: TEXTS.de },
   });
 
@@ -413,7 +490,6 @@ export function createApp({
   const api: Handler = async (request, info) => {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return null;
-    if (url.pathname === "/api/status") return json({ state: "running", version });
     const who = await session(request);
     if (!who) return json({ error: "not-signed-in" }, 401);
     if (foreignChange(request, info)) return foreign(request);
@@ -424,16 +500,24 @@ export function createApp({
         (url.pathname === "/api/apps" && request.method === "GET"
           ? json(await apps(who.account.id, wayOf(request)))
           : null) ??
+        (url.pathname === "/api/client-errors" ? await errors.handle(request) : null) ??
+        // Everyone may report an error and see their own reports.
+        (/^\/api\/reports(\/|$)/u.test(url.pathname) ? await reports.handle(request) : null) ??
         (await workbench.guard(request)) ??
         (await backup?.handler(request, info)) ??
         (await siteRoutes(request)) ??
         (await roleRoutes(request)) ??
         (await logServer.handle(request)) ??
         (await versions.handle(request)) ??
+        (await errors.handle(request)) ??
+        (await reports.handle(request)) ??
+        (await health.handle(request)) ??
+        (await maintenance.routes(request, info)) ??
         json({ error: "not-found" }, 404)
       );
     } catch (error) {
       log.module("system").error("A request failed", { path: url.pathname, error: String(error) });
+      await errors.capture(error);
       return json({ error: "failed" }, 500);
     }
   };
@@ -459,6 +543,20 @@ export function createApp({
     );
   };
 
+  /** For visitors without sign-in while DomusPagina is being maintained; the gate answers everyone else. */
+  const resting = async (request: Request): Promise<Response> => {
+    const locale = (await workbench.language(request)).startsWith("de") ? "de" : "en";
+    const t = TEXTS[locale];
+    const body = html`<h1>${t["resting.title"]}</h1>
+      <p>${t["resting.text"]}</p>`;
+    const answer = htmlPage(
+      503,
+      layout(locale, t["resting.title"], APP.name, body, { logo: true, brand: true }),
+    );
+    answer.headers.set("retry-after", String(maintenance.maintenance.retryAfter()));
+    return answer;
+  };
+
   /** The sites themselves, for people who may open them. */
   const pagesOfSites: Handler = async (request, info) => {
     const [, id = ""] = /^\/s\/([^/]*)/u.exec(new URL(request.url).pathname) ?? [];
@@ -473,6 +571,7 @@ export function createApp({
         ? signInRedirect(request)
         : json({ error: "not-signed-in" }, 401);
     }
+    if (!who && maintenance.maintenance.active) return resting(request);
     const known = await roles.list();
     const account = who?.account ?? null;
     if (!access || !mayOpen(access, account?.id ?? null, known)) return notForYou(request);
@@ -515,14 +614,12 @@ export function createApp({
     }
   };
 
-  const answer = async (request: Request, info: RequestInfo, way: Way) => {
-    ways.set(request, way);
-    people.set(request, sessionOf(sessions, request, info));
+  const answer: Handler = async (request, info) => {
     const path = new URL(request.url).pathname;
     // While a backup is put back nothing may change; its own page goes on.
     if (
       backup?.busy() &&
-      !/^\/api\/(status$|backup(\/|$))/u.test(path) &&
+      !/^\/api\/backup(\/|$)/u.test(path) &&
       (/^\/(s|mcp|upload)(\/|$)/u.test(path) || !["GET", "HEAD"].includes(request.method))
     )
       return json({ error: "A backup is being restored. Please try again in a moment." }, 503);
@@ -530,28 +627,38 @@ export function createApp({
     if (path.startsWith("/s/")) return pagesOfSites(request, info);
     // "My account" is a page in the browser; `pages` would answer with its plain one.
     if (request.method === "GET" && isAccountPage(path)) return start(request, info);
-    // Every entry in the log names the request and who asked.
-    const account =
-      path === "/mcp" ? "CustosHome" : path.startsWith("/upload/") ? "" : await signedIn(request);
-    return log.withContext(
-      { request: randomUUID().slice(0, 8), ...(account ? { account } : {}) },
-      () =>
-        chain(
-          assistant,
-          upload,
-          firstSetup,
-          ...(backup ? [backup.emergencyPage] : []),
-          passkeyPages,
-          providerPages,
-          pages,
-          api,
-          start,
-        )(request, info),
-    );
+    return chain(
+      assistant,
+      upload,
+      firstSetup,
+      ...(backup ? [backup.emergencyPage] : []),
+      passkeyPages,
+      providerPages,
+      pages,
+      api,
+      start,
+    )(request, info);
+  };
+
+  // Every request stands in the log, with who asked: changes as info, reading in debug mode.
+  const logged = logRequests(log, answer, {
+    account: async (request) =>
+      new URL(request.url).pathname === "/mcp" ? "CustosHome" : person(request),
+    // What an open page asks every few seconds.
+    quiet: ["/api/apps", "/api/sites"],
+  });
+
+  const enter = async (request: Request, info: RequestInfo, way: Way) => {
+    ways.set(request, way);
+    // Answers `/api/status` too.
+    const closed = await maintenance.gate(request, info);
+    if (closed) return closed;
+    people.set(request, sessionOf(sessions, request, info));
+    return logged(request, info);
   };
 
   /** The port the reverse proxy forwards to. */
-  const handler: Handler = (request, info) => answer(request, info, "external");
+  const handler: Handler = (request, info) => enter(request, info, "external");
 
   /** Said at most once an hour, so that nobody can fill the log. */
   let lastRefused = -Infinity;
@@ -561,7 +668,7 @@ export function createApp({
    */
   const home: Handler = async (request, info) => {
     const reason = notFromHome(request.headers, info.address);
-    if (!reason) return answer(request, info, "internal");
+    if (!reason) return enter(request, info, "internal");
     if (clock() - lastRefused >= 3_600_000) {
       lastRefused = clock();
       record(log.module("sites"), "warn", `home-refused-${reason}`);
@@ -577,6 +684,10 @@ export function createApp({
     sites,
     rescue,
     backup,
+
+    /** Before the port opens: a maintenance from before a restart still holds. */
+    start: () => maintenance.start(),
+    stop: () => health.stop(),
 
     /** Is the app still waiting for somebody to set it up? */
     waiting: () => setup.open(),

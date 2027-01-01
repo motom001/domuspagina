@@ -6,6 +6,12 @@ Zwei Stellen verraten das meiste: Unter **Werkbank → Protokoll** steht jeder S
 
 ![Das Protokoll in der Werkbank mit einem geöffneten Eintrag](images/log-de.png)
 
+Im Protokoll steht auch, wer sich angemeldet und wer was geändert hat. Es liegt im Ordner `data/log`, ein Neustart leert es also nicht, und reicht eine Woche zurück. Unter **Werkbank → Protokollierung** legst du fest, wie viel geschrieben wird, wo und wie lange es bleibt und ob es auch an einen Log-Server geht. In der Sicherung ist es nicht enthalten.
+
+## Jemand hat einen Fehler gemeldet
+
+Alle können im Menü unter ihrem Namen **Fehler melden** wählen: was passiert ist, auf Wunsch mit Bild. Die Seite ergänzt Version, Browser und die zuletzt geöffneten Seiten. Du findest die Meldungen unter **Werkbank → Fehler**, zusammen mit Fehlern, die DomusPagina selbst bemerkt hat, und einen Hinweis auf der Übersicht. Drück auf **Als erledigt markieren**, wenn die Sache geklärt ist.
+
 ## Meine ZIP-Datei wurde abgelehnt
 
 Die Meldung nennt den Grund, bisher nur auf Englisch. Die üblichen:

@@ -64,10 +64,6 @@ const en = {
 
   "workbench.area.inbox.name": "Inbox",
   "workbench.area.inbox.when": "choose whether new ZIP files go online by themselves",
-  "workbench.area.log.name": "Log",
-  "workbench.area.log.when": "read the technical log, switch on debug mode",
-  "workbench.area.versions.name": "Versions",
-  "workbench.area.versions.when": "the running version and the check for newer ones",
 
   "sites.lead":
     "Every site is a folder with files and, if it needs one, a small server. A new version replaces the old one only once it works.",
@@ -165,6 +161,9 @@ const en = {
     "With this key CustosHome passes the tools of DomusPagina on to the assistant. It can publish and restart sites and go back to earlier versions. It cannot read secret settings, take sites offline or remove them, or change where they are published and who may open them.",
   "assistant.none": "There is no key yet.",
   "assistant.made": "There is a key, made on",
+  "assistant.asks": "DomusPagina asks before each change",
+  "assistant.asks.help":
+    "Off for CustosHome: it asks you itself. Switch it on when an assistant connects directly. It then first gets a preview to show you, and changes something only with its second call.",
   "assistant.create": "Create key",
   "assistant.renew": "Create new key, the old one stops",
   "assistant.remove": "Remove key",
@@ -246,6 +245,9 @@ const en = {
   "log.rescue-failed": "Emergency access: the file {file} cannot be read or written",
   "log.key-made": "A new key for the assistant was created",
   "log.key-removed": "The key for the assistant was removed",
+  "log.assistant-asks": "DomusPagina asks before each change of the assistant",
+  "log.assistant-asks-not": "DomusPagina no longer asks before a change of the assistant",
+  "log.tool-asks": "The assistant wants to use {tool} and got a preview first",
   "log.link-made": "The assistant got an upload link for {site}",
   "log.tool-used": "The assistant used {tool}",
   "log.tool-refused": "The assistant’s call {tool} was refused",
@@ -326,6 +328,8 @@ const en = {
   "sites.access.public": "everybody, without sign-in",
   "sites.access.nobody": "nobody",
   "sites.access.change": "Change",
+  "resting.title": "Back soon",
+  "resting.text": "DomusPagina is being maintained. Please try again later.",
   "refused.title": "Not open to you",
   "refused.text":
     "This page is not there, or it is not open to you on this way. The person who runs DomusPagina can change that.",
@@ -428,10 +432,6 @@ const de: Record<keyof typeof en, string> = {
 
   "workbench.area.inbox.name": "Eingang",
   "workbench.area.inbox.when": "festlegen, ob neue ZIP-Dateien von selbst online gehen",
-  "workbench.area.log.name": "Protokoll",
-  "workbench.area.log.when": "das technische Protokoll lesen, Fehlersuche einschalten",
-  "workbench.area.versions.name": "Versionen",
-  "workbench.area.versions.when": "die laufende Version und die Suche nach neueren",
 
   "sites.lead":
     "Jede Seite ist ein Ordner mit Dateien und, wenn nötig, einem kleinen Server. Eine neue Fassung löst die alte erst ab, wenn sie läuft.",
@@ -530,6 +530,9 @@ const de: Record<keyof typeof en, string> = {
     "Mit diesem Schlüssel reicht CustosHome die Werkzeuge von DomusPagina an den Assistenten weiter. Er kann Seiten veröffentlichen, neu starten und frühere Fassungen zurückholen. Geheime Einstellungen lesen, Seiten offline nehmen oder entfernen oder ändern, wo sie veröffentlicht sind und wer sie öffnen darf, kann er nicht.",
   "assistant.none": "Es gibt noch keinen Schlüssel.",
   "assistant.made": "Es gibt einen Schlüssel, angelegt am",
+  "assistant.asks": "DomusPagina fragt vor jeder Änderung",
+  "assistant.asks.help":
+    "Aus für CustosHome, denn das fragt dich selbst. Schalte es ein, wenn sich ein Assistent direkt verbindet. Er bekommt dann erst eine Vorschau, die er dir zeigen soll, und ändert erst mit dem zweiten Aufruf etwas.",
   "assistant.create": "Schlüssel anlegen",
   "assistant.renew": "Neuen Schlüssel anlegen, der alte gilt nicht mehr",
   "assistant.remove": "Schlüssel entfernen",
@@ -615,6 +618,9 @@ const de: Record<keyof typeof en, string> = {
   "log.rescue-failed": "Notfallzugang: Die Datei {file} lässt sich nicht lesen oder beschreiben",
   "log.key-made": "Neuer Schlüssel für den Assistenten angelegt",
   "log.key-removed": "Schlüssel für den Assistenten entfernt",
+  "log.assistant-asks": "DomusPagina fragt vor jeder Änderung des Assistenten",
+  "log.assistant-asks-not": "DomusPagina fragt nicht mehr vor einer Änderung des Assistenten",
+  "log.tool-asks": "Der Assistent möchte {tool} benutzen und hat erst eine Vorschau bekommen",
   "log.link-made": "Der Assistent hat einen Upload-Link für {site} bekommen",
   "log.tool-used": "Der Assistent hat {tool} benutzt",
   "log.tool-refused": "Der Aufruf {tool} des Assistenten wurde abgelehnt",
@@ -695,6 +701,8 @@ const de: Record<keyof typeof en, string> = {
   "sites.access.public": "jeder, ohne Anmeldung",
   "sites.access.nobody": "niemand",
   "sites.access.change": "Ändern",
+  "resting.title": "Gleich wieder da",
+  "resting.text": "DomusPagina wird gerade gewartet. Bitte versuch es später noch einmal.",
   "refused.title": "Für dich nicht offen",
   "refused.text":
     "Diese Seite gibt es nicht, oder sie ist auf diesem Weg nicht für dich freigegeben. Ändern kann das der Mensch, der DomusPagina betreibt.",

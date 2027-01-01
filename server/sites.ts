@@ -107,16 +107,16 @@ function readFolder(folder: string): Files {
   return files;
 }
 
-/** How many files are new, different or gone. */
+/** Which files are new, different or gone. */
 function difference(before: Files, after: Files) {
-  let added = 0;
-  let changed = 0;
+  const added: string[] = [];
+  const changed: string[] = [];
   for (const [path, data] of after) {
     const old = before.get(path);
-    if (!old) added += 1;
-    else if (Buffer.compare(old, data) !== 0) changed += 1;
+    if (!old) added.push(path);
+    else if (Buffer.compare(old, data) !== 0) changed.push(path);
   }
-  const removed = [...before.keys()].filter((path) => !after.has(path)).length;
+  const removed = [...before.keys()].filter((path) => !after.has(path));
   return { added, changed, removed };
 }
 const firstLine = (e: unknown) => (e instanceof Error ? e.message : String(e)).split("\n")[0] ?? "";
@@ -153,6 +153,8 @@ export class Sites {
   private inboxProblem = "";
   /** A backup is being put back: nothing changes meanwhile. */
   private held = false;
+  /** Maintenance mode: what lies in the inbox waits there. */
+  private paused = false;
   /** The inbox is left alone meanwhile. */
   private quiet = false;
 
@@ -393,7 +395,9 @@ export class Sites {
         ...(state.current ? { before: state.current } : {}),
         from: about.from,
         ...(about.note ? { note: about.note } : {}),
-        ...what,
+        added: what.added.length,
+        changed: what.changed.length,
+        removed: what.removed.length,
       });
       for (const old of versions.slice(0, -KEEP)) {
         rmSync(this.version(id, old.number), { recursive: true, force: true });
@@ -415,13 +419,23 @@ export class Sites {
     remove: readonly string[],
     about: { from: string; note?: string },
   ): Promise<SiteInfo> {
-    const files: Files = this.has(id)
+    return this.publish(this.patched(id, change, remove).files, { ...about, expect: id });
+  }
+  private patched(id: string, change: Files, remove: readonly string[]) {
+    const before: Files = this.has(id)
       ? readFolder(this.version(id, this.state(id).current))
       : new Map();
+    const files: Files = new Map(before);
     for (const path of remove)
       if (!files.delete(path)) throw new SiteError(`There is no file "${path}" to remove.`);
     for (const [path, data] of change) files.set(path, data);
-    return this.publish(files, { ...about, expect: id });
+    return { before, files };
+  }
+  /** What `patch` would do, without doing it; throws what `patch` would refuse before it starts anything. */
+  foresee(id: string, change: Files, remove: readonly string[]) {
+    const { before, files } = this.patched(id, change, remove);
+    const { manifest } = this.inspect(files, id);
+    return { name: manifest.name, isNew: !this.has(id), ...difference(before, files) };
   }
 
   /** Back to a version that is still there. */
@@ -714,7 +728,7 @@ export class Sites {
         if (this.has(id)) {
           const online = readFolder(this.version(id, this.state(id).current));
           const { added, changed, removed } = difference(online, files);
-          if (!added && !changed && !removed) continue;
+          if (!added.length && !changed.length && !removed.length) continue;
         }
         record(this.o.logger, "info", "folder-found", { file });
         found.push({ what: "folder", file });
@@ -741,7 +755,7 @@ export class Sites {
   }
   private async look(): Promise<Found[]> {
     const found: Found[] = [];
-    if (this.quiet) return found;
+    if (this.quiet || this.paused) return found;
     // The oldest first, so that the newest of several files for one site is online in the end.
     const zips = readdirSync(this.o.inbox, { withFileTypes: true })
       .filter((e) => e.isFile() && /\.zip$/iu.test(e.name) && !e.name.startsWith("."))
@@ -856,6 +870,11 @@ export class Sites {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     void this.halt();
+  }
+
+  /** While paused nothing is taken over from the inbox by itself. */
+  pauseInbox(paused: boolean): void {
+    this.paused = paused;
   }
 
   // Backup -------------------------------------------------------------------------------------------

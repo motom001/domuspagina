@@ -1,5 +1,5 @@
 /** The page: connection bar, app bar, and below them the work area or the Workbench. */
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   APP_BAR_TEXTS_DE,
   APP_BAR_TEXTS_EN,
@@ -7,6 +7,12 @@ import {
   CONNECTION_BAR_TEXTS_DE,
   CONNECTION_BAR_TEXTS_EN,
   ConnectionBar,
+  MAINTENANCE_BAR_TEXTS_DE,
+  MAINTENANCE_BAR_TEXTS_EN,
+  MaintenanceBar,
+  QUESTION_TEXTS_DE,
+  QUESTION_TEXTS_EN,
+  Questions,
   type Reachability,
 } from "@basis-app/ui";
 import {
@@ -14,14 +20,18 @@ import {
   CustomisePage,
   DesignEditor,
   DesignList,
+  HealthPage,
   HiddenNote,
   LanguagesPage,
   LogDetail,
   LogList,
+  LoggingPage,
+  MaintenancePage,
   NewUser,
   Overview,
   PHONE_UP_TO,
   RegionPage,
+  ReportDialog,
   SetUpNotice,
   UserDetail,
   UserList,
@@ -31,6 +41,7 @@ import {
   brandTitle,
   createTexts,
   designsApi,
+  errorsArea,
   fetchFrame,
   languageApi,
   languagesApi,
@@ -66,7 +77,9 @@ import { BackupArea } from "./Backup.tsx";
 import { Home } from "./Home.tsx";
 import { InboxPage } from "./Inbox.tsx";
 import { PersonRoles, RightsPage, RoleList, RolePage } from "./Roles.tsx";
+import { reportDetails, trail } from "./report.ts";
 import { SiteList, SitePage } from "./Sites.tsx";
+import { repository, version } from "./version.ts";
 
 /** What `GET /api/account` says about the signed-in person. */
 export interface Me {
@@ -121,6 +134,9 @@ export function App({
   const german = language.startsWith("de");
   const { area } = parseLocation(areas, where.pathname, where.search);
 
+  const [reporting, setReporting] = useState(false);
+
+  useEffect(() => trail.visit(where.pathname), [where.pathname]);
   useEffect(() => {
     if (!manages && !account) router.go("/", true);
   }, [account, manages, router]);
@@ -142,6 +158,15 @@ export function App({
         reachability={reachability}
         appName={APP.name}
         texts={german ? CONNECTION_BAR_TEXTS_DE : CONNECTION_BAR_TEXTS_EN}
+      />
+      <MaintenanceBar
+        admin={manages}
+        {...(areas.mayOpen(me.adminAreas, "maintenance-mode")
+          ? { href: href("maintenance-mode") }
+          : {})}
+        onSignedOut={() => window.location.assign("/signin")}
+        reachability={reachability}
+        texts={german ? MAINTENANCE_BAR_TEXTS_DE : MAINTENANCE_BAR_TEXTS_EN}
       />
       <AppBar
         brand={<BrandMark brand={look.look?.brand} name={APP.name} />}
@@ -171,6 +196,7 @@ export function App({
                 ),
             },
           ],
+          report: { onSelect: () => setReporting(true) },
           signOut: () => void signOut(),
         }}
         texts={german ? APP_BAR_TEXTS_DE : APP_BAR_TEXTS_EN}
@@ -197,6 +223,11 @@ export function App({
           />
         )}
       </main>
+      {reporting && (
+        <ReportDialog texts={texts} details={reportDetails} onClose={() => setReporting(false)} />
+      )}
+      {/* `ask()` of @basis-app/ui shows its questions here. */}
+      <Questions texts={german ? QUESTION_TEXTS_DE : QUESTION_TEXTS_EN} />
     </div>
   );
 }
@@ -229,6 +260,10 @@ function WorkbenchPage({
   useEffect(() => {
     if (location.redirect) router.go(location.redirect, true);
   }, [location.redirect, router]);
+
+  const mayManage = (path: string) => frame.managed === null || !!frame.managed?.includes(path);
+  // The log and the reports know accounts by their id.
+  const nameOf = (id: string) => users.list?.find((u) => u.id === id)?.name ?? id;
 
   const content = (path: string, entry: string | undefined): AreaContent | null => {
     const props: AreaProps = { texts, entry, narrow, router, me };
@@ -319,10 +354,49 @@ function WorkbenchPage({
       case "log":
         return {
           list: (
-            <LogList log={log} texts={texts} {...current(entry)} hrefOf={(id) => href("log", id)} />
+            <LogList
+              log={log}
+              texts={texts}
+              {...current(entry)}
+              hrefOf={(id) => href("log", id)}
+              nameOf={nameOf}
+            />
           ),
-          page: <LogDetail log={log} texts={texts} {...idOf(entry)} narrow={narrow} />,
+          page: (
+            <LogDetail
+              log={log}
+              texts={texts}
+              {...idOf(entry)}
+              narrow={narrow}
+              nameOf={nameOf}
+              {...(mayManage("logging") ? { settingsHref: href("logging") } : {})}
+            />
+          ),
         };
+      case "logging":
+        return {
+          page: (
+            <LoggingPage
+              texts={texts}
+              narrow={narrow}
+              {...(mayManage("log") ? { logHref: href("log") } : {})}
+            />
+          ),
+        };
+      case "errors":
+        return errorsArea({
+          texts,
+          entry,
+          narrow,
+          app: { name: APP.name, version, repository },
+          hrefOf: (id) => href("errors", id),
+          onRemoved: () => router.go(href("errors")),
+          nameOf,
+        });
+      case "health":
+        return { page: <HealthPage texts={texts} narrow={narrow} /> };
+      case "maintenance-mode":
+        return { page: <MaintenancePage texts={texts} narrow={narrow} /> };
       case "versions":
         return { page: <VersionsPage texts={texts} narrow={narrow} /> };
       default:

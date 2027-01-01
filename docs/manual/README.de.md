@@ -19,6 +19,7 @@ DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: 
 | einen KI-Assistenten veröffentlichen lassen       | [Der Assistent](assistant.de.md)                 |
 | Aussehen, Sprache oder Region ändern              | [Aussehen, Sprache und Region](customise.de.md)  |
 | alles sichern oder zurückholen                    | [Sichern und wiederherstellen](backup.de.md)     |
+| sehen, wie es dem Server geht                     | [Systemzustand und Wartung](maintenance.de.md)   |
 | herausfinden, warum etwas nicht klappt            | [Wenn etwas nicht klappt](problems.de.md)        |
 | jedes Feld und jede Grenze nachschlagen           | [So ist eine Seite aufgebaut](../sites.de.md)    |
 

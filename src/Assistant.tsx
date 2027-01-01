@@ -1,6 +1,6 @@
 /** The area "assistant": the one key with which CustosHome reaches the tools. */
 import { useEffect, useState } from "react";
-import { Button, ButtonRow, Notice } from "@basis-app/ui";
+import { Button, ButtonRow, Notice, SWITCH_TEXTS_DE, SWITCH_TEXTS_EN, Switch } from "@basis-app/ui";
 import { PageHead, type Texts } from "@basis-app/workbench";
 import { send } from "./api.ts";
 
@@ -12,18 +12,24 @@ export function AssistantPage({
   readonly narrow: boolean;
 }) {
   const { t } = texts;
-  const [state, setState] = useState<{ made: number | null; address?: string } | null>(null);
+  const [state, setState] = useState<{
+    made: number | null;
+    asks?: boolean;
+    address?: string;
+  } | null>(null);
   const [key, setKey] = useState<string | null>(null);
   const [failed, setFailed] = useState<"failed" | "not-fresh" | null>(null);
-  const run = async (method: string) => {
+  const run = async (method: string, body?: { asks: boolean }) => {
     setFailed(null);
     try {
-      const answer = await send<{ made: number | null; address?: string; key?: string }>(
-        method,
-        "/api/assistant",
-      );
+      const answer = await send<{
+        made: number | null;
+        asks?: boolean;
+        address?: string;
+        key?: string;
+      }>(method, "/api/assistant", body);
       setState((before) => ({ ...before, ...answer }));
-      if (method !== "GET") setKey(answer.key ?? null);
+      if (method === "POST" || method === "DELETE") setKey(answer.key ?? null);
     } catch (e) {
       setFailed(e instanceof Error && e.message === "not-fresh" ? "not-fresh" : "failed");
     }
@@ -68,6 +74,15 @@ export function AssistantPage({
           <Notice tone="warn">{t("assistant.once")}</Notice>
           <pre className="app-log">{block}</pre>
         </>
+      )}
+      {state && (
+        <Switch
+          label={t("assistant.asks")}
+          hint={t("assistant.asks.help")}
+          checked={state.asks === true}
+          onChange={(asks) => run("PUT", { asks })}
+          texts={texts.language === "de" ? SWITCH_TEXTS_DE : SWITCH_TEXTS_EN}
+        />
       )}
       <ButtonRow>
         <Button onClick={() => void run("POST")}>

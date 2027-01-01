@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Store } from "@basis-app/server";
 
 const NAME = "domuspagina.assistant-key";
+const ASKS = "domuspagina.assistant-asks";
 const LINK_MS = 10 * 60_000;
 const MAX_LINKS = 20;
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -24,6 +25,12 @@ export function createKeys(settings: Store["settings"], clock: () => number = Da
       await settings.set(NAME, { hash: hash(key), at: clock() } satisfies AssistantKey);
       return key;
     },
+    /**
+     * Does DomusPagina itself ask before a change? Off for CustosHome, which asks the person on its own: its answer to
+     * a yes has to be the change, not another question.
+     */
+    asks: async () => (await settings.get(ASKS)) === true,
+    setAsks: (on: boolean) => settings.set(ASKS, on),
     async remove(): Promise<void> {
       await settings.set(NAME, null);
       links.clear();

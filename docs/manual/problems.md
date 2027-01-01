@@ -6,6 +6,12 @@ Two places tell you most: **Workbench → Log** has every step of DomusPagina, w
 
 ![The log in the Workbench with an entry open](images/log-en.png)
 
+The log also tells who signed in and who changed what. It lies in the folder `data/log`, so a restart does not empty it, and keeps a week. Under **Workbench → Logging** you choose how much is written, where and for how long, and whether it also goes to a log server. It is not part of the backup.
+
+## Somebody reported an error
+
+Everyone can send **Report an error** from the menu under their name: what happened, with a picture if they like. The page adds the version, the browser and the pages opened last. You find the reports under **Workbench → Errors**, together with errors DomusPagina noticed itself, and a notice on the overview. Press **Mark as done** once it is dealt with.
+
 ## My ZIP file was refused
 
 The message names the reason. The usual ones:

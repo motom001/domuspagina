@@ -94,13 +94,22 @@ export function createSiteRoutes({
     const body = async () => (await request.json()) as Record<string, unknown>;
 
     if (pathname === "/api/assistant") {
-      if (method === "GET") return json({ made: await keys.made(), address: publicUrl });
-      // Whoever has the key can publish sites, so an old session is not enough to replace or remove it.
+      if (method === "GET")
+        return json({ made: await keys.made(), asks: await keys.asks(), address: publicUrl });
+      // Whoever has the key can publish sites, so an old session is not enough to replace or remove it, or to let it
+      // change something without a question.
       if (!(await isFresh(request))) return json({ error: "not-fresh" }, 403);
       if (method === "POST") {
         const key = await keys.create();
         record(logger, "info", "key-made");
         return json({ key, made: await keys.made() });
+      }
+      if (method === "PUT") {
+        const { asks } = await body();
+        if (typeof asks !== "boolean") throw new SiteError("There is no such choice.");
+        await keys.setAsks(asks);
+        record(logger, "info", asks ? "assistant-asks" : "assistant-asks-not");
+        return json({ asks });
       }
       if (method === "DELETE") {
         await keys.remove();

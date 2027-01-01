@@ -51,6 +51,7 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | `INBOX_DIR`    | `inbox` in the data               | Where new ZIP files are dropped                              |
 | `BACKUP_DIR`   | `.data/backups`, image: `/backup` | Where the encrypted backups go                               |
 | `PUBLIC_URL`   | `http://localhost:PORT`           | The address people use, such as your reverse proxy           |
+| `LOG_LEVEL`    | `info`                            | How much the log tells until you choose it in the Workbench  |
 | `TRUST_PROXY`  | `auto`                            | Whose `X-Forwarded-For` counts                               |
 
 ## Try it without Docker

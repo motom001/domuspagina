@@ -31,8 +31,7 @@ const commands = (edit: string) => `mkdir -p domuspagina/data domuspagina/backup
 cd domuspagina
 curl -O ${REPOSITORY.replace("github.com", "raw.githubusercontent.com")}/main/docker-compose.yml
 # ${edit}
-docker compose up -d
-docker compose logs domuspagina`;
+docker compose up -d`;
 
 export function startPage(language: Language): string {
   const t = texts[language];

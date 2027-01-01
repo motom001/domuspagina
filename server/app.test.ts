@@ -653,6 +653,60 @@ describe("the server", () => {
     expect(await (await atHome("/s/garden/"))?.text()).toBe("Folder");
   });
 
+  it("writes sign-ins and changes into the log, with who did it", async () => {
+    await signIn();
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    const { account } = await json<{ account: { id: string } }>(call("/api/account"));
+    const entries = app.log.entries({ level: "info" });
+    const found = (module: string, text: string) =>
+      entries.find((e) => e.module === module && e.text === text);
+    expect(found("accounts", "signin.password")).toMatchObject({ account: account.id });
+    expect(found("http", "POST /api/sites")).toMatchObject({ account: account.id });
+    // What an open page asks every few seconds is not worth a line.
+    await call("/api/apps");
+    expect(app.log.entries({ search: "GET /api/apps" })).toEqual([]);
+  });
+
+  it("takes a report from everyone and shows it to who manages", async () => {
+    await signIn();
+    await addAlex();
+    await signIn("alex@example.org");
+    const report = { text: "The garden page stays empty", details: {} };
+    expect((await send("/api/reports", "POST", report))?.status).toBe(201);
+    expect((await call("/api/workbench/reports"))?.status).toBe(403);
+    await signIn();
+    expect(JSON.stringify(await json(call("/api/workbench/reports")))).toContain("garden page");
+  });
+
+  it("keeps everyone but admins out during maintenance, and the inbox waits", async () => {
+    await signIn();
+    await addAlex();
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    await publish("garden", "external", true);
+    await allow("garden", "public", true, ["internal", "external"]);
+    expect((await send("/api/maintenance/now", "POST", {}))?.status).toBe(200);
+
+    expect(await (await call("/s/garden/"))?.text()).toBe("Hi");
+    expect(await (await atHome("/s/garden/"))?.text()).toBe("Hi");
+    const admin = cookie;
+    cookie = "";
+    expect((await call("/s/garden/"))?.status).toBe(503);
+    expect((await atHome("/s/garden/"))?.status).toBe(503);
+    expect((await atHome("/s/garden/", {}, "203.0.113.7"))?.status).toBe(403);
+    expect((await call("/mcp", { method: "POST" }))?.status).toBe(503);
+    await signIn("alex@example.org");
+    expect((await call("/api/apps"))?.status).not.toBe(200);
+    expect((await atHome("/api/apps"))?.status).not.toBe(200);
+
+    cookie = admin;
+    const inbox = join(folder, "inbox");
+    writeFileSync(join(inbox, "new.zip"), zip({ "site.json": manifest({ id: "attic" }) }));
+    await app.sites.checkInbox();
+    await app.sites.checkInbox();
+    expect(app.sites.has("attic")).toBe(false);
+    expect((await send("/api/maintenance/off", "POST", {}))?.status).toBe(200);
+  });
+
   it("looks for new versions when asked and says so in the log", async () => {
     await signIn();
     const inbox = join(folder, "inbox");
@@ -666,9 +720,10 @@ describe("the server", () => {
       return entries.map((e) => ({ ...e, text: entryTitle(e, createTexts(language, TEXTS)) }));
     };
     expect(await check()).toEqual([]);
-    expect((await log("en"))[0]).toMatchObject({
+    const { account } = await json<{ account: { id: string } }>(call("/api/account"));
+    expect((await log("en", "found nothing"))[0]).toMatchObject({
       text: "Looked for new versions, found nothing new",
-      account: "Sam",
+      account: account.id,
     });
     expect((await log("de", "nichts neues")).map((e) => e.text)).toEqual([
       "Nach neuen Fassungen gesucht, nichts Neues gefunden",
@@ -924,6 +979,96 @@ describe("the server", () => {
     expect(await (await call("/s/garden/"))?.text()).toBe("Three");
     await call("/api/assistant", { method: "DELETE" });
     expect((await mcp(key, "tools/list")).status).toBe(401);
+  });
+
+  it("says of each tool whether it reads or writes", async () => {
+    await signIn();
+    const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    const { body } = await mcp(key, "tools/list");
+    const kinds = Object.fromEntries(
+      body.result.tools.map((t: any) => [
+        t.name,
+        [t._meta["de.basis-app/kind"], t.annotations.readOnlyHint, t.annotations.destructiveHint],
+      ]),
+    );
+    const read = ["read", true, undefined];
+    const replace = ["write", false, true];
+    expect(kinds).toEqual({
+      list_sites: read,
+      list_files: read,
+      read_file: read,
+      show_log: read,
+      publish_files: replace,
+      upload_link: replace,
+      go_back: replace,
+      restart_site: ["write", false, false],
+    });
+    // CustosHome asks by itself: nothing of our own question reaches it.
+    expect(JSON.stringify(body)).not.toContain("confirmation");
+  });
+
+  it("asks before a change of the assistant when the admin wants that", async () => {
+    await signIn();
+    const { key } = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    expect(await json(send("/api/assistant", "PUT", { asks: true }))).toEqual({ asks: true });
+    expect((await send("/api/assistant", "PUT", { asks: "no" }))?.status).toBe(422);
+    const { body } = await mcp(key, "tools/list");
+    const inputs = (name: string) =>
+      Object.keys(
+        body.result.tools.find((t: { name: string }) => t.name === name).inputSchema.properties,
+      );
+    expect(inputs("publish_files")).toContain("confirmation_token");
+    expect(inputs("read_file")).not.toContain("confirmation_token");
+
+    const tokenOf = (text: string) => /"confirmation_token": "([^"]+)"/u.exec(text)?.[1] ?? "";
+    const change = (text: string) => ({
+      site: "garden",
+      note: "herbs",
+      files: [
+        { path: "site.json", text: manifest() },
+        { path: "public/index.html", text },
+      ],
+    });
+    const asked = await tool(key, "publish_files", change("One"));
+    expect(asked.text).toContain('Creates the site "Garden" (garden)');
+    expect(asked.text).toContain("It opens at home only");
+    expect(asked.text).toContain("New files (2): site.json, public/index.html");
+    expect(app.sites.has("garden")).toBe(false);
+    // The token holds for this input only, and a wrong try uses it up.
+    const confirmed = { ...change("One"), confirmation_token: tokenOf(asked.text) };
+    expect((await tool(key, "publish_files", { ...confirmed, note: "other" })).failed).toBe(true);
+    expect((await tool(key, "publish_files", confirmed)).failed).toBe(true);
+    const again = tokenOf((await tool(key, "publish_files", change("One"))).text);
+    const yes = { ...change("One"), confirmation_token: again };
+    expect((await tool(key, "publish_files", yes)).text).toMatch(/^Published/u);
+    expect((await tool(key, "publish_files", yes)).failed).toBe(true);
+    expect(app.sites.info("garden").current).toBe(1);
+
+    // Reading needs no question; what cannot work is refused before anybody is asked.
+    expect((await tool(key, "list_sites")).text).toMatch(/^garden/u);
+    expect((await tool(key, "go_back", { site: "garden", version: 7 })).failed).toBe(true);
+    expect((await tool(key, "restart_site", { site: "attic" })).failed).toBe(true);
+
+    // A site that has changed since the preview needs a new one.
+    const two = await tool(key, "publish_files", change("Two"));
+    expect(two.text).toContain("Changed files (1): public/index.html");
+    await upload({ "site.json": manifest(), "public/index.html": "Person" });
+    const late = { ...change("Two"), confirmation_token: tokenOf(two.text) };
+    expect((await tool(key, "publish_files", late)).text).toContain("has changed since");
+    const back = { site: "garden", version: 1 };
+    const question = await tool(key, "go_back", back);
+    expect(question.text).toContain("from version 2 to version 1");
+    await tool(key, "go_back", { ...back, confirmation_token: tokenOf(question.text) });
+    expect(app.sites.info("garden").current).toBe(1);
+    const link = await tool(key, "upload_link", { site: "garden", note: "zip" });
+    expect(link.text).not.toContain("/upload/");
+    expect(link.text).toContain("without a further question");
+
+    // The choice belongs to the admin and stays with a new key; nobody else may change it.
+    const fresh = await json<{ key: string }>(send("/api/assistant", "POST", {}));
+    expect((await tool(fresh.key, "restart_site", { site: "garden" })).text).toMatch(/^Nothing/u);
+    await send("/api/assistant", "PUT", { asks: false });
+    expect((await tool(fresh.key, "restart_site", { site: "garden" })).text).toMatch(/^garden/u);
   });
 
   it("binds every route of the app to an area", () => {

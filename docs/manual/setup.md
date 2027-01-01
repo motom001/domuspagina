@@ -66,20 +66,21 @@ volumes:
 
 Every setting is optional and starts with `DOMUSPAGINA_`:
 
-| Setting        | Default                 | What it is                                                   |
-| -------------- | ----------------------- | ------------------------------------------------------------ |
-| `PUBLIC_URL`   | `http://localhost:3000` | The address people use                                       |
-| `PORT`         | `3000`                  | The port for the reverse proxy                               |
-| `HOME_PORT`    | `3001`                  | The port for the home network, `off` for none                |
-| `HOME_CERT`    | none                    | File with the certificate for that port; with it, https only |
-| `HOME_KEY`     | none                    | File with its private key                                    |
-| `HOME_URL`     | none                    | The address of that port, for links from outside             |
-| `DATA_DIR`     | `/data`                 | Database, server key, sites                                  |
-| `SITES_DIR`    | `sites` in the data     | The sites with their versions and data                       |
-| `SITE_DATA_MB` | `1024`                  | How many MB a site may keep in its data folder               |
-| `INBOX_DIR`    | `inbox` in the data     | Where new ZIP files are dropped                              |
-| `BACKUP_DIR`   | `/backup`               | Where the backups go                                         |
-| `TRUST_PROXY`  | `auto`                  | Whose `X-Forwarded-For` counts                               |
+| Setting        | Default                 | What it is                                                                        |
+| -------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `PUBLIC_URL`   | `http://localhost:3000` | The address people use                                                            |
+| `PORT`         | `3000`                  | The port for the reverse proxy                                                    |
+| `HOME_PORT`    | `3001`                  | The port for the home network, `off` for none                                     |
+| `HOME_CERT`    | none                    | File with the certificate for that port; with it, https only                      |
+| `HOME_KEY`     | none                    | File with its private key                                                         |
+| `HOME_URL`     | none                    | The address of that port, for links from outside                                  |
+| `DATA_DIR`     | `/data`                 | Database, server key, sites                                                       |
+| `SITES_DIR`    | `sites` in the data     | The sites with their versions and data                                            |
+| `SITE_DATA_MB` | `1024`                  | How many MB a site may keep in its data folder                                    |
+| `INBOX_DIR`    | `inbox` in the data     | Where new ZIP files are dropped                                                   |
+| `BACKUP_DIR`   | `/backup`               | Where the backups go                                                              |
+| `LOG_LEVEL`    | `info`                  | How much the log tells until you choose it in the Workbench; `debug` for 24 hours |
+| `TRUST_PROXY`  | `auto`                  | Whose `X-Forwarded-For` counts                                                    |
 
 ## Update
 

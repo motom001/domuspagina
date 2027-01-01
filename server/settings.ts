@@ -40,6 +40,8 @@ export const home =
       };
 /** DATA_DIR: the database and the server key; default `./.data`. */
 export const dataDir = setting("DATA_DIR") ?? ".data";
+/** LOG_LEVEL: how much the log tells, until an admin chooses it in the Workbench; `debug` for 24 hours. */
+export const logLevel = setting("LOG_LEVEL");
 /** PUBLIC_URL: the address people use, for example your reverse proxy's. */
 export const publicUrl = (setting("PUBLIC_URL") ?? `http://localhost:${port}`).replace(/\/+$/u, "");
 /** SITES_DIR: the sites with their versions and data; default `sites` in the data folder. */

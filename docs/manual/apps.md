@@ -29,6 +29,10 @@ A tile without a link says why it cannot be opened right now:
 
 Is a tile gone? Then the app was taken offline or is no longer open to you. An admin knows more.
 
+## Something does not work?
+
+At the top right, behind your name, is **Report an error**. Write in a sentence or two what happened and send it; the person who runs DomusPagina sees it together with the page you were on.
+
 ## My account
 
 At the top right, behind your name, is **My account**:
