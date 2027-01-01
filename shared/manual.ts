@@ -1,7 +1,7 @@
-/** The manual on the web: where it is and which pages it has. Built by `scripts/manual.ts` from `docs/`. */
+/** The manual on the web: where it is and which pages it has. Built by `website/build.ts` from `docs/`. */
 
 /** `{lang}` becomes "de" or "en". */
-export const MANUAL_URL = "https://motom001.github.io/domuspagina/{lang}/";
+export const MANUAL_URL = "https://motom001.github.io/domuspagina/{lang}/manual/";
 
 /** In the order of the navigation. `slug`: the page's address, `file`: its Markdown file below `docs/`. */
 export const MANUAL_PAGES = [
