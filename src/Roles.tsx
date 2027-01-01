@@ -2,16 +2,22 @@
  * The area "roles": the roles in the middle, one role with its users on the right. The area "rights": the matrix of
  * sites with their two ways and roles over the whole width.
  */
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
-  Button,
-  ButtonRow,
+  Checks,
   ColumnHead,
   EntryList,
+  Field,
+  Icon,
   ListEntry,
+  MULTI_PICKER_TEXTS_DE,
+  MULTI_PICKER_TEXTS_EN,
   Notice,
+  SaveBar,
   SectionTitle,
   ask,
+  useDraft,
+  type SaveBarRemove,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
 import {
@@ -27,6 +33,7 @@ import {
   type Way,
 } from "../shared/access.ts";
 import { send } from "./api.ts";
+import { saveBarTexts, useUnsaved } from "./unsaved.ts";
 
 const NEW = "new";
 const CHANGED = "app:roles";
@@ -357,52 +364,66 @@ export function RightsPage({ texts, narrow, hrefOf }: Omit<PageProps, "go">) {
   );
 }
 
-/** The name of a role with its button; a name that is taken is said before anything is sent. */
+/** The name of a role with the save bar; a name that is taken is said before anything is sent. */
 function NameForm({
-  texts: { t },
+  texts,
   others,
   before = "",
   busy,
-  action,
   save,
+  close,
+  remove,
 }: {
   readonly texts: Texts;
   readonly others: readonly Role[];
+  /** The name so far; without it the role is a new one. */
   readonly before?: string;
   readonly busy: boolean;
-  readonly action: string;
   readonly save: (name: string) => void;
+  /** Leaves a new role without creating it. */
+  readonly close?: () => void;
+  readonly remove?: SaveBarRemove;
 }) {
+  const { t } = texts;
   const [name, setName] = useState(before);
   const taken = [t("roles.everyone"), ...others.map((r) => r.name)].some((n) => sameName(n, name));
+  const isNew = !before;
+  const draft = useDraft(before, name, {
+    isNew,
+    reset: () => setName(before),
+    ...(close ? { close } : {}),
+    texts: saveBarTexts(texts),
+  });
+  useUnsaved(draft.changed);
   return (
     <form
       className="app-form"
+      onKeyDown={draft.onKeyDown}
       onSubmit={(e) => {
         e.preventDefault();
-        save(name.trim());
+        if (!taken && name.trim()) save(name.trim());
       }}
     >
-      <label className="app-field">
-        <span>{t("roles.name")}</span>
+      <Field
+        label={t("roles.name")}
+        hint={t("roles.name.help")}
+        error={taken ? t("roles.name.taken") : undefined}
+      >
         <input
           value={name}
           maxLength={ROLE_LIMITS.name}
           autoComplete="off"
           onChange={(e) => setName(e.target.value)}
         />
-        <small className="app-quiet">{t("roles.name.help")}</small>
-      </label>
-      {taken && <Notice tone="warn">{t("roles.name.taken")}</Notice>}
-      <ButtonRow>
-        <Button
-          type="submit"
-          kind={before ? "secondary" : "primary"}
-          disabled={busy || taken || !name.trim() || name.trim() === before}
-        >
-          {action}
-        </Button>
-      </ButtonRow>
+      </Field>
+      <SaveBar
+        draft={draft}
+        item={t("roles.item")}
+        busy={busy}
+        invalid={taken || !name.trim()}
+        texts={saveBarTexts(texts)}
+        {...(remove ? { remove } : {})}
+      />
     </form>
   );
 }
@@ -419,7 +440,7 @@ function NewRole({ texts, narrow, go, state, error, busy, run }: Loaded) {
         texts={texts}
         others={state.roles}
         busy={busy}
-        action={t("roles.create")}
+        close={() => go(null)}
         save={(name) =>
           void run(async () => go((await send<Role>("POST", "/api/roles", { name })).id))
         }
@@ -468,9 +489,36 @@ function Person({
   );
 }
 
+/** Check marks that hold at once; `set` gets the one that changed. */
+function Members({
+  label,
+  items,
+  value,
+  texts,
+  set,
+}: {
+  readonly label: string;
+  readonly items: readonly { readonly id: string; readonly label: string }[];
+  readonly value: readonly string[];
+  readonly texts: Texts;
+  readonly set: (id: string, on: boolean) => void;
+}) {
+  return (
+    <Checks
+      label={label}
+      items={items}
+      value={value.filter((id) => items.some((item) => item.id === id))}
+      onChange={(next) => {
+        for (const { id } of items)
+          if (next.includes(id) !== value.includes(id)) set(id, next.includes(id));
+      }}
+      texts={texts.language.startsWith("de") ? MULTI_PICKER_TEXTS_DE : MULTI_PICKER_TEXTS_EN}
+    />
+  );
+}
+
 function RoleDetail({ texts, narrow, go, state, error, busy, run, role }: Loaded & { role: Role }) {
   const { t } = texts;
-  const [sure, setSure] = useState(false);
   const path = `/api/roles/${role.id}`;
   return (
     <div className="app-form app-wide">
@@ -483,72 +531,39 @@ function RoleDetail({ texts, narrow, go, state, error, busy, run, role }: Loaded
         {t("roles.lead")}
       </PageHead>
       {error && <Notice tone="bad">{error}</Notice>}
-      <Ticks legend={t("roles.people")} busy={busy}>
-        {state.people.map((p) => (
-          <label key={p.id}>
-            <input
-              type="checkbox"
-              checked={role.people.includes(p.id)}
-              onChange={(e) => {
-                const on = e.target.checked;
-                void run(() => send("PUT", `${path}/people/${p.id}`, { on }));
-              }}
-            />
-            <Person person={p} texts={texts} />
-          </label>
-        ))}
-      </Ticks>
+      <Members
+        label={t("roles.people")}
+        items={state.people.map((p) => ({
+          id: p.id,
+          label: `${p.name} (${p.email}${p.locked ? `, ${t("roles.people.locked")}` : ""})`,
+        }))}
+        value={role.people}
+        texts={texts}
+        set={(id, on) => void run(() => send("PUT", `${path}/people/${id}`, { on }))}
+      />
       <NameForm
         key={role.name}
         texts={texts}
         others={state.roles.filter((r) => r.id !== role.id)}
         before={role.name}
         busy={busy}
-        action={t("roles.save")}
         save={(name) => void run(() => send("PUT", path, { name }))}
+        remove={{
+          label: t("roles.remove"),
+          icon: <Icon name="trash-2" />,
+          confirm: () =>
+            ask({
+              title: t("roles.remove.ask", { name: role.name }),
+              text: t("roles.remove.text"),
+              yes: t("roles.remove"),
+              danger: true,
+            }),
+          onClick: async () => {
+            if (await run(() => send("DELETE", path))) go(null);
+          },
+        }}
       />
-      <div className="app-buttons">
-        <Button kind="danger" disabled={busy || sure} onClick={() => setSure(true)}>
-          {t("roles.remove")}
-        </Button>
-      </div>
-      {sure && (
-        <div className="app-sure" role="group" aria-label={t("roles.remove")}>
-          <p>{t("roles.remove.ask", { name: role.name })}</p>
-          <div className="app-buttons">
-            <Button
-              kind="danger"
-              disabled={busy}
-              onClick={() =>
-                void run(() => send("DELETE", path)).then((worked) => worked && go(null))
-              }
-            >
-              {t("roles.remove.sure")}
-            </Button>
-            <Button autoFocus onClick={() => setSure(false)}>
-              {t("sites.cancel")}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
-  );
-}
-
-function Ticks({
-  legend,
-  busy,
-  children,
-}: {
-  readonly legend: string;
-  readonly busy: boolean;
-  readonly children: ReactNode;
-}) {
-  return (
-    <fieldset className="app-choice" disabled={busy}>
-      <legend>{legend}</legend>
-      {children}
-    </fieldset>
   );
 }
 
@@ -559,7 +574,7 @@ export function PersonRoles({
   rightsHref,
 }: Pick<PageProps, "texts"> & { readonly person: string; readonly rightsHref: string }) {
   const { t } = texts;
-  const { state, error, busy, run } = useRoles(texts);
+  const { state, error, run } = useRoles(texts);
   if (!state?.people.some((p) => p.id === person)) return null;
   return (
     <section className="app-form app-person-roles">
@@ -570,21 +585,13 @@ export function PersonRoles({
       {error && <Notice tone="bad">{error}</Notice>}
       {state.roles.length === 0 && <p>{t("roles.person.none")}</p>}
       {state.roles.length > 0 && (
-        <Ticks legend={t("workbench.area.roles.name")} busy={busy}>
-          {state.roles.map((role) => (
-            <label key={role.id}>
-              <input
-                type="checkbox"
-                checked={role.people.includes(person)}
-                onChange={(e) => {
-                  const on = e.target.checked;
-                  void run(() => send("PUT", `/api/roles/${role.id}/people/${person}`, { on }));
-                }}
-              />
-              <span>{role.name}</span>
-            </label>
-          ))}
-        </Ticks>
+        <Members
+          label={t("workbench.area.roles.name")}
+          items={state.roles.map(({ id, name }) => ({ id, label: name }))}
+          value={state.roles.filter((r) => r.people.includes(person)).map((r) => r.id)}
+          texts={texts}
+          set={(id, on) => void run(() => send("PUT", `/api/roles/${id}/people/${person}`, { on }))}
+        />
       )}
     </section>
   );

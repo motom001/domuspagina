@@ -32,7 +32,7 @@ After that the first backup is made at once and restored as a test. From then on
 
 Not in it are the server key (it stands on the emergency sheet), the folder `inbox` and the technical log.
 
-Every backup is encrypted. The sites and the assistant cannot get at the backups.
+Every backup is encrypted. The sites and the AI assistant cannot get at the backups.
 
 ## Whether it is any good
 

@@ -4,8 +4,8 @@
  */
 import { useEffect, useState } from "react";
 import { ColumnHead, Count, EntryList, ListEntry, Notice, Tag } from "@basis-app/ui";
-import { PHONE_UP_TO, WorkArea, useNarrow, type Texts } from "@basis-app/workbench";
-import { STORAGE_PREFIX } from "../shared/app.ts";
+import { PHONE_UP_TO, SupportLink, WorkArea, useNarrow, type Texts } from "@basis-app/workbench";
+import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { isOpen, type AppTile, type AppsAnswer } from "../shared/sites.ts";
 import { send } from "./api.ts";
 
@@ -93,6 +93,11 @@ export function Home({
           ))}
         </ul>
       )}
+      {narrow && (
+        <footer className="ba-wb-foot app-foot">
+          <SupportLink href={APP.sponsor} texts={texts} />
+        </footer>
+      )}
     </div>
   );
   if (narrow) return tiles;
@@ -121,6 +126,7 @@ export function Home({
       place="apps"
       person={person}
       storagePrefix={STORAGE_PREFIX}
+      support={APP.sponsor}
     />
   );
 }

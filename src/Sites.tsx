@@ -2,17 +2,20 @@
 import { Fragment, useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import {
   Button,
-  ButtonRow,
   ColumnHead,
   Disclosure,
   EntryList,
+  Field,
   ListEntry,
   Notice,
   SWITCH_TEXTS_DE,
   SWITCH_TEXTS_EN,
+  SaveBar,
   SectionTitle,
   Switch,
   Tag,
+  ask,
+  useDraft,
 } from "@basis-app/ui";
 import { PageHead, useWorkbench, type Texts } from "@basis-app/workbench";
 import {
@@ -34,6 +37,7 @@ import {
 } from "../shared/sites.ts";
 import { askPublic } from "./Roles.tsx";
 import { send } from "./api.ts";
+import { saveBarTexts, useUnsaved } from "./unsaved.ts";
 
 const CHANGED = "app:sites";
 const changed = () => window.dispatchEvent(new Event(CHANGED));
@@ -62,19 +66,21 @@ function useSites() {
   return { state, failed };
 }
 
-/** Runs a change and keeps what went wrong in words. */
+/** Runs a change and keeps what went wrong in words. Says whether it worked. */
 function useChange(texts: Texts) {
   const { reloadCounts } = useWorkbench();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const run = async (change: () => Promise<unknown>) => {
+  const run = async (change: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
     setError(null);
     try {
       await change();
       await reloadCounts();
+      return true;
     } catch (e) {
       setError((e instanceof Error && e.message) || texts.t("sites.failed"));
+      return false;
     } finally {
       setBusy(false);
       changed();
@@ -279,7 +285,7 @@ function Published({
   readonly state: SitesAnswer;
   readonly texts: Texts;
   readonly busy: boolean;
-  readonly set: (way: Way, on: boolean) => Promise<void>;
+  readonly set: (way: Way, on: boolean) => Promise<unknown>;
 }) {
   const { t } = texts;
   const on = publishedOn(site, state);
@@ -354,7 +360,6 @@ export function SitePage({
   const { t } = texts;
   const { state } = useSites();
   const { busy, error, run } = useChange(texts);
-  const [sure, setSure] = useState(false);
   if (!id) return <p className="app-quiet">{t("sites.lead")}</p>;
   if (!state) return <p className="app-quiet">{t("sites.loading")}</p>;
   const site = state.sites.find((s) => s.id === id);
@@ -411,6 +416,15 @@ export function SitePage({
   const ways = publishedOn(site, state);
   const way = ways.includes(state.here) ? state.here : ways[0];
   const open = way ? siteAddress(id, way, state) : null;
+  const remove = async () => {
+    const yes = await ask({
+      title: t("sites.remove.ask", { name: site.name }),
+      text: t("sites.remove.text"),
+      yes: t("sites.remove"),
+      danger: true,
+    });
+    if (yes && (await run(() => send("DELETE", path)))) go(null);
+  };
   const setOffline = (value: boolean) =>
     void run(() => send("PUT", `${path}/offline`, { offline: value }));
   return (
@@ -467,32 +481,10 @@ export function SitePage({
             </Button>
           </>
         )}
-        <Button kind="danger" disabled={busy || sure} onClick={() => setSure(true)}>
+        <Button kind="danger" disabled={busy} onClick={() => void remove()}>
           {t("sites.remove")}
         </Button>
       </div>
-      {sure && (
-        <div className="app-sure" role="group" aria-label={t("sites.remove")}>
-          <p>{t("sites.remove.ask", { name: site.name })}</p>
-          <div className="app-buttons">
-            <Button
-              kind="danger"
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await send("DELETE", path);
-                  go(null);
-                })
-              }
-            >
-              {t("sites.remove.sure")}
-            </Button>
-            <Button autoFocus onClick={() => setSure(false)}>
-              {t("sites.cancel")}
-            </Button>
-          </div>
-        </div>
-      )}
       <ul className="app-help">
         {offline ? (
           <li>
@@ -521,8 +513,7 @@ export function SitePage({
         set={(way, on) => run(() => send("PUT", `${path}/published`, { way, on }))}
       />
       <SectionTitle>{t("sites.inbox")}</SectionTitle>
-      <label className="app-field">
-        <span>{t("sites.inbox.label")}</span>
+      <Field label={t("sites.inbox.label")} hint={t("sites.inbox.help")}>
         <select
           disabled={busy}
           value={site.inbox ?? ""}
@@ -540,11 +531,9 @@ export function SitePage({
             </option>
           ))}
         </select>
-        <small className="app-quiet">{t("sites.inbox.help")}</small>
-      </label>
+      </Field>
       {site.settings.length > 0 && (
         <Settings
-          key={site.current}
           site={site}
           texts={texts}
           busy={busy}
@@ -623,47 +612,59 @@ function Fold({
 
 function Settings({
   site,
-  texts: { t },
+  texts,
   busy,
   save,
 }: {
   readonly site: SiteInfo;
   readonly texts: Texts;
   readonly busy: boolean;
-  readonly save: (values: Record<string, string>) => Promise<void>;
+  readonly save: (values: Record<string, string>) => Promise<boolean>;
 }) {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const { t } = texts;
+  /** Only what was typed; a new version may come meanwhile and must not take it away. */
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const saved = Object.fromEntries(site.settings.map((s) => [s.key, s.value]));
+  const now = Object.fromEntries(site.settings.map((s) => [s.key, typed[s.key] ?? s.value]));
+  const reset = () => setTyped({});
+  const draft = useDraft(saved, now, { reset, texts: saveBarTexts(texts) });
+  useUnsaved(draft.changed);
   return (
     <form
       className="app-form"
+      onKeyDown={draft.onKeyDown}
       onSubmit={(e) => {
         e.preventDefault();
-        void save(values).then(() => setValues({}));
+        const changes = Object.entries(now).filter(([key, value]) => value !== saved[key]);
+        if (changes.length)
+          void save(Object.fromEntries(changes)).then((worked) => worked && reset());
       }}
     >
       <SectionTitle>{t("sites.settings")}</SectionTitle>
       <p className="app-quiet">{t("sites.settings.lead")}</p>
       {site.settings.map((s) => (
-        <label key={s.key} className="app-field">
-          <span>
-            {s.name}
-            {s.required && !s.set ? ` (${t("sites.settings.required")})` : ""}
-          </span>
+        <Field
+          key={s.key}
+          label={`${s.name}${s.required && !s.set ? ` (${t("sites.settings.required")})` : ""}`}
+          hint={s.help}
+        >
           <input
             type={s.secret ? "password" : "text"}
             autoComplete={s.secret ? "new-password" : "off"}
             placeholder={s.secret && s.set ? t("sites.settings.kept") : ""}
-            value={values[s.key] ?? s.value}
-            onChange={(e) => setValues({ ...values, [s.key]: e.target.value })}
+            value={now[s.key] ?? ""}
+            onChange={(e) => setTyped({ ...typed, [s.key]: e.target.value })}
           />
-          {s.help && <small className="app-quiet">{s.help}</small>}
-        </label>
+        </Field>
       ))}
-      <ButtonRow>
-        <Button type="submit" disabled={busy || !Object.keys(values).length}>
-          {t(site.state === "offline" ? "sites.settings.save.offline" : "sites.settings.save")}
-        </Button>
-      </ButtonRow>
+      <SaveBar
+        draft={draft}
+        busy={busy}
+        texts={saveBarTexts(texts)}
+        mainLabel={t(
+          site.state === "offline" ? "sites.settings.save.offline" : "sites.settings.save",
+        )}
+      />
     </form>
   );
 }

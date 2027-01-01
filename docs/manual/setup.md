@@ -27,7 +27,7 @@ Forward the address to port `3000` of the container, with https. Three things to
 
 - **Large files:** the proxy has to let uploads of up to 50 MB through (nginx: `client_max_body_size 50m`).
 - **No cache for files:** leave **Cache Assets** in Nginx Proxy Manager off, or files of closed sites could be handed out without a sign-in.
-- **The address has to be the same** as in `DOMUSPAGINA_PUBLIC_URL`. Invitation links and the assistant's address are made from it.
+- **The address has to be the same** as in `DOMUSPAGINA_PUBLIC_URL`. Invitation links and the AI assistant's address are made from it.
 
 The example compose file opens the port only for the machine itself (`127.0.0.1`). If your proxy runs on another machine or in a container, put both into the same Docker network or change that line.
 
@@ -89,7 +89,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs.
+Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs. **Workbench → Versions** looks for a newer one when you press the button; it then asks GitHub, endoflife.date and npm.
 
 **When you require two-factor sign-in** and come from a version before 0.10.0: whoever has no second factor yet sets it up right after the update, also when signed in already. Only somebody who signed in before you switched the requirement on can go on until their next sign-in. An admin cannot be locked out: the page for setting it up lets them switch the requirement off for admins.
 

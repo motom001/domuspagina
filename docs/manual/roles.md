@@ -71,8 +71,8 @@ Before you do it, look at three things:
 2. **Best are sites that only show something.** All sites share one address with DomusPagina. If strangers can type something in and the site shows it without a check, their text can run as a program in your browser when you look at the site, and act with your sign-in. Forms for strangers need a site that shows such text only as text.
 3. **Leave the cache of the proxy off.** In Nginx Proxy Manager this is **Cache Assets**. It could hand out pictures and other files of closed sites without a sign-in.
 
-Only a person can switch this on, not the assistant. But the assistant can publish a new version of a site that is open already, and strangers see it at once.
+Only a person can switch this on, not the AI assistant. But the AI assistant can publish a new version of a site that is open already, and strangers see it at once.
 
 ## What a site learns about its visitor
 
-Every site you open can learn who you are: **name, e-mail address, roles** and whether you are signed in. That holds for all sites, also those from the assistant, so publish only sites you trust. Of people without sign-in a site only learns that they are not signed in. How a site reads it: [How a page is built](../sites.md#who-is-there).
+Every site you open can learn who you are: **name, e-mail address, roles** and whether you are signed in. That holds for all sites, also those from the AI assistant, so publish only sites you trust. Of people without sign-in a site only learns that they are not signed in. How a site reads it: [How a page is built](../sites.md#who-is-there).

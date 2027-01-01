@@ -3,6 +3,7 @@ import "@basis-app/ui/parts.css";
 import "@basis-app/ui/three-columns.css";
 import "@basis-app/ui/app-bar.css";
 import "@basis-app/ui/dialog.css";
+import "@basis-app/ui/picker.css";
 import "@basis-app/ui/setup.css";
 import "@basis-app/workbench/workbench.css";
 import "@basis-app/workbench/users.css";
@@ -13,6 +14,7 @@ import "@basis-app/workbench/maintenance.css";
 import "@basis-app/workbench/versions.css";
 import "@basis-app/workbench/health.css";
 import "@basis-app/workbench/account.css";
+import "@basis-app/workbench/ai-assistants.css";
 import "@basis-app/workbench/backup.css";
 import "./app.css";
 import { StrictMode } from "react";
@@ -25,6 +27,7 @@ import { SETUP } from "../shared/setup.ts";
 import { App, type Me } from "./App.tsx";
 import "./report.ts";
 import { Setup } from "./Setup.tsx";
+import { guardLinks } from "./unsaved.ts";
 import { version } from "./version.ts";
 
 // Every request of the page: a lost connection shows the bar on top, a lost sign-in the sign-in page.
@@ -50,6 +53,7 @@ async function openApp() {
   const router = createRouter({
     owns: (path) => path === "/" || /^\/workbench(\/|$)/u.test(path) || isAccountPage(path),
   });
+  guardLinks(router);
   router.start();
 
   const answer = await fetch("/api/account", { headers: { accept: "application/json" } });

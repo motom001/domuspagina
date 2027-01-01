@@ -18,7 +18,7 @@ Each page is a folder with files and, if it needs one, a small Node.js server wi
 - **Back with one click:** the last ten versions of every page stay.
 - **One sign-in for every page, and you choose who sees what:** roles decide who may open which page. For each page you also choose whether it is published at home, on the internet or both. It is open without sign-in only if you say so.
 - **All apps on one page:** after sign-in, everyone sees the published pages as tiles under “Apps”; each opens in a new tab. Admins find the Workbench beside it.
-- **An assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
+- **An AI assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
 
 **Manual:** <https://motom001.github.io/domuspagina/en/manual/>, also as files in [docs/manual](docs/manual/README.md). How a page is built: [docs/sites.md](docs/sites.md).
 
@@ -66,7 +66,7 @@ Open <http://localhost:3000> and set it up. To start over, delete the folder `.d
 | Folder     | Content                                                                                             |
 | ---------- | --------------------------------------------------------------------------------------------------- |
 | `shared/`  | Name, areas, texts in English and German, `site.json`                                               |
-| `server/`  | Accounts, versions, running pages, tools for the assistant                                          |
+| `server/`  | Accounts, versions, running pages, tools for the AI assistant                                       |
 | `src/`     | The work area and the Workbench in the browser                                                      |
 | `website/` | The website with the manual for GitHub Pages (`npm run website`)                                    |
 | `docs/`    | [Manual](docs/manual/README.md), [how a page is built](docs/sites.md), [personas](docs/personas.md) |

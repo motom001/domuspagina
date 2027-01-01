@@ -1,6 +1,6 @@
 /** The area "inbox": do new ZIP files go online at once, or are they shown first? One choice for all sites. */
 import { useEffect, useState } from "react";
-import { Facts, Notice, SectionTitle } from "@basis-app/ui";
+import { Facts, Field, Notice, SectionTitle, Segments } from "@basis-app/ui";
 import { PageHead, type Texts } from "@basis-app/workbench";
 import { INBOX_MODES, KEEP, type InboxMode } from "../shared/sites.ts";
 import { send } from "./api.ts";
@@ -34,23 +34,22 @@ export function InboxPage({ texts, narrow }: { readonly texts: Texts; readonly n
         {t("inbox.lead")}
       </PageHead>
       {mode && (
-        <fieldset className="app-choice" disabled={busy}>
-          <legend>{t("inbox.legend")}</legend>
-          {INBOX_MODES.map((m) => (
-            <label key={m}>
-              <input
-                type="radio"
-                name="inbox"
-                checked={mode === m}
-                onChange={() => void choose(m)}
-              />
-              <span>
-                <b>{t(`inbox.${m}`)}</b>
-                <small>{t(`inbox.${m}.hint`)}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <Field label={t("inbox.legend")} hint={t(`inbox.${mode}.hint`)}>
+          {(link) => (
+            <Segments
+              {...link}
+              large
+              stack
+              value={mode}
+              onChange={(next) => void choose(next)}
+              choices={INBOX_MODES.map((m) => ({
+                value: m,
+                label: t(`inbox.${m}`),
+                disabled: busy,
+              }))}
+            />
+          )}
+        </Field>
       )}
       {said && (
         <Notice tone={said === "saved" ? "good" : "bad"}>

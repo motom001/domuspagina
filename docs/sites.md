@@ -120,10 +120,10 @@ That is fine for a greeting. What nobody else may see has to be decided by the s
 
 All ways lead to the same place, and each makes a new version:
 
-1. **Workbench → Sites → Upload ZIP file.**
+1. **Workbench → Sites → + Upload ZIP file.**
 2. **Inbox:** put the ZIP file into `data/inbox`, for example over a network drive. DomusPagina puts it online as soon as it is complete, or shows it first, as chosen under **Workbench → Settings → Inbox**. **Workbench → Sites → Look for new versions** looks at once and says what it found.
 3. **Inbox folder:** put the folder itself there and press "Take over" in the Workbench.
-4. **Assistant:** `publish_files` sends only the changed files; `upload_link` gives an address for a whole ZIP file, good once and for ten minutes: `curl -T plants.zip "<link>"`.
+4. **AI assistant:** `publish_files` sends only the changed files; `upload_link` gives an address for a whole ZIP file, good once and for ten minutes: `curl -T plants.zip "<link>"`.
 
 Every step is in **Workbench → Log**: looked, found, loaded, online or refused, with the reason in the details.
 

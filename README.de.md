@@ -18,7 +18,7 @@ Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen
 - **Mit einem Klick zurück:** Die letzten zehn Fassungen jeder Seite bleiben.
 - **Eine Anmeldung für alle Seiten, und du bestimmst, wer was sieht:** Rollen legen fest, wer welche Seite öffnen darf. Für jede Seite wählst du auch, ob sie im Heimnetz, im Internet oder in beidem veröffentlicht ist. Ohne Anmeldung ist sie nur offen, wenn du es so einstellst.
 - **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
-- **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
+- **Ein KI-Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 
 **Handbuch:** <https://motom001.github.io/domuspagina/de/manual/>, auch als Dateien in [docs/manual](docs/manual/README.de.md). So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
 
@@ -66,7 +66,7 @@ npm run dev
 | Ordner     | Inhalt                                                                                                                 |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `shared/`  | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                                                            |
-| `server/`  | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                                                      |
+| `server/`  | Konten, Fassungen, laufende Seiten, Werkzeuge für den KI-Assistenten                                                   |
 | `src/`     | Die Arbeitsfläche „Anwendungen“ und die Werkbank im Browser                                                            |
 | `website/` | Die Webseite mit dem Handbuch für GitHub Pages (`npm run website`)                                                     |
 | `docs/`    | [Handbuch](docs/manual/README.de.md), [so ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |

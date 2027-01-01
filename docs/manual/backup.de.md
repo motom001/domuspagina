@@ -32,7 +32,7 @@ Danach entsteht gleich die erste Sicherung und wird zur Probe wiederhergestellt.
 
 Nicht drin sind der Server-Schlüssel (er steht auf dem Notfallblatt), der Eingangsordner `inbox` und das technische Protokoll.
 
-Jede Sicherung ist verschlüsselt. Die Seiten und der Assistent kommen an die Sicherungen nicht heran.
+Jede Sicherung ist verschlüsselt. Die Seiten und der KI-Assistent kommen an die Sicherungen nicht heran.
 
 ## Ob sie taugt
 

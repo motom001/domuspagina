@@ -8,7 +8,7 @@ const en = {
   "workbench.group.own": "Sites",
   "workbench.area.sites.name": "Sites",
   "workbench.area.sites.when": "publish, restart and go back to earlier versions",
-  "workbench.area.assistant.name": "Assistant",
+  "workbench.area.assistant.name": "AI assistants",
   "workbench.area.assistant.when": "the key for CustosHome",
   "workbench.area.backup.name": "Backup",
   "workbench.area.backup.when": "back up, check and restore accounts and sites",
@@ -67,9 +67,9 @@ const en = {
 
   "sites.lead":
     "Every site is a folder with files and, if it needs one, a small server. A new version replaces the old one only once it works.",
-  "sites.upload": "Upload ZIP file",
+  "sites.upload": "+ Upload ZIP file",
   "sites.uploading": "Uploading …",
-  "sites.empty": "No site yet. Upload a ZIP file or let the assistant publish one.",
+  "sites.empty": "No site yet. Upload a ZIP file or let an AI assistant publish one.",
   "sites.loading": "Loading …",
   "sites.failed": "That did not work. Please try again.",
   "sites.gone": "This site is no longer there.",
@@ -81,8 +81,6 @@ const en = {
   "sites.offline.text":
     "This site is offline. Nobody can open it, and new versions are only stored, until you put it online again.",
   "sites.remove": "Remove site",
-  "sites.remove.sure": "Remove for good",
-  "sites.cancel": "Cancel",
   "sites.state": "State",
   "sites.state.files": "ready",
   "sites.state.running": "running",
@@ -100,7 +98,7 @@ const en = {
   "sites.version": "Version",
   "sites.version.current": "in use",
   "sites.version.back": "Go back to this",
-  "sites.from.assistant": "from the assistant",
+  "sites.from.assistant": "from an AI assistant",
   "sites.from.link": "through an upload link",
   "sites.from.inbox": "from the inbox",
   "sites.from.person": "uploaded",
@@ -114,8 +112,8 @@ const en = {
     "starts the site with the current version and opens it again to everyone who may open it.",
   "sites.actions.remove":
     "deletes the site with all its versions and data. You are asked once more before that.",
-  "sites.remove.ask":
-    "Remove {name} for good? All versions and everything the site has saved are deleted.",
+  "sites.remove.ask": "Remove {name} for good?",
+  "sites.remove.text": "All versions and everything the site has saved are deleted.",
   "sites.settings.lead":
     "The site itself asks for these values. They stay when a new version comes or you go back.",
   "sites.versions.hint": "version {current} is in use, {count} kept",
@@ -136,7 +134,7 @@ const en = {
   "sites.inbox.publish": "Put it online at once",
   "sites.inbox.ask": "Show it first and wait",
   "sites.inbox.help":
-    "The choice for all sites is under Settings, Inbox. Changes by the assistant and uploads in the browser go online at once, unless the site is offline.",
+    "The choice for all sites is under Settings, Inbox. Changes by an AI assistant and uploads in the browser go online at once, unless the site is offline.",
   "sites.notice.waiting": "{name}: a new version is ready in the inbox.",
   "sites.notice.look": "Have a look",
   "inbox.lead":
@@ -158,15 +156,26 @@ const en = {
   "sites.log": "What the site wrote",
   "sites.log.empty": "Nothing yet.",
   "assistant.lead":
-    "With this key CustosHome passes the tools of DomusPagina on to the assistant. It can publish and restart sites and go back to earlier versions. It cannot read secret settings, take sites offline or remove them, or change where they are published and who may open them.",
+    "With the key, CustosHome passes the tools of DomusPagina on to an AI assistant. It can publish and restart sites and go back to earlier versions. It cannot read secret settings, take sites offline or remove them, or change where they are published and who may open them.",
+  "assistant.address": "Address for AI assistants",
+  "assistant.address.lead":
+    "CustosHome and AI assistants that connect directly reach DomusPagina here. Without the key nothing opens.",
+  "assistant.key": "Key",
+  "assistant.changes": "Changes",
   "assistant.none": "There is no key yet.",
   "assistant.made": "There is a key, made on",
   "assistant.asks": "DomusPagina asks before each change",
   "assistant.asks.help":
-    "Off for CustosHome: it asks you itself. Switch it on when an assistant connects directly. It then first gets a preview to show you, and changes something only with its second call.",
-  "assistant.create": "Create key",
-  "assistant.renew": "Create new key, the old one stops",
+    "Off for CustosHome: it asks you itself. Switch it on when an AI assistant connects directly. It then first gets a preview to show you, and changes something only with its second call.",
+  "assistant.create": "+ Key",
+  "assistant.renew": "Renew key",
+  "assistant.renew.ask": "Renew the key?",
+  "assistant.renew.text":
+    "The key in use stops at once. CustosHome reaches DomusPagina again only after you have entered the new one there.",
   "assistant.remove": "Remove key",
+  "assistant.remove.ask": "Remove the key?",
+  "assistant.remove.text":
+    "CustosHome and every AI assistant with this key no longer reach DomusPagina.",
   "assistant.fresh": "Your sign-in is a while ago. Confirm it is you, then click again.",
   "assistant.fresh.link": "Confirm it is you",
   "assistant.once":
@@ -198,7 +207,7 @@ const en = {
   "sites.found.waiting": "{file}: a new version of {name} is ready. You can put it online below.",
   "sites.found.folder": "The folder {file} is new. You can take it over below.",
   "workbench.log.module.sites": "Sites",
-  "workbench.log.module.assistant": "Assistant",
+  "workbench.log.module.assistant": "AI assistants",
 
   // What the log says (`server/events.ts`).
   "log.check": "Looking for new versions in the inbox",
@@ -245,14 +254,14 @@ const en = {
   "log.rescue-link": "Emergency access: a link to set a new password is in the file {file}",
   "log.rescue-refused": "Emergency access: the file {file} names no admin or not the right word",
   "log.rescue-failed": "Emergency access: the file {file} cannot be read or written",
-  "log.key-made": "A new key for the assistant was created",
-  "log.key-removed": "The key for the assistant was removed",
-  "log.assistant-asks": "DomusPagina asks before each change of the assistant",
-  "log.assistant-asks-not": "DomusPagina no longer asks before a change of the assistant",
-  "log.tool-asks": "The assistant wants to use {tool} and got a preview first",
-  "log.link-made": "The assistant got an upload link for {site}",
-  "log.tool-used": "The assistant used {tool}",
-  "log.tool-refused": "The assistant’s call {tool} was refused",
+  "log.key-made": "A new key for AI assistants was created",
+  "log.key-removed": "The key for AI assistants was removed",
+  "log.assistant-asks": "DomusPagina asks before each change of an AI assistant",
+  "log.assistant-asks-not": "DomusPagina no longer asks before a change of an AI assistant",
+  "log.tool-asks": "An AI assistant wants to use {tool} and got a preview first",
+  "log.link-made": "An AI assistant got an upload link for {site}",
+  "log.tool-used": "An AI assistant used {tool}",
+  "log.tool-refused": "The call {tool} of an AI assistant was refused",
   "workbench.area.roles.name": "Roles",
   "workbench.area.roles.when": "put users into roles, such as parents or kids",
   "workbench.area.rights.name": "Rights",
@@ -271,14 +280,14 @@ const en = {
     "Sites get this name and may go by it. If you change it, such a site may need a change too.",
   "roles.name.taken": "There is a role with this name already.",
   "roles.create": "Create role",
-  "roles.save": "Save name",
+  "roles.item": "role",
   "roles.people": "Who is in this role",
   "roles.people.none": "There are no users yet.",
   "roles.people.locked": "locked",
   "roles.remove": "Remove role",
-  "roles.remove.ask":
-    "Remove the role {name}? Whoever could open a site only through it can no longer open it. The users stay.",
-  "roles.remove.sure": "Remove role now",
+  "roles.remove.ask": "Remove the role {name}?",
+  "roles.remove.text":
+    "Whoever could open a site only through it can no longer open it. The users stay.",
   "roles.gone": "This role is no longer there.",
   "roles.matrix.lead":
     "Rows are the sites, columns the roles. Open a site to see its two ways: internal is at home, external is from the internet. A click on the site sets every way it is published on, a click below it only that one. It holds at once, for you too.",
@@ -374,7 +383,7 @@ const de: Record<keyof typeof en, string> = {
   "workbench.group.own": "Seiten",
   "workbench.area.sites.name": "Seiten",
   "workbench.area.sites.when": "veröffentlichen, neu starten, frühere Fassungen zurückholen",
-  "workbench.area.assistant.name": "Assistent",
+  "workbench.area.assistant.name": "KI-Assistenten",
   "workbench.area.assistant.when": "der Schlüssel für CustosHome",
   "workbench.area.backup.name": "Sicherung",
   "workbench.area.backup.when": "Konten und Seiten sichern, prüfen und zurückspielen",
@@ -437,10 +446,10 @@ const de: Record<keyof typeof en, string> = {
 
   "sites.lead":
     "Jede Seite ist ein Ordner mit Dateien und, wenn nötig, einem kleinen Server. Eine neue Fassung löst die alte erst ab, wenn sie läuft.",
-  "sites.upload": "ZIP-Datei hochladen",
+  "sites.upload": "+ ZIP-Datei hochladen",
   "sites.uploading": "Wird hochgeladen …",
   "sites.empty":
-    "Noch keine Seite. Lade eine ZIP-Datei hoch oder lass den Assistenten eine veröffentlichen.",
+    "Noch keine Seite. Lade eine ZIP-Datei hoch oder lass einen KI-Assistenten eine veröffentlichen.",
   "sites.loading": "Wird geladen …",
   "sites.failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
   "sites.gone": "Diese Seite gibt es nicht mehr.",
@@ -452,8 +461,6 @@ const de: Record<keyof typeof en, string> = {
   "sites.offline.text":
     "Diese Seite ist offline. Niemand kann sie öffnen, und neue Fassungen werden nur abgelegt, bis du sie wieder online stellst.",
   "sites.remove": "Seite entfernen",
-  "sites.remove.sure": "Endgültig entfernen",
-  "sites.cancel": "Abbrechen",
   "sites.state": "Zustand",
   "sites.state.files": "bereit",
   "sites.state.running": "läuft",
@@ -471,7 +478,7 @@ const de: Record<keyof typeof en, string> = {
   "sites.version": "Fassung",
   "sites.version.current": "aktuell",
   "sites.version.back": "Hierhin zurück",
-  "sites.from.assistant": "vom Assistenten",
+  "sites.from.assistant": "von einem KI-Assistenten",
   "sites.from.link": "über einen Upload-Link",
   "sites.from.inbox": "aus dem Eingang",
   "sites.from.person": "hochgeladen",
@@ -485,8 +492,8 @@ const de: Record<keyof typeof en, string> = {
     "startet die Seite mit der aktuellen Fassung und öffnet sie wieder für alle, die sie öffnen dürfen.",
   "sites.actions.remove":
     "löscht die Seite mit allen Fassungen und Daten. Vorher wirst du noch einmal gefragt.",
-  "sites.remove.ask":
-    "{name} endgültig entfernen? Alle Fassungen und alles, was die Seite gespeichert hat, werden gelöscht.",
+  "sites.remove.ask": "{name} endgültig entfernen?",
+  "sites.remove.text": "Alle Fassungen und alles, was die Seite gespeichert hat, werden gelöscht.",
   "sites.settings.lead":
     "Nach diesen Werten fragt die Seite selbst. Sie bleiben, wenn eine neue Fassung kommt oder du zurückgehst.",
   "sites.versions.hint": "Fassung {current} ist aktuell, {count} gespeichert",
@@ -507,7 +514,7 @@ const de: Record<keyof typeof en, string> = {
   "sites.inbox.publish": "Sofort online stellen",
   "sites.inbox.ask": "Erst anzeigen und warten",
   "sites.inbox.help":
-    "Was für alle Seiten gilt, steht unter Einstellungen, Eingang. Änderungen durch den Assistenten und das Hochladen im Browser gehen sofort online, außer die Seite ist offline.",
+    "Was für alle Seiten gilt, steht unter Einstellungen, Eingang. Änderungen durch einen KI-Assistenten und das Hochladen im Browser gehen sofort online, außer die Seite ist offline.",
   "sites.notice.waiting": "{name}: Im Eingang liegt eine neue Fassung bereit.",
   "sites.notice.look": "Ansehen",
   "inbox.lead":
@@ -529,15 +536,26 @@ const de: Record<keyof typeof en, string> = {
   "sites.log": "Was die Seite geschrieben hat",
   "sites.log.empty": "Noch nichts.",
   "assistant.lead":
-    "Mit diesem Schlüssel reicht CustosHome die Werkzeuge von DomusPagina an den Assistenten weiter. Er kann Seiten veröffentlichen, neu starten und frühere Fassungen zurückholen. Geheime Einstellungen lesen, Seiten offline nehmen oder entfernen oder ändern, wo sie veröffentlicht sind und wer sie öffnen darf, kann er nicht.",
+    "Mit dem Schlüssel reicht CustosHome die Werkzeuge von DomusPagina an einen KI-Assistenten weiter. Er kann Seiten veröffentlichen, neu starten und frühere Fassungen zurückholen. Geheime Einstellungen lesen, Seiten offline nehmen oder entfernen oder ändern, wo sie veröffentlicht sind und wer sie öffnen darf, kann er nicht.",
+  "assistant.address": "Adresse für KI-Assistenten",
+  "assistant.address.lead":
+    "Hier erreichen CustosHome und KI-Assistenten, die sich direkt verbinden, DomusPagina. Ohne den Schlüssel öffnet sich nichts.",
+  "assistant.key": "Schlüssel",
+  "assistant.changes": "Änderungen",
   "assistant.none": "Es gibt noch keinen Schlüssel.",
   "assistant.made": "Es gibt einen Schlüssel, angelegt am",
   "assistant.asks": "DomusPagina fragt vor jeder Änderung",
   "assistant.asks.help":
-    "Aus für CustosHome, denn das fragt dich selbst. Schalte es ein, wenn sich ein Assistent direkt verbindet. Er bekommt dann erst eine Vorschau, die er dir zeigen soll, und ändert erst mit dem zweiten Aufruf etwas.",
-  "assistant.create": "Schlüssel anlegen",
-  "assistant.renew": "Neuen Schlüssel anlegen, der alte gilt nicht mehr",
+    "Aus für CustosHome, denn das fragt dich selbst. Schalte es ein, wenn sich ein KI-Assistent direkt verbindet. Er bekommt dann erst eine Vorschau, die er dir zeigen soll, und ändert erst mit dem zweiten Aufruf etwas.",
+  "assistant.create": "+ Schlüssel",
+  "assistant.renew": "Schlüssel erneuern",
+  "assistant.renew.ask": "Den Schlüssel erneuern?",
+  "assistant.renew.text":
+    "Der bisherige Schlüssel gilt sofort nicht mehr. CustosHome erreicht DomusPagina erst wieder, wenn du dort den neuen eingetragen hast.",
   "assistant.remove": "Schlüssel entfernen",
+  "assistant.remove.ask": "Den Schlüssel entfernen?",
+  "assistant.remove.text":
+    "CustosHome und jeder KI-Assistent mit diesem Schlüssel erreichen DomusPagina nicht mehr.",
   "assistant.fresh":
     "Deine Anmeldung ist schon eine Weile her. Bestätige, dass du es bist, und klicke dann noch einmal.",
   "assistant.fresh.link": "Bestätigen, dass du es bist",
@@ -571,7 +589,7 @@ const de: Record<keyof typeof en, string> = {
     "{file}: Eine neue Fassung von {name} liegt bereit. Du kannst sie unten online stellen.",
   "sites.found.folder": "Der Ordner {file} ist neu. Du kannst ihn unten übernehmen.",
   "workbench.log.module.sites": "Seiten",
-  "workbench.log.module.assistant": "Assistent",
+  "workbench.log.module.assistant": "KI-Assistenten",
 
   // What the log says (`server/events.ts`).
   "log.check": "Suche im Eingang nach neuen Fassungen",
@@ -620,14 +638,14 @@ const de: Record<keyof typeof en, string> = {
   "log.rescue-refused":
     "Notfallzugang: In der Datei {file} steht kein Admin oder nicht das richtige Wort",
   "log.rescue-failed": "Notfallzugang: Die Datei {file} lässt sich nicht lesen oder beschreiben",
-  "log.key-made": "Neuer Schlüssel für den Assistenten angelegt",
-  "log.key-removed": "Schlüssel für den Assistenten entfernt",
-  "log.assistant-asks": "DomusPagina fragt vor jeder Änderung des Assistenten",
-  "log.assistant-asks-not": "DomusPagina fragt nicht mehr vor einer Änderung des Assistenten",
-  "log.tool-asks": "Der Assistent möchte {tool} benutzen und hat erst eine Vorschau bekommen",
-  "log.link-made": "Der Assistent hat einen Upload-Link für {site} bekommen",
-  "log.tool-used": "Der Assistent hat {tool} benutzt",
-  "log.tool-refused": "Der Aufruf {tool} des Assistenten wurde abgelehnt",
+  "log.key-made": "Neuer Schlüssel für KI-Assistenten angelegt",
+  "log.key-removed": "Schlüssel für KI-Assistenten entfernt",
+  "log.assistant-asks": "DomusPagina fragt vor jeder Änderung eines KI-Assistenten",
+  "log.assistant-asks-not": "DomusPagina fragt nicht mehr vor einer Änderung eines KI-Assistenten",
+  "log.tool-asks": "Ein KI-Assistent möchte {tool} benutzen und hat erst eine Vorschau bekommen",
+  "log.link-made": "Ein KI-Assistent hat einen Upload-Link für {site} bekommen",
+  "log.tool-used": "Ein KI-Assistent hat {tool} benutzt",
+  "log.tool-refused": "Der Aufruf {tool} eines KI-Assistenten wurde abgelehnt",
   "workbench.area.roles.name": "Rollen",
   "workbench.area.roles.when": "Benutzer in Rollen einteilen, etwa Eltern oder Kinder",
   "workbench.area.rights.name": "Berechtigungen",
@@ -646,14 +664,14 @@ const de: Record<keyof typeof en, string> = {
     "Seiten bekommen diesen Namen und können sich danach richten. Änderst du ihn, muss eine solche Seite vielleicht angepasst werden.",
   "roles.name.taken": "Eine Rolle mit diesem Namen gibt es schon.",
   "roles.create": "Rolle anlegen",
-  "roles.save": "Namen speichern",
+  "roles.item": "Rolle",
   "roles.people": "Wer in dieser Rolle ist",
   "roles.people.none": "Es gibt noch keine Benutzer.",
   "roles.people.locked": "gesperrt",
   "roles.remove": "Rolle entfernen",
-  "roles.remove.ask":
-    "Die Rolle {name} entfernen? Wer eine Seite nur durch sie öffnen durfte, kann sie dann nicht mehr öffnen. Die Benutzer bleiben.",
-  "roles.remove.sure": "Rolle jetzt entfernen",
+  "roles.remove.ask": "Die Rolle {name} entfernen?",
+  "roles.remove.text":
+    "Wer eine Seite nur durch sie öffnen durfte, kann sie dann nicht mehr öffnen. Die Benutzer bleiben.",
   "roles.gone": "Diese Rolle gibt es nicht mehr.",
   "roles.matrix.lead":
     "Zeilen sind die Seiten, Spalten die Rollen. Klapp eine Seite auf, dann siehst du ihre zwei Wege: intern ist das Heimnetz, extern das Internet. Ein Klick auf die Seite setzt alle Wege, auf denen sie veröffentlicht ist, ein Klick darunter nur den einen. Das gilt sofort, auch für dich selbst.",

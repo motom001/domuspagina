@@ -41,7 +41,7 @@ Compress the folder: on Windows right-click → **Compress to ZIP file**, on a M
 
 ## 3. Upload it
 
-Open **Workbench → Sites → Upload ZIP file** and pick the file. A moment later the site is in the list, and everyone with an account sees the tile **Bin calendar** under **Apps**. It opens at home; for the way there is the switch [Publish externally](roles.md#internal-and-external).
+Open **Workbench → Sites → + Upload ZIP file** and pick the file. A moment later the site is in the list, and everyone with an account sees the tile **Bin calendar** under **Apps**. It opens at home; for the way there is the switch [Publish externally](roles.md#internal-and-external).
 
 ![The area Sites in the Workbench, with a site open](images/sites-en.png)
 

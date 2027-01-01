@@ -8,13 +8,13 @@ Jeder Weg legt eine neue Fassung an. Hat die Seite einen Server, übernimmt die 
 
 ## Drei Wege für Menschen
 
-**Im Browser.** **Werkbank → Seiten → ZIP-Datei hochladen.** Der schnellste Weg für eine einzelne Datei.
+**Im Browser.** **Werkbank → Seiten → + ZIP-Datei hochladen.** Der schnellste Weg für eine einzelne Datei.
 
 **Über den Eingangsordner.** Leg die ZIP-Datei in den Ordner `data/inbox`, zum Beispiel über ein Netzlaufwerk. DomusPagina schaut alle paar Sekunden nach und stellt die Datei online, sobald sie vollständig kopiert ist, oder zeigt sie erst an und wartet: [Du hast die Wahl](#sofort-oder-erst-anzeigen). Danach liegt sie in `inbox/done`, oder in `inbox/failed` mit einer Textdatei daneben, in der der Grund steht.
 
 **Als Ordner im Eingang.** Leg den Ordner selbst hinein. Ein Ordner wird nie von selbst übernommen: Drück in der Werkbank unter **Seiten** auf **Übernehmen**.
 
-Ein Assistent hat zwei weitere Wege: [Der Assistent](assistant.de.md).
+Ein KI-Assistent hat zwei weitere Wege: [KI-Assistenten](assistant.de.md).
 
 ## Sofort oder erst anzeigen
 
@@ -27,7 +27,7 @@ Ein Assistent hat zwei weitere Wege: [Der Assistent](assistant.de.md).
 
 Jede Seite kann eine eigene Wahl haben: Öffne sie unter **Seiten** und wähle bei **Neue Fassungen aus dem Eingang**. Stellst du auf „sofort“ um, gehen auch wartende Dateien online. Warten mehrere Dateien für eine Seite, gehen sie von der ältesten bis zur neuesten online.
 
-Eine kaputte ZIP-Datei wird in beiden Fällen sofort abgelehnt. Was der Assistent veröffentlicht und was du im Browser hochlädst, geht sofort online, außer die Seite ist [offline](#neu-starten-offline-nehmen-und-entfernen).
+Eine kaputte ZIP-Datei wird in beiden Fällen sofort abgelehnt. Was der KI-Assistent veröffentlicht und was du im Browser hochlädst, geht sofort online, außer die Seite ist [offline](#neu-starten-offline-nehmen-und-entfernen).
 
 ## Nach neuen Fassungen suchen
 
@@ -55,7 +55,7 @@ Braucht eine Seite eine Adresse oder einen Schlüssel, hat sie in der Werkbank d
 - **Offline nehmen** hält die Seite an, ohne etwas zu löschen. Sie verschwindet unter den Anwendungen, und ihre Adresse öffnet sich für niemanden, auch nicht für dich und nicht ohne Anmeldung. Fassungen, Daten, Einstellungen und Berechtigungen bleiben. **Online stellen** holt sie zurück.
 - **Seite entfernen** löscht sie **endgültig, mit allen Fassungen und Daten**. Die Werkbank fragt vorher noch einmal nach.
 
-Eine Seite, die offline ist, bleibt es auch, wenn DomusPagina neu startet. Neue Fassungen aus dem Eingang, vom Hochladen oder vom Assistenten werden nur abgelegt; online stellen kann der Assistent sie nicht. **Online stellen** startet dann die aktuelle Fassung. Startet sie nicht, bleibt die Seite offline, und auf ihrer Seite steht der Grund. Willst du lieber eine ältere Fassung, drück vorher auf **Hierhin zurück**.
+Eine Seite, die offline ist, bleibt es auch, wenn DomusPagina neu startet. Neue Fassungen aus dem Eingang, vom Hochladen oder vom KI-Assistenten werden nur abgelegt; online stellen kann der KI-Assistent sie nicht. **Online stellen** startet dann die aktuelle Fassung. Startet sie nicht, bleibt die Seite offline, und auf ihrer Seite steht der Grund. Willst du lieber eine ältere Fassung, drück vorher auf **Hierhin zurück**.
 
 Wartet im Eingang eine ZIP-Datei für eine Seite, die offline ist, heißt ihr Knopf **Übernehmen** statt **Online stellen**: Er legt die Fassung ab, und die Seite bleibt offline.
 

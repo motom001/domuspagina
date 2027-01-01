@@ -27,7 +27,7 @@ Leite die Adresse mit https auf Port `3000` des Containers. Achte auf drei Dinge
 
 - **Große Dateien:** Der Proxy muss Uploads bis 50 MB durchlassen (nginx: `client_max_body_size 50m`).
 - **Kein Zwischenspeicher für Dateien:** Lass **Cache Assets** im Nginx Proxy Manager aus, sonst könnten Dateien geschlossener Seiten ohne Anmeldung herausgegeben werden.
-- **Die Adresse muss dieselbe sein** wie in `DOMUSPAGINA_PUBLIC_URL`. Aus ihr entstehen Einladungslinks und die Adresse für den Assistenten.
+- **Die Adresse muss dieselbe sein** wie in `DOMUSPAGINA_PUBLIC_URL`. Aus ihr entstehen Einladungslinks und die Adresse für den KI-Assistenten.
 
 Die Compose-Datei im Beispiel öffnet den Port nur für den Rechner selbst (`127.0.0.1`). Läuft dein Proxy auf einem anderen Rechner oder in einem Container, nimm beide in dasselbe Docker-Netz oder ändere diese Zeile.
 
@@ -89,7 +89,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar. Offene Seiten von DomusPagina zeigen oben einen Balken, solange der Server weg ist, und einen mit **Seite neu laden**, sobald die neue Version läuft.
+Seiten und Konten bleiben in `data`. Während der Container neu startet, sind die Seiten einen Moment lang nicht erreichbar. Offene Seiten von DomusPagina zeigen oben einen Balken, solange der Server weg ist, und einen mit **Seite neu laden**, sobald die neue Version läuft. **Werkbank → Versionen** sucht auf Knopfdruck nach einer neueren; dafür fragt es GitHub, endoflife.date und npm.
 
 **Wenn du die Zwei-Faktor-Anmeldung verlangst** und von einer Version vor 0.10.0 kommst: Wer noch keinen zweiten Faktor hat, richtet ihn gleich nach dem Update ein, auch wenn er gerade angemeldet ist. Weiterarbeiten bis zur nächsten Anmeldung kann nur, wer sich angemeldet hat, bevor du die Pflicht eingeschaltet hast. Ein Admin kann sich dabei nicht aussperren: Auf der Seite zum Einrichten kann er die Pflicht für Admins wieder ausschalten.
 
