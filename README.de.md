@@ -30,8 +30,9 @@ Nimm [docker-compose.yml](docker-compose.yml), trage bei `DOMUSPAGINA_PUBLIC_URL
 
 ```sh
 docker compose up -d
-docker compose logs domuspagina   # zeigt einmal die erste Anmeldung
 ```
+
+Öffne gleich danach die Adresse und richte DomusPagina ein: Wer sie zuerst öffnet, wird Admin.
 
 Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. Verschlüsselte Sicherungen macht DomusPagina selbst, in den Ordner `backup`: [Sichern und wiederherstellen](docs/manual/backup.de.md). Der Container findet selbst heraus, wem der Ordner gehört, und läuft als dieser Benutzer.
 
@@ -49,7 +50,6 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | `INBOX_DIR`   | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                                  |
 | `BACKUP_DIR`  | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen                         |
 | `PUBLIC_URL`  | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy            |
-| `ADMIN_EMAIL` | `admin@example.org`                 | Das erste Konto, beim ersten Start angelegt                            |
 | `TRUST_PROXY` | `auto`                              | Wessen `X-Forwarded-For` zählt                                         |
 
 ## Ohne Docker ausprobieren
@@ -59,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur einmal gezeigt wird. Um neu anzufangen, lösche den Ordner `.data`.
+Öffne <http://localhost:3000> und richte es ein. Um neu anzufangen, lösche den Ordner `.data`.
 
 ## Was ist wo
 

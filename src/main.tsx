@@ -3,6 +3,7 @@ import "@basis-app/ui/parts.css";
 import "@basis-app/ui/three-columns.css";
 import "@basis-app/ui/app-bar.css";
 import "@basis-app/ui/dialog.css";
+import "@basis-app/ui/setup.css";
 import "@basis-app/workbench/workbench.css";
 import "@basis-app/workbench/users.css";
 import "@basis-app/workbench/log.css";
@@ -15,8 +16,10 @@ import { createRoot } from "react-dom/client";
 import { browserReachability, signInFetch, watchedFetch, watchPage } from "@basis-app/ui";
 import { applyFontSize, createRouter, readFontSize } from "@basis-app/workbench";
 import { isAccountPage } from "../shared/account.ts";
-import { STORAGE_PREFIX } from "../shared/app.ts";
+import { APP, STORAGE_PREFIX } from "../shared/app.ts";
+import { SETUP } from "../shared/setup.ts";
 import { App, type Me } from "./App.tsx";
+import { Setup } from "./Setup.tsx";
 import { version } from "./version.ts";
 
 // Every request of the page: a lost connection shows the bar on top, a lost sign-in the sign-in page.
@@ -27,17 +30,28 @@ watchPage(reachability);
 // The font size chosen under "My account" on this device.
 applyFontSize(readFontSize(STORAGE_PREFIX));
 
-// The work area, the Workbench and "My account" are pages in the browser; the rest comes from the server.
-const router = createRouter({
-  owns: (path) => path === "/" || /^\/workbench(\/|$)/u.test(path) || isAccountPage(path),
-});
-router.start();
+const root = createRoot(document.getElementById("root") as HTMLElement);
+if (location.pathname === SETUP) {
+  document.title = APP.name;
+  root.render(
+    <StrictMode>
+      <Setup />
+    </StrictMode>,
+  );
+} else await openApp();
 
-const answer = await fetch("/api/account", { headers: { accept: "application/json" } });
-// Not signed in: `signInFetch` is on its way to the sign-in page already.
-if (answer.ok) {
+async function openApp() {
+  // The work area, the Workbench and "My account" are pages in the browser; the rest comes from the server.
+  const router = createRouter({
+    owns: (path) => path === "/" || /^\/workbench(\/|$)/u.test(path) || isAccountPage(path),
+  });
+  router.start();
+
+  const answer = await fetch("/api/account", { headers: { accept: "application/json" } });
+  // Not signed in: `signInFetch` is on its way to the sign-in page already.
+  if (!answer.ok) return;
   const me = (await answer.json()) as Me;
-  createRoot(document.getElementById("root") as HTMLElement).render(
+  root.render(
     <StrictMode>
       <App router={router} reachability={reachability} me={me} />
     </StrictMode>,
