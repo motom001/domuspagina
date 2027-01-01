@@ -56,7 +56,23 @@ createServer((request, response) => {
 - **`SITE_PORT`**: Hier zuhören. Der Server muss binnen 20 Sekunden antworten, dann übernimmt die neue Fassung.
 - **`SITE_DATA`**: Der einzige Ordner, in den er schreiben darf. Er bleibt, wenn eine neue Fassung kommt.
 - **`x-site-base`**: Eine Kopfzeile jeder Anfrage mit der Adresse der Seite, etwa `/s/plants/`. Wer gerade da ist, steht in [weiteren Kopfzeilen](#wer-gerade-da-ist).
-- Pakete werden nicht installiert: Was du brauchst, gehört in die ZIP-Datei. Nativer Code und andere Programme laufen nicht. Jeder Server hat 256 MB Speicher.
+- Pakete werden nicht installiert: Was du brauchst, gehört in die ZIP-Datei. Nativer Code und andere Programme laufen nicht. Für jeden Server gelten [Grenzen](#grenzen-eines-servers).
+
+## Grenzen eines Servers
+
+Sie sind weit genug für jede Seite, die funktioniert. Eine fehlerhafte Seite hindern sie daran, alles andere zu bremsen oder den Speicherplatz zu füllen.
+
+| Was                | Grenze                                                                                         | Wenn sie erreicht ist                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Arbeitsspeicher    | 256 MB                                                                                         | Der Server endet und startet neu                                                              |
+| CPU                | Fünf Minuten Volllast ohne Pause; DomusPagina hat immer Vorrang                                | Der Server wird angehalten und startet nach fünf Minuten neu                                  |
+| Start              | 20 Sekunden bis zur ersten Antwort                                                             | Die Fassung geht nicht online, die vorherige bleibt                                           |
+| Antwort            | Zwei Minuten bis zu ihrem Beginn; danach darf sie weiterlaufen, etwa für Live-Werte oder Video | Der Besucher bekommt den Fehler 504                                                           |
+| Datenordner        | 1024 MB und 20.000 Dateien; eine andere Größe setzt `DOMUSPAGINA_SITE_DATA_MB`                 | Der Server steht, bis ein Mensch den Ordner leert oder mehr erlaubt und die Seite neu startet |
+| Eine Datei         | So groß, wie der ganze Datenordner sein darf                                                   | Das Schreiben scheitert mit `EFBIG`                                                           |
+| Gleichzeitig offen | 1024 Dateien und Verbindungen                                                                  | Jede weitere scheitert mit `EMFILE`                                                           |
+
+Welche Grenze es war, steht unter **Was die Seite geschrieben hat** und im Protokoll der Werkbank.
 
 ## Wer gerade da ist
 

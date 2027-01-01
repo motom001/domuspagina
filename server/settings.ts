@@ -13,6 +13,12 @@ export function readHomePort(value: string | undefined, taken: number): number |
     : null;
 }
 
+/** A value that is no whole number of MB counts as not set. */
+export function readMb(value: string | undefined, usual: number): number {
+  const wanted = Number(value);
+  return Number.isInteger(wanted) && wanted > 0 ? wanted : usual;
+}
+
 /** PORT: default 3000. The one the reverse proxy forwards to. */
 export const port = Number(setting("PORT") ?? 3000);
 /**
@@ -42,6 +48,8 @@ export const adminEmail = setting("ADMIN_EMAIL") ?? "admin@example.org";
 export const sitesDir = resolve(setting("SITES_DIR") ?? `${dataDir}/sites`);
 /** INBOX_DIR: where new ZIP files are dropped; default `inbox` in the data folder. */
 export const inboxDir = resolve(setting("INBOX_DIR") ?? `${dataDir}/inbox`);
+/** SITE_DATA_MB: how much a site may keep in its data folder, in MB; default 1024. */
+export const siteDataMb = readMb(setting("SITE_DATA_MB"), 1024);
 /**
  * BACKUP_DIR: where the backups go; `/backup` in the image, otherwise `backups` in the data folder. It never lies in
  * the folder of the sites.

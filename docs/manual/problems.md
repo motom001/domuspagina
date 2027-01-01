@@ -35,6 +35,13 @@ If there was a version before, it stays online in the meantime. Open **What the 
 - **It may not read or write something:** a site reads only its own files and writes only to the folder in `SITE_DATA`.
 - **A package is missing:** nothing is installed. What the server needs has to be in the ZIP file.
 
+## The site was stopped
+
+Then it went over one of its [limits](../sites.md#limits-of-a-server). **What the site wrote** says which one.
+
+- **It kept the CPU busy:** mostly an endless loop. It starts again by itself after a few minutes. If it happens again, go back to the version before.
+- **Its data folder holds too much:** clear `data/sites/<id>/data`, or allow more with `DOMUSPAGINA_SITE_DATA_MB`. Then press **Restart**.
+
 ## The page opens, but without pictures or styles
 
 The addresses start with `/`. Write them relative: `style.css` instead of `/style.css`.

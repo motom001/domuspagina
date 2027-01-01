@@ -61,4 +61,4 @@ Wartet im Eingang eine ZIP-Datei für eine Seite, die offline ist, heißt ihr Kn
 
 ## Grenzen
 
-Eine ZIP-Datei darf 50 MB groß sein, entpackt 100 MB und 2.000 Dateien. Der Server einer Seite hat 256 MB Speicher und beim Start 20 Sekunden Zeit zu antworten.
+Eine ZIP-Datei darf 50 MB groß sein, entpackt 100 MB und 2.000 Dateien. Für den Server einer Seite gelten Grenzen bei Arbeitsspeicher, CPU, Zeit und Daten: [Grenzen eines Servers](../sites.de.md#grenzen-eines-servers).
