@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      released: ${{ steps.please.outputs.release_created }}
+      released: ${{ steps.commit.outputs.released }}
     steps:
       - name: Token
         env:
@@ -49,7 +49,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           PR_JSON: ${{ steps.please.outputs.pr }}
-        run: gh pr merge "$(jq -r .number <<<"$PR_JSON")" --repo "$GITHUB_REPOSITORY" --auto --squash
+        # GitHub turns auto-merge off a moment after release-please has pushed to an open release pull request.
+        # Turned on before that, it would be lost again.
+        run: |
+          sleep 15
+          gh pr merge "$(jq -r .number <<<"$PR_JSON")" --repo "$GITHUB_REPOSITORY" --auto --squash
+      # Not "did this run make the release": when two merges come close together, the run of the one before makes it,
+      # and its commit still carries the old version. The image belongs to the commit the tag points to. Started by
+      # hand on a tag, this workflow builds the image of that release again.
+      - name: Is this commit a release?
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw+json" | jq -r .version)
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version" | jq -r --arg ref "refs/tags/v$version" '.[] | select(.ref == $ref) | .object.sha')
+          echo "v$version is at ${tagged:-no commit}, this is $GITHUB_SHA"
+          if [ "$tagged" = "$GITHUB_SHA" ]; then released=true; else released=false; fi
+          echo "released=$released" >> "$GITHUB_OUTPUT"
 
   image:
     name: Image
