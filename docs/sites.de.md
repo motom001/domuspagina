@@ -76,7 +76,7 @@ Welche Grenze es war, steht unter **Was die Seite geschrieben hat** und im Proto
 
 ## Wer gerade da ist
 
-Wer eine Seite öffnen darf, legt ein Mensch in der Werkbank fest ([Rollen und Berechtigungen](manual/roles.de.md)). DomusPagina prüft das vor jeder Anfrage, bei Dateien wie beim Server. Die Seite braucht also keine eigene Anmeldung. Will sie verschiedenen Menschen Verschiedenes zeigen oder erlauben, kann sie erfahren, wer da ist.
+Wo eine Seite veröffentlicht ist, nur im Heimnetz oder auch von außen, und wer sie öffnen darf, legt ein Mensch in der Werkbank fest ([Rollen und Berechtigungen](manual/roles.de.md)). DomusPagina prüft das vor jeder Anfrage, bei Dateien wie beim Server. Die Seite braucht also keine eigene Anmeldung. Will sie verschiedenen Menschen Verschiedenes zeigen oder erlauben, kann sie erfahren, wer da ist.
 
 **Der Server** findet es in den Kopfzeilen jeder Anfrage. Kopfzeilen mit diesen Namen, die von außen kommen, entfernt DomusPagina.
 
@@ -135,4 +135,4 @@ Der Server einer Seite läuft als eigener Prozess hinter dem Rechtemodell von No
 
 Das schützt vor Versehen, nicht vor bösem Code: Alle Seiten teilen sich eine Adresse. Das Skript einer Seite könnte also eine andere Seite oder DomusPagina selbst im Namen des Menschen aufrufen, der sie gerade ansieht. Auch die Rollen schützen davor nicht. **Veröffentliche nur Seiten, deren Code du vertraust.**
 
-Eine Website unter einer anderen Adresse, auch unter einem anderen Port desselben Servers, kann nichts im Namen eines angemeldeten Menschen ändern: DomusPagina nimmt Änderungen nur von der eigenen Adresse an. Dasselbe gilt für die Seiten am Heimnetz-Port.
+Eine Website unter einer anderen Adresse, auch unter einem anderen Port desselben Servers, kann nichts im Namen eines angemeldeten Menschen ändern: DomusPagina nimmt Änderungen nur von der eigenen Adresse an. Der Port für das Heimnetz zählt dabei als eigene Adresse.

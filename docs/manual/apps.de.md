@@ -13,16 +13,19 @@ Für alle, die die Seiten des Zuhauses benutzen. Du brauchst die Adresse eures D
 
 Nach der Anmeldung stehen alle Anwendungen, die für dich offen sind, als Kacheln da. Tipp eine an: Sie öffnet sich in einem neuen Tab, die Kacheln bleiben dahinter offen. Neue Anwendungen erscheinen von selbst, du musst nichts neu laden.
 
+Auf jeder Kachel steht, wo sich die Anwendung öffnet: **Intern** heißt zu Hause, **Extern** heißt auch unterwegs. Links, am Handy über den Kacheln, kannst du dir nur die einen oder die anderen zeigen lassen.
+
 <img src="images/apps-phone-de.png" width="300" alt="Die Anwendungen am Handy, untereinander">
 
 Lässt sich eine Kachel nicht öffnen, steht der Grund darauf:
 
-| Auf der Kachel           | Was es heißt                                                  |
-| ------------------------ | ------------------------------------------------------------- |
-| **startet**              | Einen Moment noch, sie ist gleich so weit.                    |
-| **Einstellungen fehlen** | Ein Admin muss noch etwas eintragen.                          |
-| **startet nicht**        | Etwas ist kaputt. Sag dem Menschen Bescheid, der es betreibt. |
-| **angehalten**           | Sie läuft gerade nicht. Ein Admin kann sie neu starten.       |
+| Auf der Kachel                  | Was es heißt                                                  |
+| ------------------------------- | ------------------------------------------------------------- |
+| **startet**                     | Einen Moment noch, sie ist gleich so weit.                    |
+| **Einstellungen fehlen**        | Ein Admin muss noch etwas eintragen.                          |
+| **startet nicht**               | Etwas ist kaputt. Sag dem Menschen Bescheid, der es betreibt. |
+| **öffnet sich nur im Heimnetz** | Nimm die Adresse für das Heimnetz, wenn du dort bist.         |
+| **angehalten**                  | Sie läuft gerade nicht. Ein Admin kann sie neu starten.       |
 
 Ist eine Kachel verschwunden? Dann wurde die Anwendung offline genommen oder ist nicht mehr für dich offen. Ein Admin weiß mehr.
 

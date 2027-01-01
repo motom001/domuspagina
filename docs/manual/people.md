@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](people.de.md)
 
-Everyone with an account sees the apps that are open to them, at first all of them. To show an app to some people only, or to everybody without sign-in, see [Roles and rights](roles.md). Only people with the right to manage see the Workbench.
+Everyone with an account sees the apps that are open to them, at first all of them at home. To show an app to some people only, from outside too, or to everybody without sign-in, see [Roles and rights](roles.md). Only people with the right to manage see the Workbench.
 
 ![The area Users in the Workbench](images/people-en.png)
 
@@ -50,7 +50,7 @@ A passkey is a sign-in with fingerprint, face or the PIN of the device, without 
 **Workbench → Sign-in protection** has everything in one place:
 
 - **Failed tries:** after how many wrong passwords a sign-in is locked, and for how long. Addresses you enter under **Never lock** are left out.
-- **Two-factor sign-in and passkeys:** whether you require them of everyone who may manage, or of everyone else too. Whoever has none yet sets it up at the next sign-in.
+- **Two-factor sign-in and passkeys:** whether you require them of everyone who may manage, or of everyone else too. Whoever has none yet sets it up at the next sign-in, before anything else opens; who is signed in already can go on until then. You cannot lock yourself out: the page for setting it up lets an admin switch the requirement off for admins.
 - **Sign-in through a provider:** if you run a service such as Authentik or Keycloak at home, people can sign in through it (OpenID Connect).
 - **Locked sign-ins:** who is locked right now. **Unlock** lets them try again at once.
 

@@ -33,10 +33,12 @@ The example compose file opens the port only for the machine itself (`127.0.0.1`
 
 ## The port for your home network
 
-Port `3001` is for sites that should open [without sign-in at home only](roles.md#open-a-site-at-home-only), for example on a tablet in the hallway. It serves these sites and nothing else: no sign-in, no Workbench. As long as you have not opened a site there, it shows none.
+Port `3001` is the way in from home. It shows the same as port `3000`, with the same accounts; the port only decides whether a visit counts as [internal or external](roles.md#internal-and-external). A new site opens on port `3001` at first, and through the reverse proxy only once you publish it externally.
 
-- **Open it at home:** remove the `#` in front of `"3001:3001"` in the compose file. If the container has an address of its own in your network, there is nothing to do.
+- **Open it at home:** the example compose file does so with `"3001:3001"`. If the container has an address of its own in your network, there is nothing to do. The address is then `http://<address of DomusPagina at home>:3001`.
 - **Never forward it to the internet,** neither in the router nor in the reverse proxy. The proxy only gets port `3000`.
+- **Without a certificate** everything goes through your network unencrypted, passwords too. If you do not trust everybody in it, [switch https on](#another-port-and-https-at-home).
+- **You want only one port?** Set `DOMUSPAGINA_HOME_PORT` to `off`. Every visit then counts as external, and you publish each new site externally by hand.
 
 DomusPagina goes by the port a request arrives at, not by what the request says about itself. As a second lock it refuses on port `3001` whatever comes from an address outside the home network, or carries the marks of a proxy, and names it in the log. A forward that hides both, such as a stream in Nginx Proxy Manager, cannot be noticed.
 
@@ -68,10 +70,10 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | -------------- | ----------------------- | --------------------------------------------------------------------------------- |
 | `PUBLIC_URL`   | `http://localhost:3000` | The address people use                                                            |
 | `PORT`         | `3000`                  | The port for the reverse proxy                                                    |
-| `HOME_PORT`    | `3001`                  | The port for sites open at home only, `off` for none                              |
+| `HOME_PORT`    | `3001`                  | The port for the home network, `off` for none                                     |
 | `HOME_CERT`    | none                    | File with the certificate for that port; with it, https only                      |
 | `HOME_KEY`     | none                    | File with its private key                                                         |
-| `HOME_URL`     | none                    | The address of that port, only to show it                                         |
+| `HOME_URL`     | none                    | The address of that port, for links from outside                                  |
 | `DATA_DIR`     | `/data`                 | Database, server key, sites                                                       |
 | `SITES_DIR`    | `sites` in the data     | The sites with their versions and data                                            |
 | `SITE_DATA_MB` | `1024`                  | How many MB a site may keep in its data folder                                    |
@@ -88,6 +90,8 @@ docker compose up -d
 ```
 
 Your sites and accounts stay in `data`. Sites are not reachable for a moment while the container restarts. Open pages of DomusPagina show a bar at the top while the server is away, and one with **Reload page** once the new version runs.
+
+**When you require two-factor sign-in** and come from a version before 0.10.0: whoever has no second factor yet sets it up right after the update, also when signed in already. Only somebody who signed in before you switched the requirement on can go on until their next sign-in. An admin cannot be locked out: the page for setting it up lets them switch the requirement off for admins.
 
 ## Back up
 

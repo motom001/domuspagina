@@ -106,6 +106,7 @@ describe("the protection of an admin who is signed in", () => {
     expect(await (await call("/api/assistant"))?.json()).toMatchObject({ made: null });
 
     expect((await call("/api/sites", "POST", own, site()))?.status).toBe(201);
+    app.sites.setAccess("garden", ({ internal }) => ({ internal, external: internal }));
     expect((await call("/s/garden/x", "POST", foreign[0], "x"))?.status).toBe(403);
     expect(await (await call("/s/garden/x", "POST", own, "x"))?.text()).toBe("changed");
     // Looking stays possible, and so does a program that is no browser.
@@ -115,17 +116,24 @@ describe("the protection of an admin who is signed in", () => {
 
   it("keeps the port for the home network to its own address", async () => {
     await call("/api/sites", "POST", own, site());
-    app.sites.setAccess("garden", (access) => ({ ...access, home: true }));
+    const at = { on: true, public: true, roles: [] };
+    app.sites.setAccess("garden", () => ({ internal: at, external: at }));
     const home = "http://192.168.1.5:3001";
-    const send = (origin: string) =>
-      app.home(new Request(`${home}/s/garden/x`, { method: "POST", headers: { origin } }), {
-        address: "192.168.1.9",
-        origin: home,
-        https: false,
-      });
-    expect((await send(home))?.status).toBe(200);
-    expect((await send("https://evil.example.com"))?.status).toBe(403);
-    expect((await send(ORIGIN))?.status).toBe(403);
+    const send = (path: string, origin: string) =>
+      app.home(
+        new Request(`${home}${path}`, {
+          method: "POST",
+          headers: { origin, cookie: cookie.replace("__Host-", "") },
+        }),
+        { address: "192.168.1.9", origin: home, https: false },
+      );
+    for (const path of ["/s/garden/x", "/api/sites/_check"]) {
+      expect((await send(path, home))?.status, path).toBe(200);
+      for (const origin of ["https://evil.example.com", ORIGIN, "http://192.168.1.5:3000"])
+        expect((await send(path, origin))?.status, `${path} ${origin}`).toBe(403);
+    }
+    // And nothing from home changes anything through the address from outside.
+    expect((await call("/api/sites/_check", "POST", { origin: home }))?.status).toBe(403);
   });
 
   it("leaves the assistant's key and the upload links alone", async () => {

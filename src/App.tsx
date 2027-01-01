@@ -216,7 +216,7 @@ export function App({
       <SetUpNotice texts={texts} needs={me.setUp} />
       <main className="app-main">
         {atHome ? (
-          <Home texts={texts} />
+          <Home texts={texts} search={where.search} person={me.account.id} />
         ) : (
           <WorkbenchPage
             router={router}

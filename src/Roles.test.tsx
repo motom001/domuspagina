@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Questions } from "@basis-app/ui";
 import { createTexts } from "@basis-app/workbench";
-import { EVERYONE, USUAL, type RolesAnswer } from "../shared/access.ts";
+import { EVERYONE, NEW_SITE, type RolesAnswer } from "../shared/access.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { RightsPage } from "./Roles.tsx";
 
@@ -16,8 +17,15 @@ const answer: RolesAnswer = {
   roles: [{ id: "r1", name: "Parents", people: ["alex"] }],
   people: [{ id: "alex", name: "Alex", email: "alex@example.org", locked: false }],
   sites: [
-    { id: "garden", name: "Garden", access: USUAL },
-    { id: "attic", name: "Attic", access: { public: false, home: false, roles: [] } },
+    { id: "garden", name: "Garden", access: NEW_SITE },
+    {
+      id: "attic",
+      name: "Attic",
+      access: {
+        internal: { on: true, public: false, roles: ["r1"] },
+        external: { on: true, public: false, roles: [] },
+      },
+    },
   ],
 };
 
@@ -30,7 +38,10 @@ describe("the matrix of sites and roles", () => {
       return Response.json(answer);
     });
     render(
-      <RightsPage texts={createTexts("en", TEXTS)} narrow={false} hrefOf={(id) => `/${id}`} />,
+      <>
+        <RightsPage texts={createTexts("en", TEXTS)} narrow={false} hrefOf={(id) => `/${id}`} />
+        <Questions />
+      </>,
     );
   });
   afterEach(() => {
@@ -39,38 +50,46 @@ describe("the matrix of sites and roles", () => {
   });
   const field = (name: string) => screen.findByRole<HTMLButtonElement>("checkbox", { name });
 
-  it("changes one field and shows what a wider column already allows", async () => {
-    const implied = await field("Garden: Parents");
-    expect(implied.getAttribute("aria-checked")).toBe("true");
-    expect(implied.disabled).toBe(true);
-    expect(screen.getByText("nobody may open it")).toBeTruthy();
-    fireEvent.click(await field("Attic: Parents"));
-    await vi.waitFor(() =>
-      expect(sent).toEqual(['PUT /api/rights/attic {"column":"r1","on":true}']),
-    );
-    await vi.waitFor(async () => expect((await field("Garden: All users")).disabled).toBe(false));
+  const sentBy = async (body: string) => vi.waitFor(() => expect(sent.at(-1)).toBe(body));
+  const ready = async (name: string) =>
+    vi.waitFor(async () => expect((await field(name)).disabled).toBe(false));
+
+  it("shows for a site whether both ways allow it, and sets both with one click", async () => {
+    const parents = await field("Attic: Parents");
+    expect(parents.textContent).toBe("I");
+    expect(parents.getAttribute("aria-checked")).toBe("mixed");
+    expect((await field("Attic: All users")).textContent).toBe("–");
+    fireEvent.click(parents);
+    await sentBy('PUT /api/rights/attic {"column":"r1","ways":["internal","external"],"on":true}');
+  });
+
+  it("unfolds the two ways, each with a choice of its own", async () => {
+    await field("Attic: Parents");
+    expect(screen.queryByRole("checkbox", { name: "Attic, External: Parents" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Attic/u }));
+    expect((await field("Attic, Internal: Parents")).textContent).toBe("✓");
+    fireEvent.click(await field("Attic, External: Parents"));
+    await sentBy('PUT /api/rights/attic {"column":"r1","ways":["external"],"on":true}');
+  });
+
+  it("leaves a way alone that the site is not published on", async () => {
+    // All users may open it at home already, so there is nothing to choose for a role.
+    expect((await field("Garden: Parents")).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Garden/u }));
+    expect((await field("Garden, External: All users")).disabled).toBe(true);
     fireEvent.click(await field("Garden: All users"));
-    await vi.waitFor(() =>
-      expect(sent[1]).toBe(`PUT /api/rights/garden {"column":"${EVERYONE}","on":false}`),
-    );
+    await sentBy(`PUT /api/rights/garden {"column":"${EVERYONE}","ways":["internal"],"on":false}`);
   });
 
-  it("asks before a site is open without sign-in", async () => {
+  it("asks before a site is open to everybody from outside, and only then", async () => {
     fireEvent.click(await field("Garden: Without sign-in"));
-    expect(sent).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Open without sign-in" }));
-    await vi.waitFor(() =>
-      expect(sent).toEqual(['PUT /api/rights/garden {"column":"public","on":true}']),
+    await sentBy('PUT /api/rights/garden {"column":"public","ways":["internal"],"on":true}');
+    await ready("Attic: Without sign-in");
+    fireEvent.click(await field("Attic: Without sign-in"));
+    fireEvent.click(await screen.findByRole("button", { name: "Open without sign-in" }));
+    await sentBy(
+      'PUT /api/rights/attic {"column":"public","ways":["internal","external"],"on":true}',
     );
-  });
-
-  it("asks before a site is open at home, and says its address there", async () => {
-    fireEvent.click(await field("Garden: Without sign-in, at home only"));
-    expect(sent).toEqual([]);
-    expect(screen.getByText("http://address-of-domuspagina:3001/s/garden/")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Open at home" }));
-    await vi.waitFor(() =>
-      expect(sent).toEqual(['PUT /api/rights/garden {"column":"home","on":true}']),
-    );
+    expect(sent).toHaveLength(2);
   });
 });

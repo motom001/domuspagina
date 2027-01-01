@@ -18,7 +18,7 @@ Each page is a folder with files and, if it needs one, a small Node.js server wi
 
 - **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
 - **Back with one click:** the last ten versions of every page stay.
-- **One sign-in for every page, and you choose who sees what:** roles decide who may open which page. A page is open without sign-in only if you say so.
+- **One sign-in for every page, and you choose who sees what:** roles decide who may open which page. For each page you also choose whether it is published at home, on the internet or both. It is open without sign-in only if you say so.
 - **All apps on one page:** after sign-in, everyone sees the published pages as tiles under “Apps”; each opens in a new tab. Admins find the Workbench beside it.
 - **An assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
 
@@ -41,7 +41,7 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | Setting        | Default                           | What it is                                                   |
 | -------------- | --------------------------------- | ------------------------------------------------------------ |
 | `PORT`         | `3000`                            | The port for the reverse proxy                               |
-| `HOME_PORT`    | `3001`                            | The port for sites open at home only, `off` for none         |
+| `HOME_PORT`    | `3001`                            | The port for the home network, `off` for none                |
 | `HOME_CERT`    | none                              | File with the certificate for that port; with it, https only |
 | `HOME_KEY`     | none                              | File with its private key                                    |
 | `HOME_URL`     | none                              | The address of that port, only to show it                    |
@@ -84,4 +84,4 @@ Open <http://localhost:3000> and set it up. To start over, delete the folder `.d
 
 ## Licence
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). The image also holds the work of others: their licences and notices are in `/app/THIRD-PARTY-NOTICES.txt`, in `third-party-notices.txt` of the app in the browser, and in `/usr/share/licenses`. Every part with its licence: [licenses.basis-app.de](https://licenses.basis-app.de/en/).

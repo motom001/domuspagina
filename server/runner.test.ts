@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { LIMITS, Runner, type Limits, type Tell } from "./runner.ts";
 import { serveSite } from "./serve.ts";
 import { readMb } from "./settings.ts";
+import { NEW_SITE } from "../shared/access.ts";
 import type { Sites } from "./sites.ts";
 
 /** A made-up site; its server does at each address what the test wants to see. */
@@ -121,6 +122,7 @@ describe("the server of a site", () => {
     await run();
     const sites = {
       manifest: () => ({ start: "server.mjs" }),
+      access: () => NEW_SITE,
       port: () => runner.port,
       publicFolder: () => folder,
     };
@@ -129,6 +131,7 @@ describe("the server of a site", () => {
         sites as unknown as Sites,
         new Request(`http://app.invalid/s/garden/${path}`, init),
         { signedIn: false, name: null, email: null, roles: [] },
+        "external",
         300,
       );
     expect((await visit("silent")).status).toBe(504);

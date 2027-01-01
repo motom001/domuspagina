@@ -40,7 +40,7 @@ try {
     homePort === null
       ? null
       : listenHome({
-          handler: app.home,
+          handler: chain(app.home, page),
           port: homePort,
           certificate: homeCertificate,
           logger: app.log.module("sites"),

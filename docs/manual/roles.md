@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](roles.de.md)
 
-A **role** is a group of users, such as "Parents" or "Kids". Under **Rights** you choose for every site which roles may open it. DomusPagina only decides whether somebody gets in; what a person may do inside a site is up to the site.
+A **role** is a group of users, such as "Parents" or "Kids". Under **Rights** you choose for every site which roles may open it, at home and from outside. DomusPagina only decides whether somebody gets in; what a person may do inside a site is up to the site.
 
 ## Make a role
 
@@ -17,39 +17,53 @@ The role **All users** is always there. Everyone with an account is in it, and n
 
 Roles have nothing to do with managing: who may open the Workbench is still decided on the page of the user, see [Let somebody manage](people.md#let-somebody-manage).
 
+## Internal and external
+
+Every site has two ways in, and for each you choose whether it is published there and who may open it:
+
+- **Internal** is your home network, through [its own port](setup.md#the-port-for-your-home-network).
+- **External** is the address you use on the way, usually from the internet.
+
+Both look alike: the same sign-in, the same apps, the same Workbench. Only the address somebody uses decides which way it is. Whoever opens the external address at home comes the external way.
+
+The switches are on the page of each site, under **Workbench → Sites**:
+
+![The page of a site with the switches for internal and external](images/sites-en.png)
+
+- **Publish internally** is on for a new site, for all users.
+- **Publish externally** is off for a new site, and nobody is allowed in yet. Switch it on, then choose under **Rights** who may open it.
+- **What is switched off is closed for everybody,** signed in or not. Your choice of roles is kept for later.
+
 ## Choose who may open what
 
-**Workbench → Rights** shows a table: the sites as rows, the roles as columns. Click a field to change it.
+**Workbench → Rights** shows a table: the sites as rows, the roles as columns. Open a site with the arrow, and you see **Publication: Internal** and **Publication: External**.
 
-![The page Rights: sites as rows, roles as columns](images/rights-en.png)
+![The page Rights: sites with their two ways as rows, roles as columns](images/rights-en.png)
 
-| Field           | What it means                                              |
-| --------------- | ---------------------------------------------------------- |
-| green, **Yes**  | This role may open the site.                               |
-| framed, **No**  | It may not, unless another role allows it.                 |
-| dashed, **Yes** | All users or Without sign-in already allows it.            |
-| yellow, **Yes** | The site is open without sign-in, at home or to everybody. |
+| Field of a site | What it means                                          |
+| --------------- | ------------------------------------------------------ |
+| **✓**           | This role may open the site internally and externally. |
+| dashed **I**    | Only internally.                                       |
+| dashed **E**    | Only externally.                                       |
+| **–**           | Not at all, unless another role allows it.             |
 
+- **A click on the site** sets every way it is published on. **A click below it** sets only that one.
+- **A tick without a green field** is there already through **All users** or **Without sign-in**, so there is nothing to change.
+- **A pale row** is a way the site is not published on.
 - **For some people only:** switch **All users** off for the site, then switch the roles on.
 - **It holds for everyone, for you too.** If you may manage, you can always change the table.
-- A **new site** starts open to all users, and never without sign-in. After that your choice stays, also when a new version comes. If you remove a site and publish it again later, it starts from the beginning.
-- Whoever may not open a site does not see its tile, and its address answers as if there were no such site.
+- Your choice stays when a new version comes. If you remove a site and publish it again later, it starts from the beginning.
+- Whoever may open a site on neither way does not see its tile, and its address answers as if there were no such site.
 
-## Open a site at home only
-
-For a tablet in the hallway there is the column **Without sign-in, at home only**. It is off for every site until you switch it on. The site then has a second address, which works only in your home network:
-
-`http://<address of DomusPagina at home>:3001/s/<site>/`
-
-- **At home** everybody opens the site there without sign-in, guests in the same network too.
-- **From the internet** nothing changes: the usual address still asks for a sign-in, also when you use it at home. So enter the address with `3001` on the tablet.
-- **Nobody is signed in there.** The site learns no name, and nothing else of DomusPagina can be reached.
-
-Another port, https and a name instead of the number: [Another port, and https at home](setup.md#another-port-and-https-at-home). If the address does not answer, port `3001` is not open yet: [The port for your home network](setup.md#the-port-for-your-home-network).
+**Example:** the tablet in the hallway shows a site without sign-in, and on the way only one person may open it. Switch on both ways. At **Internal**, tick **Without sign-in**; at **External**, tick only the role of that person. Enter the internal address on the tablet; it is on the page of the site.
 
 ## Open a site without sign-in
 
-The last column, **Without sign-in**, is off for every site until you switch it on. DomusPagina asks once more, because then **everybody who can reach the address** opens the site. If your DomusPagina can be reached from the internet, that means strangers too. Your other sites stay closed.
+The last column, **Without sign-in**, is off on both ways until you switch it on.
+
+**Internally**, everybody in your home network then opens the site, guests in the same network too.
+
+**Externally**, DomusPagina asks once more, because then **everybody who can reach the address** opens the site. If your DomusPagina can be reached from the internet, that means strangers too. Your other sites stay closed.
 
 Before you do it, look at three things:
 

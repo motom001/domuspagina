@@ -41,6 +41,12 @@ Gab es schon eine Fassung davor, bleibt sie solange online. Öffne **Was die Sei
 - **Sie darf etwas nicht lesen oder schreiben:** Eine Seite liest nur ihre eigenen Dateien und schreibt nur in den Ordner aus `SITE_DATA`.
 - **Ein Paket fehlt:** Es wird nichts installiert. Was der Server braucht, gehört in die ZIP-Datei.
 
+## Eine Seite meldet „Für dich nicht offen“
+
+- **Nur von außen?** Eine neue Seite ist nur intern veröffentlicht. Öffne sie in der Werkbank, schalte **Extern veröffentlichen** ein und lege dann unter **Berechtigungen** fest, wer sie öffnen darf: [Intern und extern](roles.de.md#intern-und-extern).
+- **Auch zu Hause?** Schau auf die Adresse. Mit der externen Adresse kommst du von außen, auch wenn du zu Hause bist.
+- **Die Adresse für das Heimnetz antwortet nicht?** Dann ist Port `3001` noch nicht offen: [Der Port für dein Heimnetz](setup.de.md#der-port-für-dein-heimnetz).
+
 ## Die Seite wurde angehalten
 
 Dann hat sie eine ihrer [Grenzen](../sites.de.md#grenzen-eines-servers) überschritten. Welche, steht unter **Was die Seite geschrieben hat**.

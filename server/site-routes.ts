@@ -1,7 +1,7 @@
 /** The JSON routes of the areas "sites", "inbox" and "assistant". The Workbench's guard has checked the right before. */
 import { requireFresh, type Actor } from "@basis-app/server";
 import type { Logger } from "@basis-app/workbench/server";
-import type { HomePort } from "../shared/access.ts";
+import { isWay, type HomePort, type Way } from "../shared/access.ts";
 import { isInboxMode, type SitesAnswer } from "../shared/sites.ts";
 import { record, size } from "./events.ts";
 import type { InboxChoice } from "./inbox.ts";
@@ -60,6 +60,8 @@ export function createSiteRoutes({
   roles,
   home,
   publicUrl,
+  external,
+  wayOf,
   authenticate,
   logger,
 }: {
@@ -69,6 +71,9 @@ export function createSiteRoutes({
   readonly roles: Roles;
   readonly home: HomePort | null;
   readonly publicUrl: string;
+  /** The address from outside, when a person has set it. */
+  readonly external: string | null;
+  readonly wayOf: (request: Request) => Way;
   readonly authenticate: (request: Request) => Promise<Actor | null>;
   readonly logger: Logger;
 }) {
@@ -130,6 +135,8 @@ export function createSiteRoutes({
         waiting: sites.waiting(),
         roles: (await roles.list()).map(({ id, name }) => ({ id, name })),
         home,
+        external,
+        here: wayOf(request),
         inbox: await inbox.get(),
       } satisfies SitesAnswer);
     if (pathname === "/api/sites" && method === "POST")
@@ -141,7 +148,7 @@ export function createSiteRoutes({
       return json(await sites.takeOver(decodeURIComponent(waiting[1] ?? "")), 201);
 
     const [, id = "", what] =
-      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings|inbox|offline))?$/u.exec(
+      /^\/api\/sites\/([a-z][a-z0-9-]*)(?:\/(log|restart|version|settings|inbox|offline|published))?$/u.exec(
         pathname,
       ) ?? [];
     if (!id) return null;
@@ -162,6 +169,16 @@ export function createSiteRoutes({
       const { offline } = await body();
       if (typeof offline !== "boolean") throw new SiteError("There is no such choice.");
       return json(await sites.setOffline(id, offline));
+    }
+    if (what === "published" && method === "PUT") {
+      const { way, on } = await body();
+      if (!isWay(way) || typeof on !== "boolean") throw new SiteError("There is no such choice.");
+      sites.setAccess(id, (access) => ({ ...access, [way]: { ...access[way], on } }));
+      record(logger, "info", on ? `published-${way}` : `not-published-${way}`, {
+        site: id,
+        name: sites.manifest(id).name,
+      });
+      return json(sites.info(id));
     }
     if (what === "settings" && method === "PUT") {
       const values: Record<string, string | null> = {};
