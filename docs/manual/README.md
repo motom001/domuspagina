@@ -16,7 +16,7 @@ DomusPagina is one container for all the small pages of a home: who waters the p
 | put a new version online, or go back  | [Publish and go back](publish.md)               |
 | let somebody else in                  | [People](people.md)                             |
 | choose who may open which site        | [Roles and rights](roles.md)                    |
-| let an AI assistant publish           | [The assistant](assistant.md)                   |
+| let an AI assistant publish           | [AI assistants](assistant.md)                   |
 | change look, language or region       | [Look, language and region](customise.md)       |
 | back everything up or bring it back   | [Back up and restore](backup.md)                |
 | see how the server is doing           | [System health and maintenance](maintenance.md) |

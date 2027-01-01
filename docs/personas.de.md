@@ -24,7 +24,7 @@ Sam betreibt DomusPagina zu Hause, auf einem kleinen Server hinter einem Reverse
 
 ## Dana, baut die Seiten · `persona:dana`
 
-Dana baut kleine Seiten, meist zusammen mit einem Assistenten, und pflegt DomusPagina auf den Paketen von [basis-app](https://github.com/motom001/basis-app).
+Dana baut kleine Seiten, meist zusammen mit einem KI-Assistenten, und pflegt DomusPagina auf den Paketen von [basis-app](https://github.com/motom001/basis-app).
 
 - **Will** eine Zeile ändern und sie einen Moment später live sehen.
 - **Braucht** wenige Regeln für eine Seite, das Protokoll der Seite und ausgedachte Daten zum Testen.

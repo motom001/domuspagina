@@ -11,7 +11,7 @@ services:
     image: ghcr.io/motom001/domuspagina:next
     restart: unless-stopped
     environment:
-      # The address people use; the links for the assistant are made from it.
+      # The address people use; the links for the AI assistant are made from it.
       DOMUSPAGINA_PUBLIC_URL: https://pages.example.org
       TZ: Europe/Berlin
     ports:

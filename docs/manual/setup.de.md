@@ -27,7 +27,7 @@ Leite die Adresse mit https auf Port `3000` des Containers. Achte auf drei Dinge
 
 - **Große Dateien:** Der Proxy muss Uploads bis 50 MB durchlassen (nginx: `client_max_body_size 50m`).
 - **Kein Zwischenspeicher für Dateien:** Lass **Cache Assets** im Nginx Proxy Manager aus, sonst könnten Dateien geschlossener Seiten ohne Anmeldung herausgegeben werden.
-- **Die Adresse muss dieselbe sein** wie in `DOMUSPAGINA_PUBLIC_URL`. Aus ihr entstehen Einladungslinks und die Adresse für den Assistenten.
+- **Die Adresse muss dieselbe sein** wie in `DOMUSPAGINA_PUBLIC_URL`. Aus ihr entstehen Einladungslinks und die Adresse für den KI-Assistenten.
 
 Die Compose-Datei im Beispiel öffnet den Port nur für den Rechner selbst (`127.0.0.1`). Läuft dein Proxy auf einem anderen Rechner oder in einem Container, nimm beide in dasselbe Docker-Netz oder ändere diese Zeile.
 

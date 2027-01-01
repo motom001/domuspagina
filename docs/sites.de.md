@@ -120,10 +120,10 @@ Für eine Begrüßung reicht das. Was sonst niemand sehen darf, muss der Server 
 
 Alle Wege führen an dieselbe Stelle, und jeder legt eine neue Fassung an:
 
-1. **Werkbank → Seiten → ZIP-Datei hochladen.**
+1. **Werkbank → Seiten → + ZIP-Datei hochladen.**
 2. **Eingangsordner:** Leg die ZIP-Datei in `data/inbox`, zum Beispiel über ein Netzlaufwerk. DomusPagina stellt sie online, sobald sie vollständig ist, oder zeigt sie erst an, je nach Wahl unter **Werkbank → Einstellungen → Eingang**. **Werkbank → Seiten → Nach neuen Fassungen suchen** schaut sofort nach und sagt, was gefunden wurde.
 3. **Ordner im Eingang:** Leg den Ordner selbst dort ab und drück in der Werkbank auf „Übernehmen“.
-4. **Assistent:** `publish_files` schickt nur die geänderten Dateien; `upload_link` gibt eine Adresse für eine ganze ZIP-Datei, die einmal und zehn Minuten lang gilt: `curl -T plants.zip "<Link>"`.
+4. **KI-Assistent:** `publish_files` schickt nur die geänderten Dateien; `upload_link` gibt eine Adresse für eine ganze ZIP-Datei, die einmal und zehn Minuten lang gilt: `curl -T plants.zip "<Link>"`.
 
 Jeder Schritt steht unter **Werkbank → Protokoll**: gesucht, gefunden, geladen, online oder abgelehnt, mit dem Grund in den Details.
 

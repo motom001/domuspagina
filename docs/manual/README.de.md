@@ -16,7 +16,7 @@ DomusPagina ist ein einziger Container für alle kleinen Seiten eines Zuhauses: 
 | eine neue Fassung online stellen oder zurückgehen | [Veröffentlichen und zurückgehen](publish.de.md) |
 | jemanden hereinlassen                             | [Benutzer](people.de.md)                         |
 | festlegen, wer welche Seite öffnen darf           | [Rollen und Berechtigungen](roles.de.md)         |
-| einen KI-Assistenten veröffentlichen lassen       | [Der Assistent](assistant.de.md)                 |
+| einen KI-Assistenten veröffentlichen lassen       | [KI-Assistenten](assistant.de.md)                |
 | Aussehen, Sprache oder Region ändern              | [Aussehen, Sprache und Region](customise.de.md)  |
 | alles sichern oder zurückholen                    | [Sichern und wiederherstellen](backup.de.md)     |
 | sehen, wie es dem Server geht                     | [Systemzustand und Wartung](maintenance.de.md)   |

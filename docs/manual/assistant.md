@@ -1,4 +1,4 @@
-# The assistant
+# AI assistants
 
 **English** · [Deutsch](assistant.de.md)
 
@@ -6,21 +6,23 @@ An AI assistant can build sites and publish them. It reaches DomusPagina through
 
 ## Connect it
 
-1. **Workbench → Assistant → Create key.** A block of text appears. **It is shown only now.**
+1. **Workbench → AI assistants → + Key.** A block of text appears. **It is shown only now.**
 2. Copy the block into the settings of the DomusPagina package in CustosHome.
 
-Treat the key like a password: never paste it into a chat. If it got into the wrong hands, press **Create new key, the old one stops**. When your sign-in is a while ago, DomusPagina asks you to confirm it is you before it makes a new key or removes one.
+![The area AI assistants with the address and the key](images/assistant-en.png)
+
+Treat the key like a password: never paste it into a chat. If it got into the wrong hands, press **Renew key**; the old one stops at once. When your sign-in is a while ago, DomusPagina asks you to confirm it is you before it makes a new key or removes one.
 
 ## Connect it without CustosHome
 
-An assistant that speaks MCP can also use the key directly, at `<address>/mcp`.
+An AI assistant that speaks MCP can also use the key directly, at `<address>/mcp`.
 
-**Switch on "DomusPagina asks before each change" first**, under **Workbench → Assistant**. Every change then takes two steps:
+**Switch on "DomusPagina asks before each change" first**, under **Workbench → AI assistants**. Every change then takes two steps:
 
-1. The assistant gets a preview: which files are new, changed or removed, and which version is replaced. Nothing has happened yet.
+1. The AI assistant gets a preview: which files are new, changed or removed, and which version is replaced. Nothing has happened yet.
 2. It shows you the preview. After your yes it calls again, and only then the change happens. That works once, within five minutes, and only for exactly what the preview said.
 
-DomusPagina cannot see whether the assistant really asked you. So let an assistant connect directly only if it shows you its calls before they run. CustosHome is stricter: it asks you itself, on your phone.
+DomusPagina cannot see whether the AI assistant really asked you. So let an AI assistant connect directly only if it shows you its calls before they run. CustosHome is stricter: it asks you itself, on your phone.
 
 Leave the switch **off for CustosHome**. Otherwise you are asked twice, and handing over a ZIP file does not work.
 
@@ -42,8 +44,8 @@ Leave the switch **off for CustosHome**. Otherwise you are asked twice, and hand
 |                                                  | take a site offline or put it online again                 |
 |                                                  | change roles, where a site is published or who may open it |
 
-Each tool says whether it reads or writes, so an assistant app can tell them apart. Listing and reading are never asked about.
+Each tool says whether it reads or writes, so an AI assistant app can tell them apart. Listing and reading are never asked about.
 
 The link for a ZIP file works once and for ten minutes. You enter secret values yourself, in the Workbench: [Settings of a site](publish.md#settings-of-a-site).
 
-Everything the assistant does is in **Workbench → Log**, and each version says **from the assistant** or **through an upload link**.
+Everything the AI assistant does is in **Workbench → Log**, and each version says **from an AI assistant** or **through an upload link**.

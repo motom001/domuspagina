@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Questions } from "@basis-app/ui";
 import { createTexts } from "@basis-app/workbench";
 import { NEW_SITE } from "../shared/access.ts";
 import type { SiteInfo, SitesAnswer } from "../shared/sites.ts";
@@ -111,7 +112,12 @@ describe("the area Sites", () => {
   });
 
   it("puts the waiting version online, folds the versions and asks before removing", async () => {
-    render(<SitePage id="garden" texts={texts} narrow={false} go={() => {}} />);
+    render(
+      <>
+        <SitePage id="garden" texts={texts} narrow={false} go={() => {}} />
+        <Questions />
+      </>,
+    );
     fireEvent.click(await screen.findByRole("button", { name: "Put online" }));
     await vi.waitFor(() => expect(calls).toContain("POST /api/sites/_inbox/garden%203.zip"));
 
@@ -125,7 +131,38 @@ describe("the area Sites", () => {
       ),
     );
     fireEvent.click(screen.getByRole("button", { name: "Remove site" }));
-    expect(screen.getByText(/Remove Garden for good\?/u)).toBeTruthy();
+    expect(await screen.findByText(/Remove Garden for good\?/u)).toBeTruthy();
     expect(calls.some((c) => c.startsWith("DELETE"))).toBe(false);
+  });
+
+  it("keeps what was typed into the settings when saving fails, and sends only what changed", async () => {
+    const setting = { help: "", required: false, secret: false, set: true };
+    const withSettings = {
+      ...answer,
+      sites: [
+        {
+          ...garden,
+          settings: [
+            { ...setting, key: "town", name: "Town", value: "Elsewhere" },
+            { ...setting, key: "token", name: "Token", value: "", secret: true },
+          ],
+        },
+      ],
+    };
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      if (init?.method !== "PUT")
+        return Response.json(path === "/api/sites" ? withSettings : { lines: [] });
+      sent.push(String(init.body));
+      return Response.json({ error: "Not now." }, { status: 500 });
+    });
+    render(<SitePage id="garden" texts={texts} narrow={false} go={() => {}} />);
+    const town = await screen.findByLabelText<HTMLInputElement>("Town");
+    fireEvent.change(town, { target: { value: "Somewhere" } });
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save and restart" }));
+    expect(await screen.findByText("Not now.")).toBeTruthy();
+    expect(sent).toEqual(['{"town":"Somewhere"}']);
+    expect(town.value).toBe("Somewhere");
   });
 });

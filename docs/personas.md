@@ -24,7 +24,7 @@ Sam runs DomusPagina at home, on a small server behind a reverse proxy, and is c
 
 ## Dana, builds the pages · `persona:dana`
 
-Dana builds small pages, mostly together with an assistant, and maintains DomusPagina on the packages of [basis-app](https://github.com/motom001/basis-app).
+Dana builds small pages, mostly together with an AI assistant, and maintains DomusPagina on the packages of [basis-app](https://github.com/motom001/basis-app).
 
 - **Wants** to change one line and see it live a moment later.
 - **Needs** few rules for a page, the log of the page, and made-up data to test with.

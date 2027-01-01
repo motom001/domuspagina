@@ -41,7 +41,7 @@ Komprimiere den Ordner: unter Windows Rechtsklick → **In ZIP-Datei komprimiere
 
 ## 3. Hochladen
 
-Öffne **Werkbank → Seiten → ZIP-Datei hochladen** und wähle die Datei. Einen Moment später steht die Seite in der Liste, und alle mit einem Konto sehen die Kachel **Müllkalender** unter **Anwendungen**. Sie öffnet sich im Heimnetz; für unterwegs gibt es den Schalter [Extern veröffentlichen](roles.de.md#intern-und-extern).
+Öffne **Werkbank → Seiten → + ZIP-Datei hochladen** und wähle die Datei. Einen Moment später steht die Seite in der Liste, und alle mit einem Konto sehen die Kachel **Müllkalender** unter **Anwendungen**. Sie öffnet sich im Heimnetz; für unterwegs gibt es den Schalter [Extern veröffentlichen](roles.de.md#intern-und-extern).
 
 ![Der Bereich „Seiten“ in der Werkbank, eine Seite ist geöffnet](images/sites-de.png)
 

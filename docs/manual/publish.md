@@ -8,13 +8,13 @@ Every way of publishing makes a new version. If the site has a server, the new v
 
 ## Three ways for people
 
-**In the browser.** **Workbench → Sites → Upload ZIP file.** The quickest way for a single file.
+**In the browser.** **Workbench → Sites → + Upload ZIP file.** The quickest way for a single file.
 
 **Through the inbox.** Put the ZIP file into the folder `data/inbox`, for example over a network drive. DomusPagina looks every few seconds and puts the file online once it is copied completely, or shows it first and waits: [you choose](#at-once-or-show-it-first). Afterwards it is in `inbox/done`, or in `inbox/failed` with a text file beside it that says why.
 
 **As a folder in the inbox.** Put the folder itself there. A folder is never taken by itself: press **Take over** in the Workbench under **Sites**.
 
-An assistant has two more ways: [The assistant](assistant.md).
+An AI assistant has two more ways: [AI assistants](assistant.md).
 
 ## At once, or show it first
 
@@ -27,7 +27,7 @@ An assistant has two more ways: [The assistant](assistant.md).
 
 Each site can have a choice of its own: open it under **Sites** and choose under **New versions from the inbox**. If you switch to "at once", files that are waiting go online too. If several files wait for one site, they go online from the oldest to the newest.
 
-A broken ZIP file is refused at once in both cases. What the assistant publishes and what you upload in the browser goes online at once, unless the site is [offline](#restart-take-offline-and-remove).
+A broken ZIP file is refused at once in both cases. What the AI assistant publishes and what you upload in the browser goes online at once, unless the site is [offline](#restart-take-offline-and-remove).
 
 ## Look for new versions
 
@@ -55,7 +55,7 @@ If a site needs an address or a key, its page in the Workbench has the part **Se
 - **Take offline** stops the site without deleting anything. It is gone from the apps, and its address opens for nobody, also not for you and not without sign-in. Versions, data, settings and rights stay. **Put online** brings it back.
 - **Remove site** deletes it **for good, with all versions and data**. The Workbench asks once more before it does.
 
-A site that is offline stays offline, also when DomusPagina restarts. New versions from the inbox, from an upload or from the assistant are only stored; the assistant cannot put it online. **Put online** then starts the current version. If it does not start, the site stays offline and the page says why. If you want an older version instead, press **Go back to this** first.
+A site that is offline stays offline, also when DomusPagina restarts. New versions from the inbox, from an upload or from the AI assistant are only stored; the AI assistant cannot put it online. **Put online** then starts the current version. If it does not start, the site stays offline and the page says why. If you want an older version instead, press **Go back to this** first.
 
 If a ZIP file waits in the inbox for a site that is offline, its button is **Take over** instead of **Put online**: it stores the version, and the site stays offline.
 

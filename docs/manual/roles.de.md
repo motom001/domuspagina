@@ -71,8 +71,8 @@ Schau vorher auf drei Dinge:
 2. **Am besten eignen sich Seiten, die nur etwas anzeigen.** Alle Seiten teilen sich eine Adresse mit DomusPagina. Können Fremde etwas eintippen und die Seite zeigt es ungeprüft an, kann ihr Text in deinem Browser als Programm laufen, sobald du die Seite ansiehst, und mit deiner Anmeldung handeln. Formulare für Fremde brauchen eine Seite, die solchen Text nur als Text zeigt.
 3. **Lass den Zwischenspeicher des Proxys aus.** Im Nginx Proxy Manager heißt er **Cache Assets**. Er könnte Bilder und andere Dateien geschlossener Seiten ohne Anmeldung herausgeben.
 
-Einschalten kann das nur ein Mensch, nicht der Assistent. Der Assistent kann aber eine neue Fassung einer schon offenen Seite veröffentlichen, und Fremde sehen sie sofort.
+Einschalten kann das nur ein Mensch, nicht der KI-Assistent. Der KI-Assistent kann aber eine neue Fassung einer schon offenen Seite veröffentlichen, und Fremde sehen sie sofort.
 
 ## Was eine Seite über ihren Besucher erfährt
 
-Jede Seite, die du öffnest, kann erfahren, wer du bist: **Name, E-Mail-Adresse, Rollen** und ob du angemeldet bist. Das gilt für alle Seiten, auch für die vom Assistenten. Veröffentliche also nur Seiten, denen du vertraust. Von Menschen ohne Anmeldung erfährt eine Seite nur, dass sie nicht angemeldet sind. So liest eine Seite es aus: [So ist eine Seite aufgebaut](../sites.de.md#wer-gerade-da-ist).
+Jede Seite, die du öffnest, kann erfahren, wer du bist: **Name, E-Mail-Adresse, Rollen** und ob du angemeldet bist. Das gilt für alle Seiten, auch für die vom KI-Assistenten. Veröffentliche also nur Seiten, denen du vertraust. Von Menschen ohne Anmeldung erfährt eine Seite nur, dass sie nicht angemeldet sind. So liest eine Seite es aus: [So ist eine Seite aufgebaut](../sites.de.md#wer-gerade-da-ist).

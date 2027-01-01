@@ -166,7 +166,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
           "Eine Anmeldung für alle Seiten, und Rollen legen fest, wer welche öffnen darf.",
         ],
         [
-          "Der Assistent darf mitbauen",
+          "Der KI-Assistent darf mitbauen",
           "Ein KI-Assistent kann Seiten schreiben und veröffentlichen. CustosHome fragt dich vor jeder Änderung.",
         ],
       ],
@@ -314,7 +314,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
           "One sign-in for all pages, and roles decide who may open which one.",
         ],
         [
-          "The assistant may help build",
+          "The AI assistant may help build",
           "An AI assistant can write and publish pages. CustosHome asks you before every change.",
         ],
       ],
