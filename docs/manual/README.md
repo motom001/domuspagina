@@ -8,19 +8,20 @@ DomusPagina is one container for all the small pages of a home: who waters the p
 
 ## Where do I start?
 
-| You want to …                         | Read                                      |
-| ------------------------------------- | ----------------------------------------- |
-| open the apps of your home            | [Open the apps](apps.md)                  |
-| run DomusPagina on your server        | [Set up](setup.md)                        |
-| build a page of your own              | [Your first site](first-site.md)          |
-| put a new version online, or go back  | [Publish and go back](publish.md)         |
-| let somebody else in                  | [People](people.md)                       |
-| choose who may open which site        | [Roles and rights](roles.md)              |
-| let an AI assistant publish           | [The assistant](assistant.md)             |
-| change look, language or region       | [Look, language and region](customise.md) |
-| back everything up or bring it back   | [Back up and restore](backup.md)          |
-| find out why something does not work  | [When something goes wrong](problems.md)  |
-| look up every field, limit and header | [How a site is built](../sites.md)        |
+| You want to …                         | Read                                            |
+| ------------------------------------- | ----------------------------------------------- |
+| open the apps of your home            | [Open the apps](apps.md)                        |
+| run DomusPagina on your server        | [Set up](setup.md)                              |
+| build a page of your own              | [Your first site](first-site.md)                |
+| put a new version online, or go back  | [Publish and go back](publish.md)               |
+| let somebody else in                  | [People](people.md)                             |
+| choose who may open which site        | [Roles and rights](roles.md)                    |
+| let an AI assistant publish           | [The assistant](assistant.md)                   |
+| change look, language or region       | [Look, language and region](customise.md)       |
+| back everything up or bring it back   | [Back up and restore](backup.md)                |
+| see how the server is doing           | [System health and maintenance](maintenance.md) |
+| find out why something does not work  | [When something goes wrong](problems.md)        |
+| look up every field, limit and header | [How a site is built](../sites.md)              |
 
 ## Four words you will meet
 

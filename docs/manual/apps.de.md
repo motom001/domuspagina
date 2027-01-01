@@ -26,6 +26,10 @@ Lässt sich eine Kachel nicht öffnen, steht der Grund darauf:
 
 Ist eine Kachel verschwunden? Dann wurde die Anwendung offline genommen oder ist nicht mehr für dich offen. Ein Admin weiß mehr.
 
+## Etwas klappt nicht?
+
+Oben rechts hinter deinem Namen liegt **Fehler melden**. Schreib in ein, zwei Sätzen, was passiert ist, und schick es ab; der Mensch, der DomusPagina betreibt, sieht es zusammen mit der Seite, auf der du warst.
+
 ## Mein Konto
 
 Oben rechts hinter deinem Namen liegt **Mein Konto**:

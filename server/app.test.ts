@@ -563,6 +563,62 @@ describe("the server", () => {
     expect(await (await call("/s/garden/"))?.text()).toBe("Folder");
   });
 
+  it("writes sign-ins and changes into the log, with who did it", async () => {
+    await signIn();
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    const { account } = await json<{ account: { id: string } }>(call("/api/account"));
+    const entries = app.log.entries({ level: "info" });
+    const found = (module: string, text: string) =>
+      entries.find((e) => e.module === module && e.text === text);
+    expect(found("accounts", "signin.password")).toMatchObject({ account: account.id });
+    expect(found("http", "POST /api/sites")).toMatchObject({ account: account.id });
+    // What an open page asks every few seconds is not worth a line.
+    await call("/api/apps");
+    expect(app.log.entries({ search: "GET /api/apps" })).toEqual([]);
+  });
+
+  it("takes a report from everyone and shows it to who manages", async () => {
+    await signIn();
+    await addAlex();
+    await signIn("alex@example.org");
+    const report = { text: "The garden page stays empty", details: {} };
+    expect((await send("/api/reports", "POST", report))?.status).toBe(201);
+    expect((await call("/api/workbench/reports"))?.status).toBe(403);
+    await signIn();
+    expect(JSON.stringify(await json(call("/api/workbench/reports")))).toContain("garden page");
+  });
+
+  it("keeps everyone but admins out during maintenance, and the inbox waits", async () => {
+    await signIn();
+    await addAlex();
+    await upload({ "site.json": manifest(), "public/index.html": "Hi" });
+    await allow("garden", "public", true);
+    await allow("garden", "home", true);
+    expect((await send("/api/maintenance/now", "POST", {}))?.status).toBe(200);
+
+    expect(await (await call("/s/garden/"))?.text()).toBe("Hi");
+    const admin = cookie;
+    cookie = "";
+    expect((await call("/s/garden/"))?.status).toBe(503);
+    const home = await app.home(new Request("http://192.168.1.5:3001/s/garden/"), {
+      address: "192.168.1.20",
+      origin: "http://192.168.1.5:3001",
+      https: false,
+    });
+    expect(home?.status).toBe(503);
+    expect((await call("/mcp", { method: "POST" }))?.status).toBe(503);
+    await signIn("alex@example.org");
+    expect((await call("/api/apps"))?.status).not.toBe(200);
+
+    cookie = admin;
+    const inbox = join(folder, "inbox");
+    writeFileSync(join(inbox, "new.zip"), zip({ "site.json": manifest({ id: "attic" }) }));
+    await app.sites.checkInbox();
+    await app.sites.checkInbox();
+    expect(app.sites.has("attic")).toBe(false);
+    expect((await send("/api/maintenance/off", "POST", {}))?.status).toBe(200);
+  });
+
   it("looks for new versions when asked and says so in the log", async () => {
     await signIn();
     const inbox = join(folder, "inbox");
@@ -576,9 +632,10 @@ describe("the server", () => {
       return entries.map((e) => ({ ...e, text: entryTitle(e, createTexts(language, TEXTS)) }));
     };
     expect(await check()).toEqual([]);
-    expect((await log("en"))[0]).toMatchObject({
+    const { account } = await json<{ account: { id: string } }>(call("/api/account"));
+    expect((await log("en", "found nothing"))[0]).toMatchObject({
       text: "Looked for new versions, found nothing new",
-      account: "Sam",
+      account: account.id,
     });
     expect((await log("de", "nichts neues")).map((e) => e.text)).toEqual([
       "Nach neuen Fassungen gesucht, nichts Neues gefunden",

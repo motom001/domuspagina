@@ -216,7 +216,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       lead: "Du brauchst einen Rechner mit Docker, der immer läuft, zum Beispiel ein NAS.",
       label: "Befehle zum Starten",
       edit: "jetzt in der Datei deine Adresse und E-Mail-Adresse eintragen",
-      note: "Die letzte Zeile zeigt dir die erste Anmeldung, und zwar nur einmal.",
+      note: "Öffne danach gleich die Adresse und leg dein Konto an: Wer sie zuerst öffnet, richtet DomusPagina ein.",
       setup: "Schritt für Schritt einrichten",
       first: "Die erste Seite bauen",
       state:
@@ -364,7 +364,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       lead: "You need a computer with Docker that is always on, for example a NAS.",
       label: "Commands to start it",
       edit: "now put your address and email address into the file",
-      note: "The last line shows you the first sign-in, and only once.",
+      note: "Then open the address right away and make your account: whoever opens it first sets DomusPagina up.",
       setup: "Set it up step by step",
       first: "Build the first page",
       state:

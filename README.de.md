@@ -51,6 +51,7 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | `INBOX_DIR`    | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                                  |
 | `BACKUP_DIR`   | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen                         |
 | `PUBLIC_URL`   | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy            |
+| `LOG_LEVEL`    | `info`                              | Wie viel im Protokoll steht, bis du es in der Werkbank festlegst       |
 | `TRUST_PROXY`  | `auto`                              | Wessen `X-Forwarded-For` zählt                                         |
 
 ## Ohne Docker ausprobieren

@@ -52,6 +52,7 @@ try {
       app.rescue.stop();
       app.backup?.stop();
       app.sites.stop();
+      app.stop();
       process.exit(0);
     });
   console.log(`${APP.name} is ready: ${publicUrl}\n${hint}`);
