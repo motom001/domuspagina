@@ -10,14 +10,14 @@ const INK =
 
 /** One small drawing for each made-up page; the parts that move carry a class. */
 const ART: Readonly<Record<string, string>> = {
-  bin: `<path d="M26 38h48l-5 50H31z" fill="var(--bin, #2f6bff)"/><path d="M42 50v26M58 50v26" ${INK}/><g class="a-lid"><rect x="20" y="26" width="60" height="11" rx="5.5" fill="var(--ink)"/><rect x="41" y="17" width="18" height="12" rx="5" fill="var(--ink)"/></g>`,
-  plant: `<g class="a-sway"><path d="M50 66V34" ${INK}/><path d="M50 50C26 52 20 34 22 24c18-1 28 8 28 26z" fill="#12a05c"/><path d="M50 42c0-20 12-29 29-28 1 16-9 28-29 28z" fill="#0b7f6c"/></g><path d="M30 62h40l-6 28H36z" fill="#ff6b2c"/><rect x="26" y="58" width="48" height="10" rx="4" fill="#d9480f"/>`,
-  pot: `<g class="a-steam" ${INK}><path d="M36 34c-5-6 5-10 0-17"/><path d="M50 34c-5-6 5-10 0-17"/><path d="M64 34c-5-6 5-10 0-17"/></g><path d="M22 50h56v22q0 14-14 14H36q-14 0-14-14z" fill="#e5265e"/><rect x="16" y="43" width="68" height="10" rx="5" fill="var(--ink)"/><path d="M12 60h10M78 60h10" ${INK}/>`,
+  bin: `<path d="M26 38h48l-5 50H31z" fill="var(--bin, #6688b4)"/><path d="M42 50v26M58 50v26" ${INK}/><g class="a-lid"><rect x="20" y="26" width="60" height="11" rx="5.5" fill="var(--ink)"/><rect x="41" y="17" width="18" height="12" rx="5" fill="var(--ink)"/></g>`,
+  plant: `<g class="a-sway"><path d="M50 66V34" ${INK}/><path d="M50 50C26 52 20 34 22 24c18-1 28 8 28 26z" fill="#6f9f78"/><path d="M50 42c0-20 12-29 29-28 1 16-9 28-29 28z" fill="#4f8272"/></g><path d="M30 62h40l-6 28H36z" fill="#d9825b"/><rect x="26" y="58" width="48" height="10" rx="4" fill="#b8654a"/>`,
+  pot: `<g class="a-steam" ${INK}><path d="M36 34c-5-6 5-10 0-17"/><path d="M50 34c-5-6 5-10 0-17"/><path d="M64 34c-5-6 5-10 0-17"/></g><path d="M22 50h56v22q0 14-14 14H36q-14 0-14-14z" fill="#bf6069"/><rect x="16" y="43" width="68" height="10" rx="5" fill="var(--ink)"/><path d="M12 60h10M78 60h10" ${INK}/>`,
   dice: `<g class="a-roll"><rect x="24" y="24" width="52" height="52" rx="12" fill="#ffffff"/><g fill="var(--ink)"><circle cx="38" cy="38" r="5"/><circle cx="62" cy="38" r="5"/><circle cx="50" cy="50" r="5"/><circle cx="38" cy="62" r="5"/><circle cx="62" cy="62" r="5"/></g></g>`,
-  cake: `<path class="a-flicker" d="M50 12c8 9 8 17 0 18-8-1-8-9 0-18z" fill="#ff6b2c"/><path d="M50 32v14" ${INK}/><path d="M20 60q0-14 14-14h32q14 0 14 14v28H20z" fill="#ff4fa0"/><path d="M20 62c8 10 12 10 20 0 6 10 14 10 20 0 8 10 12 10 20 0v-6q-2-10-14-10H34q-12 0-14 10z" fill="#ffffff"/>`,
-  cat: `<path class="a-tail" d="M68 84c22 2 22-20 12-26" ${INK}/><path d="M28 88c-4-30 6-36 20-36s26 8 24 36z" fill="var(--ink)"/><path d="M26 22l12 8h20l12-8v24q0 16-22 16T26 46z" fill="var(--ink)"/><g class="a-blink" fill="#ffd02e"><ellipse cx="39" cy="42" rx="5" ry="6"/><ellipse cx="57" cy="42" rx="5" ry="6"/></g><path d="M45 51h6l-3 4z" fill="#ff8fc0"/>`,
+  cake: `<path class="a-flicker" d="M50 12c8 9 8 17 0 18-8-1-8-9 0-18z" fill="#d9825b"/><path d="M50 32v14" ${INK}/><path d="M20 60q0-14 14-14h32q14 0 14 14v28H20z" fill="#d98a98"/><path d="M20 62c8 10 12 10 20 0 6 10 14 10 20 0 8 10 12 10 20 0v-6q-2-10-14-10H34q-12 0-14 10z" fill="#ffffff"/>`,
+  cat: `<path class="a-tail" d="M68 84c22 2 22-20 12-26" ${INK}/><path d="M28 88c-4-30 6-36 20-36s26 8 24 36z" fill="var(--ink)"/><path d="M26 22l12 8h20l12-8v24q0 16-22 16T26 46z" fill="var(--ink)"/><g class="a-blink" fill="#f0d48c"><ellipse cx="39" cy="42" rx="5" ry="6"/><ellipse cx="57" cy="42" rx="5" ry="6"/><g data-eyes="2.4" fill="var(--ink)"><ellipse cx="39" cy="42" rx="1.8" ry="3"/><ellipse cx="57" cy="42" rx="1.8" ry="3"/></g></g><path d="M45 51h6l-3 4z" fill="#e8bcbc"/>`,
   wifi: `<g class="a-waves" ${INK} style="stroke-width:8"><path d="M18 42q32-30 64 0"/><path d="M30 56q20-19 40 0"/></g><circle cx="50" cy="74" r="8" fill="var(--ink)"/>`,
-  case: `<g class="a-sway"><path d="M38 36V24h24v12" ${INK}/><rect x="16" y="34" width="68" height="50" rx="10" fill="#ff6b2c"/><path d="M32 34v50M68 34v50" stroke="var(--ink)" stroke-width="5"/><circle cx="50" cy="58" r="9" fill="#ffd02e"/></g>`,
+  case: `<g class="a-sway"><path d="M38 36V24h24v12" ${INK}/><rect x="16" y="34" width="68" height="50" rx="10" fill="#d9825b"/><path d="M32 34v50M68 34v50" stroke="var(--ink)" stroke-width="5"/><circle cx="50" cy="58" r="9" fill="#f0d48c"/></g>`,
 };
 const art = (name: string) =>
   `<svg class="art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${ART[name]}</svg>`;
@@ -25,7 +25,10 @@ const art = (name: string) =>
 /** A row of gables between two sections, in the colour of the one below. */
 const roofs = (colour: string) => `<div class="roofs" style="--next: var(--${colour})"></div>`;
 
-const ZIP = `<svg class="zip" viewBox="0 0 60 72" aria-hidden="true" focusable="false"><path d="M4 8q0-6 6-6h28l18 18v44q0 6-6 6H10q-6 0-6-6z" fill="#fff"/><path d="M38 2v18h18z" fill="#ffb01f"/><path d="M20 4v34" stroke="#2b0f3d" stroke-width="6" stroke-dasharray="5 4"/><text x="30" y="60" text-anchor="middle" font-size="17" font-weight="800" fill="#2b0f3d">ZIP</text></svg>`;
+const ZIP = `<svg class="zip" viewBox="0 0 60 72" aria-hidden="true" focusable="false"><path d="M4 8q0-6 6-6h28l18 18v44q0 6-6 6H10q-6 0-6-6z" fill="#fff"/><path d="M38 2v18h18z" fill="#e5ab57"/><path d="M20 4v34" stroke="#35294a" stroke-width="6" stroke-dasharray="5 4"/><text x="30" y="60" text-anchor="middle" font-size="17" font-weight="800" fill="#35294a">ZIP</text></svg>`;
+
+/** A page folded into a plane: it crosses the sky, and a second one follows the mouse. */
+const PLANE = `<svg viewBox="0 0 90 60"><path d="M2 26 88 2 52 58 38 38z" fill="#fff"/><path d="M88 2 38 38l2 18 12-10z" fill="#e5ab57"/></svg>`;
 
 const commands = (edit: string) => `mkdir -p domuspagina/data domuspagina/backup
 cd domuspagina
@@ -59,9 +62,10 @@ export function startPage(language: Language): string {
     main: `<main id="content" class="loud">
 <button type="button" class="still" data-stop="${t.still[0]}" data-go="${t.still[1]}" hidden><span class="still__sign" aria-hidden="true"></span><span class="still__word">${t.still[0]}</span></button>
 
+${PLANE.replace("<svg", '<svg class="pilot" aria-hidden="true" focusable="false"')}
 <section class="hero" data-said="${said}">
-<div class="hero__sky" aria-hidden="true"><i class="cloud cloud--1"></i><i class="cloud cloud--2"></i><i class="cloud cloud--3"></i><svg class="plane" viewBox="0 0 90 60"><path d="M2 26 88 2 52 58 38 38z" fill="#fff"/><path d="M88 2 38 38l2 18 12-10z" fill="#ffb01f"/></svg></div>
-<button type="button" class="sun" data-night="${hero.sky[0]}" data-day="${hero.sky[1]}" aria-label="${hero.sky[0]}" title="${hero.sky[0]}"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g class="sun__rays">${Array.from({ length: 12 }, (_, i) => `<path d="M92 34 100 4l8 30z" transform="rotate(${i * 30} 100 100)"/>`).join("")}</g><circle class="sun__face" cx="100" cy="100" r="58"/><g class="sun__eyes"><ellipse cx="82" cy="94" rx="6" ry="8"/><ellipse cx="118" cy="94" rx="6" ry="8"/></g><path class="sun__smile" d="M78 114q22 22 44 0"/></svg></button>
+<div class="hero__sky" aria-hidden="true"><i class="cloud cloud--1"></i><i class="cloud cloud--2"></i><i class="cloud cloud--3"></i>${PLANE.replace("<svg", '<svg class="plane"')}</div>
+<button type="button" class="sun" data-night="${hero.sky[0]}" data-day="${hero.sky[1]}" aria-label="${hero.sky[0]}" title="${hero.sky[0]}"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g class="sun__rays">${Array.from({ length: 12 }, (_, i) => `<path d="M92 34 100 4l8 30z" transform="rotate(${i * 30} 100 100)"/>`).join("")}</g><circle class="sun__face" cx="100" cy="100" r="58"/><g data-eyes="7"><g class="sun__eyes"><ellipse cx="82" cy="94" rx="6" ry="8"/><ellipse cx="118" cy="94" rx="6" ry="8"/></g></g><path class="sun__smile" d="M78 114q22 22 44 0"/></svg></button>
 <div class="ba-site-wrap hero__grid">
 <div class="hero__words">
 <h1><span>${hero.heading[0]}</span> <span class="hero__pop">${hero.heading[1]}</span></h1>
@@ -70,7 +74,7 @@ export function startPage(language: Language): string {
 </div>
 <div class="toy">
 <div class="house">
-<svg class="house__roof" viewBox="0 0 600 220" aria-hidden="true" focusable="false"><defs><pattern id="tiles" width="50" height="44" patternUnits="userSpaceOnUse"><path d="M0 0h50v44H0z" fill="#2824bd"/><path d="M0 0h50v22a25 22 0 0 1-50 0z" fill="#3a36ea"/><path d="M0 22a25 22 0 0 0 50 0" fill="none" stroke="#1d1a9c" stroke-width="4"/></pattern></defs><g class="smoke"><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/></g><path d="M436 60h58v110h-58z" fill="#ff6b2c"/><path d="M428 52h74v20h-74z" fill="#d9480f"/><path d="M300 14 586 214H14z" fill="url(#tiles)" stroke="#1d1a9c" stroke-width="14" stroke-linejoin="round"/><circle cx="300" cy="140" r="36" fill="#ffd02e" stroke="#1d1a9c" stroke-width="10"/><path d="M300 106v68M266 140h68" stroke="#1d1a9c" stroke-width="7"/></svg>
+<svg class="house__roof" viewBox="0 0 600 220" aria-hidden="true" focusable="false"><defs><pattern id="tiles" width="50" height="44" patternUnits="userSpaceOnUse"><path d="M0 0h50v44H0z" fill="#4f6690"/><path d="M0 0h50v22a25 22 0 0 1-50 0z" fill="#5f78a6"/><path d="M0 22a25 22 0 0 0 50 0" fill="none" stroke="#3b4a73" stroke-width="4"/></pattern></defs><g class="smoke"><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/></g><path d="M436 60h58v110h-58z" fill="#d9825b"/><path d="M428 52h74v20h-74z" fill="#b8654a"/><path d="M300 14 586 214H14z" fill="url(#tiles)" stroke="#3b4a73" stroke-width="14" stroke-linejoin="round"/><circle cx="300" cy="140" r="36" fill="#f0d48c" stroke="#3b4a73" stroke-width="10"/><path d="M300 106v68M266 140h68" stroke="#3b4a73" stroke-width="7"/></svg>
 <div class="house__walls">
 ${t.sheets.slice(0, 6).map(window).join("\n")}
 <p class="plate"><span>${hero.version}</span> <b>3</b></p>

@@ -29,7 +29,7 @@ for (const pane of document.querySelectorAll(".window"))
 
 /* The house as a toy: what DomusPagina does with a new, a broken and an old version. */
 const { bins, ...words } = JSON.parse(hero.dataset.said);
-const COLOURS = ["#2f6bff", "#12a05c", "#ffb01f", "#5b4a66"];
+const COLOURS = ["#6688b4", "#6f9f78", "#e5ab57", "#857a8c"];
 const live = document.querySelector("[data-live]");
 const plate = document.querySelector(".plate b");
 const house = document.querySelector(".house");
@@ -94,7 +94,7 @@ function confetti() {
   for (let i = 0; i < 26; i += 1) {
     const bit = document.createElement("i");
     bit.className = "bit";
-    bit.style.cssText = `left:${at.left - all.left + at.width / 2}px;top:${at.top - all.top + at.height / 2}px;background:${["#ff4fa0", "#ffd02e", "#14c7ad", "#3a36ea", "#ff6b2c"][i % 5]}`;
+    bit.style.cssText = `left:${at.left - all.left + at.width / 2}px;top:${at.top - all.top + at.height / 2}px;background:${["#d98a98", "#f0d48c", "#86b8ad", "#5f78a6", "#d9825b"][i % 5]}`;
     house.append(bit);
     const way = (i / 26) * Math.PI * 2;
     const far = 90 + Math.random() * 130;
@@ -148,3 +148,106 @@ play.addEventListener("click", async ({ target }) => {
     busy = false;
   }
 });
+
+/*
+ * What follows the mouse: a paper plane, the eyes of the sun and the cats, the letters of the name, and the house and
+ * the folded page lean towards it. Only with a real mouse, and never while the animations are stopped.
+ */
+const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+const pilot = document.querySelector(".pilot");
+const clouds = document.querySelector(".hero__sky");
+const eyes = [...document.querySelectorAll("[data-eyes]")];
+const letters = [...document.querySelectorAll(".word__latin span")];
+const leaning = [house, document.querySelector(".fold__paper")];
+const plane = { x: 0, y: 0, angle: 0, seen: false };
+const goal = { x: 0, y: 0 };
+let frame = 0;
+
+const within = (value, most) => Math.max(-most, Math.min(most, value));
+/** Only what is on the screen is measured and moved. */
+const middle = (element) => {
+  const at = element.getBoundingClientRect();
+  if (at.bottom < 0 || at.top > innerHeight || at.right < 0 || at.left > innerWidth) return null;
+  return { x: at.left + at.width / 2, y: at.top + at.height / 2 };
+};
+
+function follow() {
+  frame = 0;
+  if (calm.matches || document.documentElement.hasAttribute("data-still")) return;
+  // Measured first, moved afterwards: otherwise the browser works out the page again for every part.
+  const moves = [];
+  for (const eye of eyes) {
+    // The box around the eye, which does not move itself.
+    const at = middle(eye.closest("svg"));
+    if (!at) continue;
+    const way = Math.atan2(goal.y - at.y, goal.x - at.x);
+    const far = Math.min(1, Math.hypot(goal.x - at.x, goal.y - at.y) / 160) * eye.dataset.eyes;
+    moves.push(() =>
+      eye.setAttribute("transform", `translate(${Math.cos(way) * far} ${Math.sin(way) * far})`),
+    );
+  }
+  for (const thing of leaning) {
+    const at = middle(thing);
+    if (!at) continue;
+    moves.push(() => {
+      thing.style.setProperty("--side", `${within((goal.x - at.x) / 110, 6)}deg`);
+      thing.style.setProperty("--up", `${within((at.y - goal.y) / 130, 4)}deg`);
+    });
+  }
+  for (const letter of letters) {
+    const at = middle(letter.parentElement);
+    if (!at) continue;
+    const x =
+      letter.parentElement.getBoundingClientRect().left +
+      letter.offsetLeft +
+      letter.offsetWidth / 2;
+    const near = Math.max(0, 1 - Math.hypot(goal.x - x, goal.y - at.y) / 190);
+    moves.push(() => (letter.style.translate = `0 ${-near * 26}px`));
+  }
+  for (const move of moves) move();
+  clouds.style.setProperty("--drift-x", `${(innerWidth / 2 - goal.x) / 45}px`);
+  clouds.style.setProperty("--drift-y", `${(innerHeight / 2 - goal.y) / 45}px`);
+
+  // The plane stays a little behind, so it never covers what is pointed at.
+  const dx = goal.x - plane.x;
+  const dy = goal.y - plane.y;
+  const gap = Math.hypot(dx, dy);
+  if (gap > 62) {
+    const step = (gap - 60) * 0.09;
+    plane.x += (dx / gap) * step;
+    plane.y += (dy / gap) * step;
+    // The drawing points up to the right; turning takes the short way round.
+    const turnTo = (Math.atan2(dy, dx) * 180) / Math.PI + 33;
+    plane.angle +=
+      within(
+        Math.atan2(
+          Math.sin(((turnTo - plane.angle) * Math.PI) / 180),
+          Math.cos(((turnTo - plane.angle) * Math.PI) / 180),
+        ) * 57.3,
+        180,
+      ) * 0.12;
+    pilot.style.transform = `translate(${plane.x}px, ${plane.y}px) rotate(${plane.angle}deg)`;
+    frame = requestAnimationFrame(follow);
+  }
+}
+
+addEventListener(
+  "pointermove",
+  (event) => {
+    if (!mouse.matches || event.pointerType !== "mouse" || calm.matches) return;
+    goal.x = event.clientX;
+    goal.y = event.clientY;
+    if (!plane.seen) {
+      plane.seen = true;
+      plane.x = goal.x - 160;
+      plane.y = goal.y + 120;
+    }
+    // Header and footer stay quiet.
+    pilot.classList.toggle("pilot--here", Boolean(event.target.closest?.(".loud")));
+    frame ||= requestAnimationFrame(follow);
+  },
+  { passive: true },
+);
+document.documentElement.addEventListener("pointerleave", () =>
+  pilot.classList.remove("pilot--here"),
+);
