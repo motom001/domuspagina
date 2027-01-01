@@ -1,5 +1,5 @@
 /*
- * The start page: cut paper in loud colours. Its colours are the same by day and by night; only the sky of the
+ * The start page: cut paper in the soft colours of a painted picture book. Its colours are the same by day and by night; only the sky of the
  * hero changes. Everything that moves stops with "prefers-reduced-motion" and with the button (data-still).
  */
 @font-face {
@@ -9,15 +9,15 @@
 }
 
 :root {
-  --ink: #2b0f3d;
-  --pink: #ff8fc0;
-  --hot: #ff4fa0;
-  --sun: #ffd02e;
-  --mint: #2fd6be;
-  --night: #2a24c9;
-  --orange: #ff8a4c;
-  --lilac: #cdb8ff;
-  --cream: #fff6e3;
+  --ink: #35294a;
+  --pink: #e8bcbc;
+  --hot: #d98a98;
+  --sun: #f5dfa3;
+  --mint: #b5d3c8;
+  --night: #3b4a73;
+  --orange: #ecc09c;
+  --lilac: #d2cae3;
+  --cream: #fdf7ea;
   --fat: "Bagel Fat One", "Arial Rounded MT Bold", var(--ba-font);
 }
 
@@ -182,10 +182,10 @@
 
 /* Hero */
 .hero {
-  --sky: var(--pink);
+  --sky: #c3dde4;
   --on-sky: var(--ink);
-  --pop: #2a24c9;
-  --pane: #fff6e3;
+  --pop: #3b4a73;
+  --pane: #fdf7ea;
   position: relative;
   padding-block: clamp(32px, 5vw, 72px) clamp(90px, 11vw, 150px);
   color: var(--on-sky);
@@ -194,10 +194,10 @@
 }
 
 .hero[data-night] {
-  --sky: #24104f;
+  --sky: #2b3054;
   --on-sky: #ffffff;
   --pop: var(--sun);
-  --pane: #ffe79a;
+  --pane: #f5e2ad;
 }
 
 .hero__grid {
@@ -271,7 +271,7 @@
 }
 
 .hero[data-night] .cloud {
-  background: #50389a;
+  background: #454c7c;
 }
 
 .cloud--1 {
@@ -320,7 +320,7 @@
 }
 
 .sun__rays {
-  fill: #ff6b2c;
+  fill: #d9825b;
   transform-origin: 100px 100px;
   animation: spin 24s linear infinite;
 }
@@ -348,11 +348,11 @@
 }
 
 .hero[data-night] .sun__rays {
-  fill: #7a5fe0;
+  fill: #8d93c4;
 }
 
 .hero[data-night] .sun__face {
-  fill: #f4f0ff;
+  fill: #f3eee2;
 }
 
 .hero[data-night] .sun__eyes ellipse {
@@ -422,7 +422,7 @@
   bottom: 0;
   width: var(--ear);
   height: var(--ear);
-  background: #ffb01f;
+  background: #e5ab57;
   border-top-left-radius: 14px;
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
@@ -495,22 +495,22 @@
 }
 
 .window--0 {
-  --glass: #ffd02e;
+  --glass: #f0d48c;
 }
 .window--1 {
-  --glass: #a8efcb;
+  --glass: #c4dcc2;
 }
 .window--2 {
-  --glass: #ffc59f;
+  --glass: #f0cfb4;
 }
 .window--3 {
-  --glass: #ff8fc0;
+  --glass: #e8bcbc;
 }
 .window--4 {
-  --glass: #a9c6ff;
+  --glass: #bfd2e4;
 }
 .window--5 {
-  --glass: #cdb8ff;
+  --glass: #d2cae3;
 }
 
 .plate {
@@ -519,7 +519,7 @@
   padding: 6px 16px;
   color: #ffffff;
   font-weight: 700;
-  background: #2a24c9;
+  background: #3b4a73;
   border-radius: 8px;
 }
 
@@ -574,11 +574,11 @@
 }
 
 .play button[data-do="good"] {
-  background: #7df0b4;
+  background: #c3dcc0;
 }
 
 .play button[data-do="broken"] {
-  background: #ffb38a;
+  background: #ecc3a8;
 }
 
 .play__said {
@@ -631,6 +631,33 @@
   animation: waves 2s ease-in-out infinite;
 }
 
+/* What follows the mouse (start.js); without one nothing of it shows. */
+.house,
+.fold__paper {
+  transform: perspective(1100px) rotateX(var(--up, 0deg)) rotateY(var(--side, 0deg));
+}
+
+.hero__sky {
+  transform: translate(var(--drift-x, 0), var(--drift-y, 0));
+}
+
+.pilot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 46px;
+  margin: -15px 0 0 -23px;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgb(53 41 74 / 25%));
+  transition: opacity 0.3s;
+}
+
+.pilot--here {
+  opacity: 1;
+}
+
 /* The name */
 .name {
   background: var(--sun);
@@ -655,11 +682,11 @@
 }
 
 .word--0 .word__latin {
-  color: #d9184f;
+  color: #a94a55;
 }
 
 .word--1 .word__latin {
-  color: #2a24c9;
+  color: #3b4a73;
 }
 
 .word .word__means {
@@ -779,7 +806,7 @@
   left: calc(50% - 7px);
   width: 14px;
   height: 26px;
-  background: #ff6b2c;
+  background: #d9825b;
   border-radius: 0 0 5px 5px;
 }
 
@@ -790,7 +817,7 @@
   bottom: 0;
   width: 44px;
   height: 44px;
-  background: #ffb01f;
+  background: #e5ab57;
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
@@ -812,17 +839,17 @@
 }
 
 .sheet--1 {
-  background: #ffe3f0;
+  background: #f6e6e2;
   animation-delay: -1s;
 }
 
 .sheet--2 {
-  background: #fff3c4;
+  background: #f8edcf;
   animation-delay: -2.2s;
 }
 
 .sheet--3 {
-  background: #e4dcff;
+  background: #e6e0ef;
   animation-delay: -3s;
 }
 
@@ -919,6 +946,11 @@
   margin-top: 6px;
 }
 
+.ba-site .promises a {
+  color: var(--sun);
+  font-weight: 700;
+}
+
 .how .fat--main {
   color: var(--ink);
   background: var(--sun);
@@ -938,7 +970,7 @@
 
 .home {
   --wall: #ffffff;
-  --roof: #d9184f;
+  --roof: #a94a55;
   transform-origin: 50% 100%;
 }
 
@@ -949,8 +981,8 @@
 }
 
 .home--1 {
-  --wall: #d5fff2;
-  --roof: #2a24c9;
+  --wall: #eef3e6;
+  --roof: #3b4a73;
 }
 
 .home--1 .home__roof {
@@ -959,8 +991,8 @@
 }
 
 .home--2 {
-  --wall: #fff3c4;
-  --roof: #7b2fd0;
+  --wall: #f8edcf;
+  --roof: #7d6a9e;
 }
 
 .home--2 .home__roof {
@@ -1381,6 +1413,7 @@
   }
 
   .plane,
+  .pilot,
   .smoke,
   .line__part--again {
     display: none;

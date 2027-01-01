@@ -167,7 +167,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
         ],
         [
           "Der KI-Assistent darf mitbauen",
-          "Ein KI-Assistent kann Seiten schreiben und veröffentlichen. CustosHome fragt dich vor jeder Änderung.",
+          'Sag deinem KI-Assistenten, was du brauchst, und er baut die Seite und stellt sie online. Dafür ist <a href="https://web.custoshome.de/de/">CustosHome</a> gedacht: Es verbindet den KI-Assistenten mit DomusPagina und fragt dich vor jeder Änderung. So kommst du schneller zu deinen Seiten.',
         ],
       ],
       more: "So baust du deine erste Seite",
@@ -220,7 +220,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       setup: "Schritt für Schritt einrichten",
       first: "Die erste Seite bauen",
       state:
-        "DomusPagina ist noch jung und läuft im täglichen Versuch. Es ist freie Software und kostet nichts. Alle Seiten teilen sich eine Adresse, veröffentliche deshalb nur Code, dem du vertraust.",
+        "DomusPagina ist freie Software und kostet nichts. Alle Seiten teilen sich eine Adresse, veröffentliche deshalb nur Code, dem du vertraust.",
     },
   },
   en: {
@@ -315,7 +315,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
         ],
         [
           "The AI assistant may help build",
-          "An AI assistant can write and publish pages. CustosHome asks you before every change.",
+          'Tell your AI assistant what you need, and it builds the page and puts it online. That is what <a href="https://web.custoshome.de/en/">CustosHome</a> is for: it connects the AI assistant with DomusPagina and asks you before every change. So you get to your pages faster.',
         ],
       ],
       more: "Build your first page",
@@ -368,7 +368,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       setup: "Set it up step by step",
       first: "Build the first page",
       state:
-        "DomusPagina is still young and in daily trial. It is free software and costs nothing. All pages share one address, so publish only code you trust.",
+        "DomusPagina is free software and costs nothing. All pages share one address, so publish only code you trust.",
     },
   },
 };

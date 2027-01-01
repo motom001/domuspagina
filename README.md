@@ -14,8 +14,6 @@ Pictures, manual and how to install it: **<https://motom001.github.io/domuspagin
 
 Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
 
-**Status:** first version, in daily trial.
-
 - **A new version in seconds:** send a ZIP file or only the changed files. The new version takes over once it answers; if it does not start, the old one stays.
 - **Back with one click:** the last ten versions of every page stay.
 - **One sign-in for every page, and you choose who sees what:** roles decide who may open which page. For each page you also choose whether it is published at home, on the internet or both. It is open without sign-in only if you say so.
