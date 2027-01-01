@@ -123,7 +123,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       ],
       fold: ["pagina", "domus"],
       foldText:
-        "Nimm eine Seite mit Eselsohr, knick oben die Ecken um, und du hast ein Haus. Genau das ist unser Logo.",
+        "Nimm eine Seite mit Eselsohr, knick oben die Ecken um, und du hast ein Haus. Noch eine Markise davor, und fertig ist der Kiosk aus unserem Logo.",
       together:
         "Und zusammen? „Domus pagina“ lässt sich als „die Seite des Hauses“ lesen. Bei einer bleibt es erfahrungsgemäß nicht.",
       say: "Sprich: DO-mus PA-gi-na, mit einem g wie in „Garten“.",
@@ -278,7 +278,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
       ],
       fold: ["pagina", "domus"],
       foldText:
-        "Take a page with a dog-ear, fold down the top corners, and you have a house. That is exactly our logo.",
+        "Take a page with a dog-ear, fold down the top corners, and you have a house. Add an awning, and there is the kiosk from our logo.",
       together:
         "And together? “Domus pagina” can be read as “the page of the house”. Experience shows it does not stay at one.",
       say: "Say it: DO-mus PA-gi-na, with a g as in “garden”.",

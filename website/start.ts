@@ -27,6 +27,9 @@ const roofs = (colour: string) => `<div class="roofs" style="--next: var(--${col
 
 const ZIP = `<svg class="zip" viewBox="0 0 60 72" aria-hidden="true" focusable="false"><path d="M4 8q0-6 6-6h28l18 18v44q0 6-6 6H10q-6 0-6-6z" fill="#fff"/><path d="M38 2v18h18z" fill="#e5ab57"/><path d="M20 4v34" stroke="#35294a" stroke-width="6" stroke-dasharray="5 4"/><text x="30" y="60" text-anchor="middle" font-size="17" font-weight="800" fill="#35294a">ZIP</text></svg>`;
 
+/** The striped awning of the kiosk, as in the logo. */
+const AWNING = `<svg class="awning" viewBox="0 0 540 62" aria-hidden="true" focusable="false">${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 60} 0h60v34a30 26 0 0 1-60 0z" fill="${i % 2 ? "#e5ab57" : "#fdf7ea"}"/>`).join("")}<path d="M0 0h540v7H0z" fill="#3b4a73" opacity="0.25"/></svg>`;
+
 /** A page folded into a plane: it crosses the sky, and a second one follows the mouse. */
 const PLANE = `<svg viewBox="0 0 90 60"><path d="M2 26 88 2 52 58 38 38z" fill="#fff"/><path d="M88 2 38 38l2 18 12-10z" fill="#e5ab57"/></svg>`;
 
@@ -76,13 +79,13 @@ ${PLANE.replace("<svg", '<svg class="pilot" aria-hidden="true" focusable="false"
 </div>
 <div class="toy">
 <div class="house">
-<svg class="house__roof" viewBox="0 0 600 220" aria-hidden="true" focusable="false"><defs><pattern id="tiles" width="50" height="44" patternUnits="userSpaceOnUse"><path d="M0 0h50v44H0z" fill="#4f6690"/><path d="M0 0h50v22a25 22 0 0 1-50 0z" fill="#5f78a6"/><path d="M0 22a25 22 0 0 0 50 0" fill="none" stroke="#3b4a73" stroke-width="4"/></pattern></defs><g class="smoke"><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/><rect x="452" y="20" width="26" height="32" rx="3"/></g><path d="M436 60h58v110h-58z" fill="#d9825b"/><path d="M428 52h74v20h-74z" fill="#b8654a"/><path d="M300 14 586 214H14z" fill="url(#tiles)" stroke="#3b4a73" stroke-width="14" stroke-linejoin="round"/><circle cx="300" cy="140" r="36" fill="#f0d48c" stroke="#3b4a73" stroke-width="10"/><path d="M300 106v68M266 140h68" stroke="#3b4a73" stroke-width="7"/></svg>
-<svg class="awning" viewBox="0 0 540 62" aria-hidden="true" focusable="false">${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 60} 0h60v34a30 26 0 0 1-60 0z" fill="${i % 2 ? "#e5ab57" : "#fdf7ea"}"/>`).join("")}<path d="M0 0h540v7H0z" fill="#3b4a73" opacity="0.25"/></svg>
+<svg class="house__roof" viewBox="0 0 600 160" aria-hidden="true" focusable="false"><defs><pattern id="tiles" width="50" height="44" patternUnits="userSpaceOnUse"><path d="M0 0h50v44H0z" fill="#6b3f19"/><path d="M0 0h50v22a25 22 0 0 1-50 0z" fill="#8f6237"/><path d="M0 22a25 22 0 0 0 50 0" fill="none" stroke="#6b3f19" stroke-width="4"/></pattern></defs><g class="smoke"><rect x="446" y="0" width="26" height="32" rx="3"/><rect x="446" y="0" width="26" height="32" rx="3"/><rect x="446" y="0" width="26" height="32" rx="3"/></g><path d="M430 30h58v60h-58z" fill="#d9825b"/><path d="M422 22h74v20h-74z" fill="#b8654a"/><path d="M76 70h448l62 84H14z" fill="url(#tiles)" stroke="#6b3f19" stroke-width="12" stroke-linejoin="round"/></svg>
+${AWNING}
 <div class="house__walls">
 ${t.sheets.slice(0, 6).map(window).join("\n")}
 <p class="plate"><span>${hero.version}</span> <b>3</b></p>
+<span class="door" aria-hidden="true"></span>
 </div>
-<span class="house__ear" aria-hidden="true"></span>
 ${ZIP}
 </div>
 <div class="play" hidden>
@@ -103,7 +106,7 @@ ${name.words
       `<div class="word word--${index}"><p class="word__latin" lang="la">${[...word].map((letter, at) => `<span style="--at: ${at}">${letter}</span>`).join("")}</p><p class="word__means">${meaning}</p><p>${more}</p></div>`,
   )
   .join("\n")}
-<figure class="fold"><div class="fold__paper" aria-hidden="true"><div class="fold__sheet"><i></i><i></i><i></i></div><span class="fold__ear"></span></div><figcaption>${name.foldText}</figcaption></figure>
+<figure class="fold"><div class="fold__paper" aria-hidden="true"><div class="fold__sheet"><i></i><i></i><i></i></div><span class="fold__ear"></span>${AWNING}</div><figcaption>${name.foldText}</figcaption></figure>
 </div>
 <p class="name__together">${name.together}</p>
 <p>${name.say}</p>
