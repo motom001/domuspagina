@@ -33,7 +33,12 @@ interface Texts {
     readonly together: string;
     readonly say: string;
   };
-  readonly pages: { readonly heading: string; readonly lead: string; readonly end: string };
+  readonly pages: {
+    readonly heading: string;
+    readonly lead: string;
+    readonly end: string;
+    readonly turn: string;
+  };
   readonly sheets: readonly Sheet[];
   readonly how: {
     readonly heading: string;
@@ -118,15 +123,16 @@ export const texts: Readonly<Record<Language, Texts>> = {
       ],
       fold: ["pagina", "domus"],
       foldText:
-        "Nimm eine Seite mit Eselsohr, knick oben die Ecken um, und du hast ein Haus. Genau das ist unser Logo.",
+        "Nimm eine Seite mit Eselsohr, knick oben die Ecken um, und du hast ein Haus. Noch eine Markise davor, und fertig ist der Kiosk aus unserem Logo.",
       together:
         "Und zusammen? „Domus pagina“ lässt sich als „die Seite des Hauses“ lesen. Bei einer bleibt es erfahrungsgemäß nicht.",
       say: "Sprich: DO-mus PA-gi-na, mit einem g wie in „Garten“.",
     },
     pages: {
       heading: "Für alles, wofür eine App zu viel wäre",
-      lead: "Eine Seite darf winzig sein. Sie muss nur eine Frage beantworten, die bei euch ständig jemand stellt.",
+      lead: "Früher hing so etwas am schwarzen Brett, am Kiosk oder an der Litfaßsäule. Eine Seite darf winzig sein. Sie muss nur eine Frage beantworten, die bei euch ständig jemand stellt.",
       end: "Alle Seiten hier sind ausgedacht. Deine kommen von dir, aus deinem Texteditor oder von einem KI-Assistenten.",
+      turn: "Säule weiterdrehen",
     },
     sheets: [
       ["bin", "Müllkalender", "Welche Tonne kommt morgen raus?", "Morgen: Papier"],
@@ -272,15 +278,16 @@ export const texts: Readonly<Record<Language, Texts>> = {
       ],
       fold: ["pagina", "domus"],
       foldText:
-        "Take a page with a dog-ear, fold down the top corners, and you have a house. That is exactly our logo.",
+        "Take a page with a dog-ear, fold down the top corners, and you have a house. Add an awning, and there is the kiosk from our logo.",
       together:
         "And together? “Domus pagina” can be read as “the page of the house”. Experience shows it does not stay at one.",
       say: "Say it: DO-mus PA-gi-na, with a g as in “garden”.",
     },
     pages: {
       heading: "For everything an app would be too much for",
-      lead: "A page may be tiny. All it has to do is answer one question that somebody at home keeps asking.",
+      lead: "It used to hang on the notice board, at the kiosk or on an advertising column. A page may be tiny. All it has to do is answer one question that somebody at home keeps asking.",
       end: "All the pages here are made up. Yours come from you, from your text editor or from an AI assistant.",
+      turn: "Turn the column",
     },
     sheets: [
       ["bin", "Bin day", "Which bin goes out tomorrow?", "Tomorrow: paper"],
