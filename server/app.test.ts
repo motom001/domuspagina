@@ -12,10 +12,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
-import { unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
+import { entryTitle } from "@basis-app/workbench";
+import { createTexts, unboundRoutes, type LogEntry } from "@basis-app/workbench/server";
 import type { Role, RolesAnswer } from "../shared/access.ts";
 import type { Found, SiteInfo, SitesAnswer } from "../shared/sites.ts";
 import { APP } from "../shared/app.ts";
+import { TEXTS } from "../shared/texts.ts";
 import { createApp } from "./app.ts";
 import { readHomePort } from "./settings.ts";
 
@@ -521,11 +523,10 @@ describe("the server", () => {
       (await json<{ found: Found[] }>(call("/api/sites/_check", { method: "POST" }))).found;
     const log = async (language: string, search = "") => {
       const { entries } = await json<{ entries: LogEntry[] }>(
-        call(`/api/workbench/log?search=${encodeURIComponent(search)}`, {
-          headers: { "accept-language": language },
-        }),
+        call(`/api/workbench/log?search=${encodeURIComponent(search)}&language=${language}`),
       );
-      return entries;
+      // As the page "Log" shows them.
+      return entries.map((e) => ({ ...e, text: entryTitle(e, createTexts(language, TEXTS)) }));
     };
     expect(await check()).toEqual([]);
     expect((await log("en"))[0]).toMatchObject({

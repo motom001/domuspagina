@@ -9,7 +9,7 @@ Ein KI-Assistent kann Seiten bauen und veröffentlichen. Er erreicht DomusPagina
 1. **Werkbank → Assistent → Schlüssel anlegen.** Ein Textblock erscheint. **Er wird nur jetzt gezeigt.**
 2. Kopiere den Block in die Einstellungen des Pakets DomusPagina in CustosHome.
 
-Behandle den Schlüssel wie ein Passwort: Füge ihn nie in einen Chat ein. Ist er in falsche Hände geraten, drück auf **Neuen Schlüssel anlegen, der alte gilt nicht mehr**.
+Behandle den Schlüssel wie ein Passwort: Füge ihn nie in einen Chat ein. Ist er in falsche Hände geraten, drück auf **Neuen Schlüssel anlegen, der alte gilt nicht mehr**. Liegt deine Anmeldung schon eine Weile zurück, sollst du vor dem Anlegen oder Entfernen bestätigen, dass du es bist.
 
 ## Worum du bitten kannst
 

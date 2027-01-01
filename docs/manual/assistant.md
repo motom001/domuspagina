@@ -9,7 +9,7 @@ An AI assistant can build sites and publish them. It reaches DomusPagina through
 1. **Workbench → Assistant → Create key.** A block of text appears. **It is shown only now.**
 2. Copy the block into the settings of the DomusPagina package in CustosHome.
 
-Treat the key like a password: never paste it into a chat. If it got into the wrong hands, press **Create new key, the old one stops**.
+Treat the key like a password: never paste it into a chat. If it got into the wrong hands, press **Create new key, the old one stops**. When your sign-in is a while ago, DomusPagina asks you to confirm it is you before it makes a new key or removes one.
 
 ## What you can ask for
 
