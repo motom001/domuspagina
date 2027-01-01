@@ -35,6 +35,8 @@ COPY --from=build /app/dist dist
 COPY --from=build /app/THIRD-PARTY-NOTICES.txt ./
 COPY LICENSE package.json ./
 COPY public public
+# The manual, for the search of the Workbench.
+COPY docs docs
 COPY shared shared
 COPY server server
 RUN rm -f server/*.test.ts shared/*.test.ts && mkdir -p /data /backup && chown node:node /data /backup

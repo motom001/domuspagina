@@ -1,68 +1,57 @@
-/** "My account", the same page as in every app of the family; what this server does not offer is hidden. */
-import { useEffect, useRef, useState } from "react";
+/** "My account", the same window as in every app of the family; what this server does not offer is hidden. */
 import {
-  MyAccount,
+  MyAccountDialog,
   MyDesign,
   MyLanguage,
+  type AccountAnswer,
   type Router,
   type Texts,
   type useLanguage,
   type useLook,
 } from "@basis-app/workbench";
 import { accountHref } from "../shared/account.ts";
-import { APP, STORAGE_PREFIX } from "../shared/app.ts";
-import { repository, version } from "./version.ts";
+import { STORAGE_PREFIX } from "../shared/app.ts";
+import { aboutApp } from "./about.ts";
 
 /** Needs routes of the server first: API keys and apps connected over OAuth. */
 const HIDDEN = ["keys", "apps"];
 
-export function AccountPage({
+export function AccountWindow({
   texts,
   router,
+  below,
+  onAccount,
   person,
   look,
   language,
 }: {
   readonly texts: Texts;
   readonly router: Router;
+  /** Address of the page below the window; closing leads back there. */
+  readonly below: string;
+  /** The account as loaded and after each change, for name and picture in the app bar. */
+  readonly onAccount: (answer: AccountAnswer) => void;
   readonly person: string;
   readonly look: ReturnType<typeof useLook>;
   readonly language: ReturnType<typeof useLanguage>;
 }) {
-  const { pathname } = router.useLocation();
-  const [, , section, item] = pathname.split("/");
-  // `MyAccount` reads the address once. The browser's back button opens it anew at the other address.
-  const [opened, setOpened] = useState(0);
-  const own = useRef(pathname);
-  useEffect(() => {
-    if (pathname === own.current) return;
-    own.current = pathname;
-    setOpened((n) => n + 1);
-  }, [pathname]);
-
+  const [, , section, item] = router.useLocation().pathname.split("/");
   return (
-    <MyAccount
-      key={opened}
+    <MyAccountDialog
       texts={texts}
       {...(section ? { section } : {})}
       {...(item ? { item } : {})}
       hrefOf={accountHref}
-      onSection={(g, i) => {
-        own.current = accountHref(g, i);
-        router.go(own.current);
-      }}
+      onSection={(g, i) => router.go(accountHref(g, i))}
+      onClose={() => router.go(below)}
+      onAccount={onAccount}
       hide={HIDDEN}
-      back={{ href: "/", label: texts.t("account.back") }}
       language={<MyLanguage look={language.look} choose={language.choose} texts={texts} />}
       display={<MyDesign look={look.look} choose={look.choose} texts={texts} />}
       person={person}
+      columns={["apps", "workbench", "account"]}
       storagePrefix={STORAGE_PREFIX}
-      about={{
-        name: APP.name,
-        version,
-        licence: "Apache-2.0",
-        source: `https://github.com/${repository}`,
-      }}
+      about={aboutApp(texts)}
     />
   );
 }

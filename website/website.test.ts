@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { manual } from "../server/manual.ts";
 import { areas } from "../shared/areas.ts";
 import { MANUAL_PAGES } from "../shared/manual.ts";
 import { anchor, buildWebsite } from "./build.ts";
@@ -39,6 +40,19 @@ describe("the website", () => {
     for (const help of helps)
       for (const language of ["de", "en"])
         expect(existsSync(join(out, language, "manual", help, "index.html")), help).toBe(true);
+  });
+
+  it("has every place the search of the Workbench leads to", async () => {
+    for (const language of LANGUAGES) {
+      const sections = (await manual.load(language)) ?? [];
+      const pages = new Set(sections.map((s) => s.path.split("#")[0]));
+      expect(pages.size, language).toBe(MANUAL_PAGES.length);
+      for (const { path } of sections) {
+        const [page = "", hash] = path.split("#");
+        const html = readFileSync(join(out, language, "manual", page, "index.html"), "utf8");
+        if (hash) expect(html, path).toContain(`id="${hash}"`);
+      }
+    }
   });
 
   it("leads on from the addresses the manual had before", () => {

@@ -32,10 +32,14 @@ Oben rechts hinter deinem Namen liegt **Fehler melden**. Schreib in ein, zwei S�
 
 ## Mein Konto
 
-Oben rechts hinter deinem Namen liegt **Mein Konto**:
+Oben rechts hinter deinem Namen liegt **Mein Konto**. Es öffnet sich als Fenster über der Seite, auf der du gerade bist:
 
-- **Benutzerkonto:** dein Name, deine Sprache und deine E-Mail-Adresse.
+![Mein Konto mit dem Bild](images/account-de.png)
+
+- **Benutzerkonto:** dein Name, dein Bild, deine Sprache und deine E-Mail-Adresse. Ohne Bild zeigt der Kreis neben deinem Namen deine Anfangsbuchstaben.
 - **Sicherheit:** Passwort ändern, einen **Passkey** (Fingerabdruck, Gesicht oder PIN statt Passwort) oder einen **zweiten Faktor** einrichten (ein Code aus einer Authenticator-App) und sehen, auf welchen Geräten du angemeldet bist. Handy verloren? Melde es hier ab.
 - **Darstellung:** Schriftgröße und Aussehen, für dieses Gerät.
 
 Passwort vergessen? Bitte einen Admin um einen neuen Link.
+
+Im selben Menü nennt **Über DomusPagina** die Version und führt zu diesem Handbuch, zu den Neuerungen und zum Quelltext.

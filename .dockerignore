@@ -4,4 +4,6 @@ site
 .data
 .git
 .github
-docs
+docs/personas*
+docs/screenshots
+docs/**/images
