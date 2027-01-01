@@ -1,0 +1,234 @@
+/* Header and footer of the family, after basis-app.de. */
+:root {
+  --ba-deep: #33200f;
+  --ba-deep-ink: #ffffff;
+  --ba-deep-muted: #e6d5c3;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 130px;
+}
+
+.ba-site :is(a, button, pre, [tabindex]):focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding-block: 12px;
+}
+
+.head--sections {
+  position: relative;
+  padding-block-end: 60px;
+}
+
+.ba-site-brand img {
+  width: 34px;
+  height: 34px;
+}
+
+.head ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head .head__links {
+  gap: 4px 20px;
+  margin-inline-start: auto;
+}
+
+.ba-site .head ul a {
+  display: inline-block;
+  padding-block: 2px;
+  color: var(--ba-muted);
+  text-decoration: none;
+}
+
+.ba-site .head ul a:hover {
+  color: var(--ba-accent);
+}
+
+.ba-site .head ul a[aria-current] {
+  color: var(--ba-ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 #f0a93b;
+}
+
+.head__home {
+  position: relative;
+}
+
+.head .sections {
+  position: absolute;
+  inset-block-start: calc(100% + 13px);
+  inset-inline-start: 50%;
+  gap: 4px 20px;
+  padding: 4px 16px 6px;
+  white-space: nowrap;
+  border: 1px solid var(--ba-line);
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+
+/* The tip of the box, below the page it belongs to. */
+.head--sections .head__home > a {
+  position: relative;
+}
+
+.head--sections .head__home > a::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: calc(50% - 6px);
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  background: var(--ba-surface);
+  border: solid var(--ba-line);
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+
+/* DE | EN: the language of the page stands out, the other one is a link. */
+.ba-site-language {
+  display: flex;
+  overflow: hidden;
+  font-size: 0.875rem;
+  border: 1px solid var(--ba-line-strong);
+  border-radius: 999px;
+}
+
+.ba-site-language > *,
+.ba-site .ba-site-language a {
+  padding: 4px 11px;
+  color: var(--ba-muted);
+  text-decoration: none;
+}
+
+.ba-site .ba-site-language a:hover {
+  color: var(--ba-accent);
+}
+
+.ba-site .ba-site-language a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+
+.ba-site-language > [aria-current] {
+  color: var(--ba-accent-ink);
+  font-weight: 700;
+  background: var(--ba-accent);
+}
+
+.footer__note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.ba-site .ba-site-footer .footer__note a {
+  text-decoration: underline;
+}
+
+/* For a finger: the links look as before, only the area to tap grows. */
+@media (pointer: coarse) {
+  .ba-site-brand {
+    min-height: 44px;
+  }
+
+  .ba-site .head .head__links a {
+    position: relative;
+  }
+
+  .ba-site .head .head__links a::before {
+    position: absolute;
+    inset: -8px 0;
+    content: "";
+  }
+
+  .ba-site-language > *,
+  .ba-site .ba-site-language a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ba-site-footer ul {
+    gap: 0;
+  }
+
+  .ba-site .ba-site-footer li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 860px) {
+  /* It scrolls away: two rows are too much of a small screen. */
+  .ba-site-header {
+    position: static;
+  }
+
+  html {
+    scroll-padding-top: 16px;
+  }
+
+  .head .head__links {
+    order: 3;
+    width: 100%;
+    column-gap: clamp(10px, 4vw, 20px);
+    font-size: clamp(0.8125rem, 4vw, 1rem);
+  }
+
+  .head .ba-site-language {
+    margin-inline-start: auto;
+  }
+
+  .head__home {
+    position: static;
+  }
+
+  .head--sections {
+    padding-block-end: 62px;
+  }
+
+  .head .sections {
+    inset-block: auto 12px;
+    inset-inline: clamp(16px, 4vw, 32px);
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 6px 10px 8px;
+    overflow-x: auto;
+    font-size: clamp(0.8125rem, 3.5vw, 0.9375rem);
+    transform: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .head .ba-site-brand {
+    gap: 8px;
+    font-size: 1.0625rem;
+  }
+
+  .head {
+    column-gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
