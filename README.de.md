@@ -82,4 +82,4 @@ npm run dev
 
 ## Lizenz
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). Im Image steckt auch die Arbeit anderer: Ihre Lizenzen und Hinweise stehen in `/app/THIRD-PARTY-NOTICES.txt`, in `third-party-notices.txt` der App im Browser und in `/usr/share/licenses`. Jeder Teil mit seiner Lizenz: [licenses.basis-app.de](https://licenses.basis-app.de/).
