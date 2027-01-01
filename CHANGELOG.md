@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/motom001/domuspagina/compare/v0.11.0...v0.12.0) (2027-01-01)
+
+
+### Features
+
+* ask before something is lost, and fields, buttons and names as in the other apps ([#73](https://github.com/motom001/domuspagina/issues/73)) ([77d24c7](https://github.com/motom001/domuspagina/commit/77d24c766e86dc6f177d4ca7d35e059040e6e2ba))
+* My account as a window with a picture, About, and a search in the Workbench ([#70](https://github.com/motom001/domuspagina/issues/70)) ([65513be](https://github.com/motom001/domuspagina/commit/65513be4ae4ec5e100b2b8b30585219865443392))
+* publish sites internally and externally ([#66](https://github.com/motom001/domuspagina/issues/66)) ([1512cab](https://github.com/motom001/domuspagina/commit/1512cab29e46eaa6dc7e645bd5403499802d4924)), refs [#54](https://github.com/motom001/domuspagina/issues/54)
+* the logo is a kiosk with notices ([#75](https://github.com/motom001/domuspagina/issues/75)) ([b9dab06](https://github.com/motom001/domuspagina/commit/b9dab06be07f3e7ac9887a3386eb90e2bbf8ad6b))
+
+
+### Bug Fixes
+
+* the manual says what admins do after the update when two-factor sign-in is required: whoever has no second factor yet sets it up right away ([65513be](https://github.com/motom001/domuspagina/commit/65513be4ae4ec5e100b2b8b30585219865443392))
+
 ## [0.11.0](https://github.com/motom001/domuspagina/compare/v0.10.0...v0.11.0) (2027-01-01)
 
 
