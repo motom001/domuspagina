@@ -8,6 +8,9 @@ import {
   AdminAreas,
   Accounts,
   AuditLog,
+  FirstSetup,
+  Oidc,
+  Passkeys,
   PasswordLinks,
   PasswordSignIn,
   SecondFactor,
@@ -16,10 +19,14 @@ import {
   SignInGuard,
   accountRoutes,
   chain,
+  firstSetupRoutes,
   html,
   layout,
+  oidcRoutes,
   page as htmlPage,
   pageRoutes,
+  passkeyRoutes,
+  serverKeySecrets,
   sessionOf,
   signInHeaders,
   signInRedirect,
@@ -43,6 +50,7 @@ import { isAccountPage } from "../shared/account.ts";
 import { APP } from "../shared/app.ts";
 import { areas } from "../shared/areas.ts";
 import { MANUAL_URL } from "../shared/manual.ts";
+import { SETUP } from "../shared/setup.ts";
 import type { AppsAnswer } from "../shared/sites.ts";
 import { TEXTS } from "../shared/texts.ts";
 import { createAssistant } from "./assistant.ts";
@@ -120,14 +128,47 @@ export function createApp({
   const secondFactor = new SecondFactor(store, audit, clock, key, APP.name);
   const guard = new SignInGuard(store, audit, clock);
   const flow = new SignInFlow(store, audit, clock, passwords, secondFactor, sessions, guard);
+  // Passkeys work over https and on localhost; elsewhere "My account" says so.
+  const passkeys = new Passkeys({
+    store,
+    log: audit,
+    clock,
+    name: APP.name,
+    publicUrl: () => publicUrl,
+    secondFactor,
+    guard,
+    sessions,
+  }).attach(flow);
+  // Sign-in through a provider (OpenID Connect): off until an admin sets it up under Sign-in protection.
+  const provider = new Oidc({
+    settings,
+    short: store.short,
+    secrets: serverKeySecrets(key),
+    accounts,
+    findAccount: (email) => store.accounts.findByEmail(email),
+    sessions,
+    log: audit,
+    clock,
+    app: APP.name,
+  });
   // No mail yet: an admin passes invitation and password links on by hand.
-  const links = new PasswordLinks({ store, log: audit, clock, passwords, publicUrl });
+  const links = new PasswordLinks({
+    store,
+    log: audit,
+    clock,
+    passwords,
+    publicUrl,
+    passwordAllowed: (account) => provider.passwordAllowed(account),
+  });
   const rescue = createRescue(
     { store, log: audit, clock, accounts, passwords, secondFactor, publicUrl },
     rescueDir,
     log.module("system"),
   );
   const adminAreas = new AdminAreas(store, audit, clock);
+  // Until somebody has set up the app, every page leads to its setup assistant (`src/Setup.tsx`).
+  const setup = new FirstSetup({ store, accounts, passwords });
+  const firstSetup = firstSetupRoutes({ setup, sessions, page: SETUP, home: "/" });
   accounts.onAccessEnded((id) => sessions.endAccount(id));
   accounts.onAccessEnded((id) => links.end(id));
 
@@ -153,6 +194,8 @@ export function createApp({
     links,
     rescue: rescue.pages,
     home: "/",
+    passkeys: true,
+    provider,
     account: { accounts, passwords, secondFactor },
     brand: {
       accent: APP.colour,
@@ -162,8 +205,23 @@ export function createApp({
       logo: read("../public/logo.svg"),
     },
   });
+  const passkeyPages = ownAddress(
+    passkeyRoutes({ passkeys, flow, sessions, site: APP.name, home: "/" }),
+  );
+  const providerRoutes = oidcRoutes(provider, {
+    site: APP.name,
+    baseUrl: publicUrl,
+    authenticate,
+    adminAreas,
+    session: async (request) => (await session(request))?.session ?? null,
+    signOut: (ended) => sessions.signOut(ended),
+  });
+  const providerPages = ownAddress(
+    async (request, info) => (await providerRoutes(request, info)) ?? null,
+  );
   const accountApi = accountRoutes({
     store,
+    guard,
     accounts,
     passwords,
     sessions,
@@ -335,13 +393,21 @@ export function createApp({
     };
   };
 
-  const foreign = (request: Request) => {
+  function foreign(request: Request) {
     record(log.module("system"), "warn", "foreign-refused", {
       path: new URL(request.url).pathname,
       from: request.headers.get("origin") ?? "?",
     });
     return json({ error: "foreign-address" }, 403);
-  };
+  }
+
+  /** Routes of a package that stand before `api`: their JSON takes changes only from the app's own address too. */
+  function ownAddress(routes: Handler): Handler {
+    return async (request, info) =>
+      new URL(request.url).pathname.startsWith("/api/") && foreignChange(request, info)
+        ? foreign(request)
+        : routes(request, info);
+  }
 
   /** The JSON routes, for signed-in people only. */
   const api: Handler = async (request, info) => {
@@ -353,7 +419,7 @@ export function createApp({
     if (foreignChange(request, info)) return foreign(request);
     try {
       return (
-        (await accountApi(request)) ??
+        (await accountApi(request, info)) ??
         (await workbench.handle(request)) ??
         (url.pathname === "/api/apps" && request.method === "GET"
           ? json(await apps(who.account.id, wayOf(request)))
@@ -473,7 +539,10 @@ export function createApp({
         chain(
           assistant,
           upload,
+          firstSetup,
           ...(backup ? [backup.emergencyPage] : []),
+          passkeyPages,
+          providerPages,
           pages,
           api,
           start,
@@ -509,13 +578,7 @@ export function createApp({
     rescue,
     backup,
 
-    /** The first account, once: an admin whose password is shown only now. */
-    async firstAccount(email: string, password: string): Promise<boolean> {
-      if ((await store.accounts.list()).length > 0) return false;
-      const system = { account: null, via: "system", viaId: null } as const;
-      const admin = await accounts.create(system, { email, name: "Admin", role: "admin" });
-      await passwords.setPassword(system, admin.id, password);
-      return true;
-    },
+    /** Is the app still waiting for somebody to set it up? */
+    waiting: () => setup.open(),
   };
 }

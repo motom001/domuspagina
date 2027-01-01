@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { writeZip } from "@basis-app/packages";
 import { memoryStore, setPasswordTestParameters } from "@basis-app/server";
 import { createApp } from "./app.ts";
+import { firstAdmin } from "./first-admin.ts";
 
 const ORIGIN = "https://pages.example.org";
 const PASSWORD = "a made-up password 42";
@@ -63,7 +64,7 @@ describe("the protection of an admin who is signed in", () => {
       out: () => {},
       clock: () => now,
     });
-    await app.firstAccount("admin@example.org", PASSWORD);
+    await firstAdmin(app, ORIGIN, PASSWORD);
     await signIn();
   });
   afterEach(() => {

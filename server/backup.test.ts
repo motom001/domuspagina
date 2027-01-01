@@ -17,6 +17,7 @@ import { DatabaseSync } from "node:sqlite";
 import { writeZip } from "@basis-app/packages";
 import { loadServerKey, setPasswordTestParameters, sqliteStore } from "@basis-app/server";
 import { createApp } from "./app.ts";
+import { firstAdmin } from "./first-admin.ts";
 import { placeProblem } from "./backup.ts";
 import { reopenable } from "./reopenable.ts";
 
@@ -79,7 +80,7 @@ describe("the backup", () => {
         out: () => {},
       });
     let app = make();
-    await app.firstAccount("admin@example.org", PASSWORD);
+    await firstAdmin(app, ORIGIN, PASSWORD);
     await app.backup!.start();
     opened.push({
       folder,

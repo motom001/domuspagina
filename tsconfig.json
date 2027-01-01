@@ -8,5 +8,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node", "vite/client", "vitest/globals"]
   },
-  "include": ["shared", "server", "scripts", "src", "*.config.ts"]
+  "include": ["shared", "server", "website", "src", "*.config.ts"]
 }

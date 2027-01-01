@@ -4,7 +4,15 @@
 
 <img src="public/logo.svg" alt="" width="96" height="96" />
 
-Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen Node.js-Server mit eigener SQLite-Datenbank. Neue Fassungen gehen online, ohne dass ein Image gebaut oder der Container neu gestartet wird.
+[![Release](https://img.shields.io/github/v/release/motom001/domuspagina?label=Release)](https://github.com/motom001/domuspagina/releases/latest)
+[![Lizenz](https://img.shields.io/badge/Lizenz-Apache--2.0-blue)](LICENSE)
+[![Projekt unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+
+Ein Container für alle kleinen Seiten eines Zuhauses, für Menschen mit eigenem Server.
+
+Bilder, Handbuch und wie du es einrichtest: **<https://motom001.github.io/domuspagina/de/>**. Diese Seite ist der technische Teil.
+
+Jede Seite ist ein Ordner mit Dateien und, wenn sie einen braucht, einem kleinen Node.js-Server mit eigener SQLite-Datenbank. Neue Fassungen gehen online, ohne dass ein Image gebaut oder der Container neu gestartet wird.
 
 **Stand:** erste Fassung, im täglichen Versuch.
 
@@ -14,7 +22,7 @@ Ein Container für alle kleinen Seiten eines Zuhauses. Jede Seite ist ein Ordner
 - **Alle Anwendungen auf einen Blick:** Nach der Anmeldung stehen die veröffentlichten Seiten als Kacheln unter „Anwendungen“; jede öffnet sich in einem neuen Tab. Daneben finden Admins die Werkbank.
 - **Ein Assistent kann veröffentlichen:** DomusPagina hat einen eigenen MCP-Server. [CustosHome](https://github.com/motom001/custoshome) reicht die Werkzeuge weiter, mit seinen Rechten und Bestätigungen.
 
-**Handbuch:** <https://motom001.github.io/domuspagina/de/>, auch als Dateien in [docs/manual](docs/manual/README.de.md). So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
+**Handbuch:** <https://motom001.github.io/domuspagina/de/manual/>, auch als Dateien in [docs/manual](docs/manual/README.de.md). So ist eine Seite aufgebaut: [docs/sites.de.md](docs/sites.de.md).
 
 ## Betreiben
 
@@ -22,8 +30,9 @@ Nimm [docker-compose.yml](docker-compose.yml), trage bei `DOMUSPAGINA_PUBLIC_URL
 
 ```sh
 docker compose up -d
-docker compose logs domuspagina   # zeigt einmal die erste Anmeldung
 ```
+
+Öffne gleich danach die Adresse und richte DomusPagina ein: Wer sie zuerst öffnet, wird Admin.
 
 Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten, Seiten mit ihren Fassungen und Daten und der Server-Schlüssel. Verschlüsselte Sicherungen macht DomusPagina selbst, in den Ordner `backup`: [Sichern und wiederherstellen](docs/manual/backup.de.md). Der Container findet selbst heraus, wem der Ordner gehört, und läuft als dieser Benutzer.
 
@@ -41,7 +50,6 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | `INBOX_DIR`   | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                                  |
 | `BACKUP_DIR`  | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen                         |
 | `PUBLIC_URL`  | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy            |
-| `ADMIN_EMAIL` | `admin@example.org`                 | Das erste Konto, beim ersten Start angelegt                            |
 | `TRUST_PROXY` | `auto`                              | Wessen `X-Forwarded-For` zählt                                         |
 
 ## Ohne Docker ausprobieren
@@ -51,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur einmal gezeigt wird. Um neu anzufangen, lösche den Ordner `.data`.
+Öffne <http://localhost:3000> und richte es ein. Um neu anzufangen, lösche den Ordner `.data`.
 
 ## Was ist wo
 
@@ -60,7 +68,7 @@ Im Terminal stehen die Adresse und das erste Konto mit einem Passwort, das nur e
 | `shared/`  | Name, Bereiche, Texte auf Deutsch und Englisch, `site.json`                                                            |
 | `server/`  | Konten, Fassungen, laufende Seiten, Werkzeuge für den Assistenten                                                      |
 | `src/`     | Die Arbeitsfläche „Anwendungen“ und die Werkbank im Browser                                                            |
-| `scripts/` | Baut das Handbuch für GitHub Pages (`npm run manual`)                                                                  |
+| `website/` | Die Webseite mit dem Handbuch für GitHub Pages (`npm run website`)                                                     |
 | `docs/`    | [Handbuch](docs/manual/README.de.md), [so ist eine Seite aufgebaut](docs/sites.de.md), [Personas](docs/personas.de.md) |
 
 ## Regeln

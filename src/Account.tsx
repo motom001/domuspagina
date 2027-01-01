@@ -13,8 +13,8 @@ import { accountHref } from "../shared/account.ts";
 import { APP, STORAGE_PREFIX } from "../shared/app.ts";
 import { repository, version } from "./version.ts";
 
-/** Needs routes of the server first: passkeys, API keys and apps connected over OAuth. */
-const HIDDEN = ["passkeys", "keys", "apps"];
+/** Needs routes of the server first: API keys and apps connected over OAuth. */
+const HIDDEN = ["keys", "apps"];
 
 export function AccountPage({
   texts,

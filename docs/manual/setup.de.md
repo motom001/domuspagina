@@ -8,15 +8,18 @@ Für den Menschen, der DomusPagina betreibt. Du brauchst einen Rechner mit Docke
 
 1. Leg einen Ordner für DomusPagina an und die [docker-compose.yml](../../docker-compose.yml) hinein.
 2. Leg daneben die Ordner `data` und `backup` an (`backup` am besten auf einer anderen Platte, siehe [Sichern](backup.de.md)). Der Container läuft als Besitzer von `data`. Leg beide deshalb als der Benutzer an, der später Dateien hineinlegen soll.
-3. Trage in der Compose-Datei bei `DOMUSPAGINA_PUBLIC_URL` die Adresse für die Menschen ein, etwa `https://pages.example.org`, und bei `DOMUSPAGINA_ADMIN_EMAIL` deine eigene E-Mail-Adresse.
-4. Starte ihn und lies das erste Passwort:
+3. Trage in der Compose-Datei bei `DOMUSPAGINA_PUBLIC_URL` die Adresse für die Menschen ein, etwa `https://pages.example.org`.
+4. Starte ihn:
 
    ```sh
    docker compose up -d
-   docker compose logs domuspagina
    ```
 
-5. Melde dich an und ändere das Passwort unter **Mein Konto → Sicherheit**. Das erste Passwort steht nur einmal im Protokoll des Containers.
+5. Öffne gleich danach die Adresse im Browser. DomusPagina fragt nach der Sprache und deinem eigenen Konto und zeigt alles noch einmal; mit **Jetzt einrichten** bist du angemeldet.
+
+**Wer das frische DomusPagina zuerst öffnet, richtet es ein** und wird Admin. Mach es deshalb gleich nach dem Start, am besten, bevor die Adresse aus dem Internet erreichbar ist. Sobald es ein Konto gibt, ist der Assistent für immer geschlossen.
+
+![Der Assistent beim ersten Start](images/first-start-de.png)
 
 ## Den Reverse Proxy davorstellen
 
@@ -66,7 +69,6 @@ Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 | Einstellung   | Vorgabe                 | Was es ist                                                             |
 | ------------- | ----------------------- | ---------------------------------------------------------------------- |
 | `PUBLIC_URL`  | `http://localhost:3000` | Die Adresse für die Menschen                                           |
-| `ADMIN_EMAIL` | `admin@example.org`     | Das erste Konto, beim ersten Start angelegt                            |
 | `PORT`        | `3000`                  | Der Port für den Reverse Proxy                                         |
 | `HOME_PORT`   | `3001`                  | Der Port für das Heimnetz, `off` für keinen                            |
 | `HOME_CERT`   | keine                   | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |

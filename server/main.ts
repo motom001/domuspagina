@@ -33,7 +33,7 @@ try {
   startup.step("database");
   // The answer about the restore reaches the page first; then the container starts anew.
   const restart = () => void setTimeout(() => process.kill(process.pid, "SIGTERM"), 4000);
-  const { app, signIn } = await startApp({ trust, restart });
+  const { app, hint } = await startApp({ trust, restart });
   const page = siteFiles({ folder: fileURLToPath(new URL("../dist", import.meta.url)) });
   early.serve(nodeListener(chain(app.handler, page), { trust, onError: (e) => console.error(e) }));
   const closeHome =
@@ -54,7 +54,7 @@ try {
       app.sites.stop();
       process.exit(0);
     });
-  console.log(`${APP.name} is ready: ${publicUrl}\nSign in: ${signIn}`);
+  console.log(`${APP.name} is ready: ${publicUrl}\n${hint}`);
 } catch (e) {
   startup.fail(e);
   // The start page tells why for a while, then whatever runs the app may start it again.

@@ -30,3 +30,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # The base of the image. It was checked before it was published, so its fixes need not wait. With the prefix
+  # "fix" each one becomes a release: only a release brings a new image to the people.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: fix
+      include: scope

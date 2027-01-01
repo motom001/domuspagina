@@ -19,6 +19,6 @@ concurrency:
 jobs:
   ci:
     name: CI
-    uses: motom001/basis-app/.github/workflows/node-ci.yml@18737bae9278c52585f9538eafada7ed6b4601db # workflows/v1.0.1
+    uses: motom001/basis-app/.github/workflows/node-ci.yml@ff4d400db6021327bf6d2115a2c9c801b460585b # workflows/v2.2.1
     with:
       checks-on-draft: false

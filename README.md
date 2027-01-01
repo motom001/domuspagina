@@ -4,7 +4,15 @@
 
 <img src="public/logo.svg" alt="" width="96" height="96" />
 
-One container for all the small pages of a home. Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
+[![Release](https://img.shields.io/github/v/release/motom001/domuspagina?label=Release)](https://github.com/motom001/domuspagina/releases/latest)
+[![Licence](https://img.shields.io/badge/Licence-Apache--2.0-blue)](LICENSE)
+[![Support the project](https://img.shields.io/badge/Support-GitHub_Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/motom001)
+
+One container for all the small pages of a home, for people who run their own server.
+
+Pictures, manual and how to install it: **<https://motom001.github.io/domuspagina/en/>**. This page is the technical part.
+
+Each page is a folder with files and, if it needs one, a small Node.js server with its own SQLite database. New versions go live without building an image or restarting the container.
 
 **Status:** first version, in daily trial.
 
@@ -14,7 +22,7 @@ One container for all the small pages of a home. Each page is a folder with file
 - **All apps on one page:** after sign-in, everyone sees the published pages as tiles under “Apps”; each opens in a new tab. Admins find the Workbench beside it.
 - **An assistant can publish:** DomusPagina has its own MCP server. [CustosHome](https://github.com/motom001/custoshome) passes its tools on, with its rights and confirmations.
 
-**Manual:** <https://motom001.github.io/domuspagina/en/>, also as files in [docs/manual](docs/manual/README.md). How a page is built: [docs/sites.md](docs/sites.md).
+**Manual:** <https://motom001.github.io/domuspagina/en/manual/>, also as files in [docs/manual](docs/manual/README.md). How a page is built: [docs/sites.md](docs/sites.md).
 
 ## Run it
 
@@ -22,8 +30,9 @@ Take [docker-compose.yml](docker-compose.yml), set `DOMUSPAGINA_PUBLIC_URL` to t
 
 ```sh
 docker compose up -d
-docker compose logs domuspagina   # shows the first sign-in, once
 ```
+
+Open the address right away and set DomusPagina up: whoever opens it first becomes its admin.
 
 Put your reverse proxy with https in front. The folder `data` holds everything: accounts, pages with their versions and data, and the server key. DomusPagina makes encrypted backups by itself, into the folder `backup`: [Back up and restore](docs/manual/backup.md). The container finds the owner of that folder by itself and runs as that user.
 
@@ -41,7 +50,6 @@ Every setting is optional and starts with `DOMUSPAGINA_`:
 | `INBOX_DIR`   | `inbox` in the data               | Where new ZIP files are dropped                              |
 | `BACKUP_DIR`  | `.data/backups`, image: `/backup` | Where the encrypted backups go                               |
 | `PUBLIC_URL`  | `http://localhost:PORT`           | The address people use, such as your reverse proxy           |
-| `ADMIN_EMAIL` | `admin@example.org`               | The first account, made on the first start                   |
 | `TRUST_PROXY` | `auto`                            | Whose `X-Forwarded-For` counts                               |
 
 ## Try it without Docker
@@ -51,7 +59,7 @@ npm install
 npm run dev
 ```
 
-The terminal shows the address and the first account with a password that is shown only once. To start over, delete the folder `.data`.
+Open <http://localhost:3000> and set it up. To start over, delete the folder `.data`.
 
 ## What is where
 
@@ -60,7 +68,7 @@ The terminal shows the address and the first account with a password that is sho
 | `shared/`  | Name, areas, texts in English and German, `site.json`                                               |
 | `server/`  | Accounts, versions, running pages, tools for the assistant                                          |
 | `src/`     | The work area and the Workbench in the browser                                                      |
-| `scripts/` | Builds the manual for GitHub Pages (`npm run manual`)                                               |
+| `website/` | The website with the manual for GitHub Pages (`npm run website`)                                    |
 | `docs/`    | [Manual](docs/manual/README.md), [how a page is built](docs/sites.md), [personas](docs/personas.md) |
 
 ## Rules

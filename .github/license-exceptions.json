@@ -1,0 +1,7 @@
+[
+  {
+    "package": "@fontsource/bagel-fat-one",
+    "license": "OFL-1.1",
+    "reason": "Font of the website only, not in the image; served with its licence text. The family allows OFL-1.1 for fonts (basis-app, docs/guides/licenses.md), the pinned check does not know it yet"
+  }
+]

@@ -1,7 +1,6 @@
 # DomusPagina with Docker: one container for all sites. Made-up example values only.
 #
-#   docker compose up -d
-#   docker compose logs domuspagina     # shows the first sign-in, once
+#   docker compose up -d     # then open the address and set it up, right away
 #
 # Put your reverse proxy with https in front of port 3000. The folder ./data holds everything: accounts, sites with
 # their versions and data (data/sites) and the inbox for new ZIP files (data/inbox). The encrypted backups go to
@@ -14,7 +13,6 @@ services:
     environment:
       # The address people use; the links for the assistant are made from it.
       DOMUSPAGINA_PUBLIC_URL: https://pages.example.org
-      DOMUSPAGINA_ADMIN_EMAIL: admin@example.org
       TZ: Europe/Berlin
     ports:
       - "127.0.0.1:3000:3000"

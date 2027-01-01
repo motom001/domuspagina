@@ -1,6 +1,6 @@
-name: Manual
+name: Website
 
-# The manual (docs/manual, docs/sites.md) as web pages: https://motom001.github.io/domuspagina/
+# The start page (website/) and the manual (docs/manual, docs/sites.md): https://motom001.github.io/domuspagina/
 # Pull requests build only (once ready or labelled "preview"); a link that leads nowhere fails the build.
 # main and by hand: publishes to GitHub Pages (Settings → Pages → Source: GitHub Actions).
 on:
@@ -8,22 +8,24 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - "docs/**"
-      - "scripts/manual.*"
+      - "website/**"
       - "shared/app.ts"
       - "shared/manual.ts"
       - "public/logo.svg"
+      - "public/social-preview.png"
       - "package-lock.json"
-      - ".github/workflows/manual.yml"
+      - ".github/workflows/website.yml"
   push:
     branches: [main]
     paths:
       - "docs/**"
-      - "scripts/manual.*"
+      - "website/**"
       - "shared/app.ts"
       - "shared/manual.ts"
       - "public/logo.svg"
+      - "public/social-preview.png"
       - "package-lock.json"
-      - ".github/workflows/manual.yml"
+      - ".github/workflows/website.yml"
   workflow_dispatch:
 
 permissions:
@@ -35,7 +37,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build the manual
+    name: Build the website
     if: >-
       github.event_name != 'pull_request' ||
       !github.event.pull_request.draft ||
@@ -51,7 +53,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run manual
+      - run: npm run website
       - name: Keep the pages
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

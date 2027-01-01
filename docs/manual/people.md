@@ -41,9 +41,20 @@ All sessions of this account end and its second factor is removed; set it up aga
 
 Open the person under **Users**, then **Roles and rights → May manage the app**, and save. They then see the Workbench and can publish and remove sites.
 
+## Sign in with a passkey
+
+A passkey is a sign-in with fingerprint, face or the PIN of the device, without a password that could be guessed or passed on. Everyone sets up their own under **My account → Security → Passkeys**; after that **Sign in with a passkey** on the sign-in page is enough. It needs the https address in `DOMUSPAGINA_PUBLIC_URL`.
+
 ## Make sign-in safer
 
-On the page **Users**, under **Sign-in protection**, you can require a second factor: for everyone who may manage, or for everyone else too. Whoever has none yet sets it up at the next sign-in.
+**Workbench → Sign-in protection** has everything in one place:
+
+- **Failed tries:** after how many wrong passwords a sign-in is locked, and for how long. Addresses you enter under **Never lock** are left out.
+- **Two-factor sign-in and passkeys:** whether you require them of everyone who may manage, or of everyone else too. Whoever has none yet sets it up at the next sign-in.
+- **Sign-in through a provider:** if you run a service such as Authentik or Keycloak at home, people can sign in through it (OpenID Connect).
+- **Locked sign-ins:** who is locked right now. **Unlock** lets them try again at once.
+
+![The area Sign-in protection](images/sign-in-protection-en.png)
 
 ## When somebody leaves
 
