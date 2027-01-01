@@ -38,19 +38,20 @@ Stell deinen Reverse Proxy mit https davor. Im Ordner `data` liegt alles: Konten
 
 Jede Einstellung ist freiwillig und beginnt mit `DOMUSPAGINA_`:
 
-| Einstellung   | Vorgabe                             | Was es ist                                                             |
-| ------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| `PORT`        | `3000`                              | Der Port für den Reverse Proxy                                         |
-| `HOME_PORT`   | `3001`                              | Der Port für Seiten, die nur im Heimnetz offen sind; `off` für keinen  |
-| `HOME_CERT`   | keine                               | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |
-| `HOME_KEY`    | keine                               | Datei mit dem privaten Schlüssel dazu                                  |
-| `HOME_URL`    | keine                               | Die Adresse dieses Ports, nur zum Anzeigen                             |
-| `DATA_DIR`    | `.data`, Image: `/data`             | Datenbank, Server-Schlüssel, Seiten                                    |
-| `SITES_DIR`   | `sites` in den Daten                | Die Seiten mit ihren Fassungen und Daten                               |
-| `INBOX_DIR`   | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                                  |
-| `BACKUP_DIR`  | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen                         |
-| `PUBLIC_URL`  | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy            |
-| `TRUST_PROXY` | `auto`                              | Wessen `X-Forwarded-For` zählt                                         |
+| Einstellung    | Vorgabe                             | Was es ist                                                             |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------------- |
+| `PORT`         | `3000`                              | Der Port für den Reverse Proxy                                         |
+| `HOME_PORT`    | `3001`                              | Der Port für Seiten, die nur im Heimnetz offen sind; `off` für keinen  |
+| `HOME_CERT`    | keine                               | Datei mit dem Zertifikat für diesen Port; damit gibt es dort nur https |
+| `HOME_KEY`     | keine                               | Datei mit dem privaten Schlüssel dazu                                  |
+| `HOME_URL`     | keine                               | Die Adresse dieses Ports, nur zum Anzeigen                             |
+| `DATA_DIR`     | `.data`, Image: `/data`             | Datenbank, Server-Schlüssel, Seiten                                    |
+| `SITES_DIR`    | `sites` in den Daten                | Die Seiten mit ihren Fassungen und Daten                               |
+| `SITE_DATA_MB` | `1024`                              | Wie viele MB eine Seite im Datenordner ablegen darf                    |
+| `INBOX_DIR`    | `inbox` in den Daten                | Hier werden neue ZIP-Dateien abgelegt                                  |
+| `BACKUP_DIR`   | `.data/backups`, im Image `/backup` | Hierhin kommen die verschlüsselten Sicherungen                         |
+| `PUBLIC_URL`   | `http://localhost:PORT`             | Die Adresse für die Menschen, etwa die deines Reverse Proxy            |
+| `TRUST_PROXY`  | `auto`                              | Wessen `X-Forwarded-For` zählt                                         |
 
 ## Ohne Docker ausprobieren
 
