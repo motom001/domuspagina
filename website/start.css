@@ -946,6 +946,11 @@
   margin-top: 6px;
 }
 
+.ba-site .promises a {
+  color: var(--sun);
+  font-weight: 700;
+}
+
 .how .fat--main {
   color: var(--ink);
   background: var(--sun);

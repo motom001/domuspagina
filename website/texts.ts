@@ -167,7 +167,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
         ],
         [
           "Der Assistent darf mitbauen",
-          "Ein KI-Assistent kann Seiten schreiben und veröffentlichen. CustosHome fragt dich vor jeder Änderung.",
+          'Sag deinem KI-Assistenten, was du brauchst, und er baut die Seite und stellt sie online. Dafür ist <a href="https://motom001.github.io/custoshome-website/de/">CustosHome</a> gedacht: Es verbindet den Assistenten mit DomusPagina und fragt dich vor jeder Änderung. So kommst du schneller zu deinen Seiten.',
         ],
       ],
       more: "So baust du deine erste Seite",
@@ -315,7 +315,7 @@ export const texts: Readonly<Record<Language, Texts>> = {
         ],
         [
           "The assistant may help build",
-          "An AI assistant can write and publish pages. CustosHome asks you before every change.",
+          'Tell your AI assistant what you need, and it builds the page and puts it online. That is what <a href="https://motom001.github.io/custoshome-website/en/">CustosHome</a> is for: it connects the assistant with DomusPagina and asks you before every change. So you get to your pages faster.',
         ],
       ],
       more: "Build your first page",
