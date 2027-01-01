@@ -30,7 +30,7 @@ jobs:
     name: Image
     # The release pull request changes only the version; its image is built right after the merge.
     if: "!startsWith(github.head_ref, 'release-please--')"
-    uses: motom001/basis-app/.github/workflows/image.yml@fa2c37c030b31b130c9979cd207ddc4e5c1ae38c # workflows/v2.0.0
+    uses: motom001/basis-app/.github/workflows/image.yml@ff4d400db6021327bf6d2115a2c9c801b460585b # workflows/v2.2.1
     with:
       image: domuspagina
     permissions:
