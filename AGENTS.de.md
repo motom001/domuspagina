@@ -14,4 +14,7 @@ Hier gelten die [Regeln der Familie](https://github.com/motom001/basis-app/blob/
   - Ein Netz allein öffnet nichts. Eine neue Seite ist intern und verlangt eine Anmeldung; „ohne Anmeldung“ wählt ein Mensch, für eine Seite und einen Weg. Werkbank, Konten und die Routen der App verlangen immer eine Anmeldung, an beiden Ports.
   - Ohne den Port für das Heimnetz ist jeder Zugriff extern.
   - Änderungen zählen nur von der Adresse, an die sie gehen, für jeden Port für sich (`server/origin.ts`).
+- **Zwei Seiten der Werkbank sind DomusPaginas eigene,** weil die gemeinsamen eine andere Frage beantworten. Felder, Schaltflächen und Rückfragen darin kommen trotzdem aus `@basis-app/ui`:
+  - **Berechtigungen** (`src/Roles.tsx`): Die gemeinsame Tabelle der Rechte sagt, was KI-Assistenten, API-Schlüssel und Menschen mit Werkzeugen tun dürfen. Hier sind die Spalten Rollen und „ohne Anmeldung“, die Zeilen Seiten mit ihren zwei Wegen, und ein Zeichen sagt nur, ob sich die Seite öffnen lässt.
+  - **KI-Assistenten** (`src/Assistant.tsx`): Die gemeinsame Seite zeigt Assistenten, die sich mit einem Konto anmelden. Hier steht ein Schlüssel an dieser Stelle, den meist CustosHome benutzt. Der Aufbau folgt dem der gemeinsamen Seite.
 - **Was mehr als eine App braucht,** kommt als Paket in basis-app, nicht in dieses Repository.
