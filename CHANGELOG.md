@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/motom001/domuspagina/compare/v0.12.0...v0.12.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* build the image of a release from the commit of the release ([#77](https://github.com/motom001/domuspagina/issues/77)) ([4b4d600](https://github.com/motom001/domuspagina/commit/4b4d600310efb9796e24a792d85abdbca53a8b13))
+
 ## [0.12.0](https://github.com/motom001/domuspagina/compare/v0.11.0...v0.12.0) (2027-01-01)
 
 
